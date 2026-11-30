@@ -8,7 +8,7 @@ Además de la funcionalidad que provee la plataforma Modyo, esta cuenta con una 
 
 De esta forma, es posible realizar labores administrativas consumiendo la API y sin depender de la interfaz de Modyo, lo que te otorga mayor libertad para controlar tu trabajo.
 
-Es también la API sobre la que trabaja el [Modyo MCP](/es/platform/tools/mcp.html): cuando un asistente de IA usa una de sus tools, el MCP server hace estas mismas llamadas con el token de acceso configurado en `MODYO_TOKEN`. En [Ejemplos por módulo](/es/platform/core/api.html#ejemplos-por-modulo) encuentras las llamadas principales de cada módulo, con su respuesta.
+Es también la API sobre la que trabaja el [Modyo MCP](/es/platform/tools/mcp.html): cuando un asistente de IA usa una de sus tools de Core, Content, Channels o Customers, el MCP server hace estas mismas llamadas con el token de acceso configurado en `MODYO_TOKEN`. En [Ejemplos por módulo](/es/platform/core/api.html#ejemplos-por-modulo) encuentras las llamadas principales de cada módulo, con su respuesta.
 
 :::warning Permisos
 La API no usa API Keys. Las llamadas se autentican con el token de acceso de un usuario administrador o con su cookie de sesión, como se explica en [Autenticación](/es/platform/core/api.html#autenticacion). En ambos casos, la llamada hereda los mismos permisos que ese usuario tiene en la consola de administración.
