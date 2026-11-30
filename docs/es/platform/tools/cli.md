@@ -53,7 +53,7 @@ $ modyo-cli autocomplete bash
 
 ## Configuración del Entorno
 
-El siguiente paso es configurar tu proyecto para facilitar la carga de widgets en la plataforma Modyo y su inclusión en las páginas. Aunque puedes especificar todo como parámetros en la llamada `push`, se recomienda definir un conjunto de variables de entorno en un archivo `.env`. Este archivo te permitirá especificar atributos como la URL de la cuenta, el sitio donde se alojará y el token de acceso, entre otros.
+El siguiente paso es configurar tu proyecto para facilitar la carga de widgets en la plataforma Modyo y su inclusión en las páginas. Aunque puedes especificar todo como parámetros en la llamada `push`, se recomienda definir un conjunto de variables en un archivo `.modyo` en la raíz del proyecto. Este archivo te permitirá especificar atributos como la URL de la cuenta, el sitio donde se alojará y el token de acceso, entre otros.
 
 ### Acciones previas
 
@@ -62,12 +62,17 @@ El siguiente paso es configurar tu proyecto para facilitar la carga de widgets e
 - **Identificar la aplicación donde publicarás**:
 Para obtener el ID de tu aplicación, ve al resumen de tu aplicación. Se recomienda utilizar este valor siempre que sea posible. Si necesitas utilizar el site host, lo encontrarás en la sección general de la configuración de tu aplicación.
 
-### Configuración del archivo .env
+### Configuración del archivo .modyo
 
-Después de obtener la información de tu aplicación y generar los tokens requeridos, configura el archivo `.env` con los datos correspondientes.
+Después de obtener la información de tu aplicación y generar los tokens requeridos, crea el archivo `.modyo` en la raíz del proyecto, el directorio desde el que ejecutas `modyo-cli`, con los datos correspondientes.
 
-Puedes utilizar el archivo de ejemplo `.env.example` incluido en la plantilla base. Este archivo contiene las variables necesarias predefinidas y una breve descripción de cada una.
+La plantilla base incluye el archivo de ejemplo `.modyo.example`, con las variables requeridas y las opcionales comentadas. Cópialo y completa los valores:
 
+```bash
+$ cp .modyo.example .modyo
+```
+
+El archivo usa el formato `VARIABLE=valor`, con una variable por línea, y las líneas que empiezan con `#` son comentarios. Por ejemplo:
 
 ```bash
 # Base URL of your Modyo organization
@@ -93,7 +98,13 @@ MODYO_ZIP_ENTRY_JS=main.js
 MODYO_ZIP_ENTRY_CSS=main.css
 ```
 
-### Descripción de variables en el .env
+Todas las variables del archivo deben empezar con `MODYO_`. Si el archivo tiene otra variable, el CLI se detiene con un error que lista las variables no soportadas.
+
+:::warning Atención
+El archivo `.modyo` contiene tu token de acceso. Agrégalo a `.gitignore` para no incluirlo en tu repositorio; la plantilla base ya lo trae ignorado.
+:::
+
+### Descripción de variables
 
 - `MODYO_ACCOUNT_URL` URL del dominio donde se hará el despliegue en Modyo.
 - `MODYO_SITE_HOST` Host del sitio donde quieres desplegar el widget. No es necesario si especificas el ID del sitio.
@@ -110,6 +121,37 @@ MODYO_ZIP_ENTRY_CSS=main.css
 :::warning Code splitting en sitios existentes
 La carga dinámica de los chunks requiere que la plantilla del custom widget del sitio defina la variable global `resourceBasePath-<id del widget>` (una por widget). Los sitios creados antes de esta funcionalidad deben actualizar su plantilla; consulta [Code splitting](/es/platform/channels/widgets.html#code-splitting).
 :::
+
+### Variables de entorno
+
+También puedes definir las mismas variables como variables de entorno, con o sin archivo `.modyo`. Es la forma recomendada en integración continua (CI): guarda el token como secreto en tu plataforma de CI y exponlo como `MODYO_TOKEN` en el paso que ejecuta `modyo-cli push`.
+
+Desde la versión 3.6.0 del CLI, cuando un mismo valor viene de más de una fuente, el CLI usa este orden de prioridad:
+
+1. La opción en la línea de comandos, por ejemplo `--site-id`.
+2. El archivo `.modyo`, o `.env` si no hay `.modyo`.
+3. Las variables de entorno.
+
+:::warning Atención
+Los valores del archivo reemplazan a las variables de entorno con el mismo nombre. Si un archivo `.modyo` o `.env` queda en el directorio de trabajo de tu CI, sus valores se imponen sobre los secretos que configuraste.
+
+En versiones anteriores a la 3.6.0, la prioridad entre estas dos fuentes es la inversa: las variables de entorno se imponen sobre los valores del archivo `.env`.
+:::
+
+### Migración desde .env
+
+El archivo `.env` sigue funcionando por compatibilidad, pero está deprecado desde la versión 3.6.0 del CLI y se retirará en una versión futura. Cuando el CLI lo usa, muestra esta advertencia:
+
+```
+.env file is deprecated and will be removed in future versions. Please use .modyo instead.
+```
+
+El CLI trata los dos archivos de forma distinta:
+
+- Si existen `.modyo` y `.env`, el CLI usa solo `.modyo` e ignora `.env`, sin advertencia.
+- En `.env`, el CLI ignora las variables que no empiezan con `MODYO_` y muestra una advertencia con su lista. En `.modyo`, esas variables detienen el comando con un error.
+
+Para migrar, renombra `.env` a `.modyo` y deja en él solo las variables que empiezan con `MODYO_`. Si tu proyecto usa `.env` para otras herramientas, como las variables `VITE_` de Vite, mantén ese archivo para ellas y mueve las variables `MODYO_` a `.modyo`.
 
 ## Inicialización de un Nuevo Proyecto
 
@@ -245,13 +287,13 @@ El comando `preview` te permite previsualizar un widget localmente para depurar 
 
 Para utilizar el comando `preview`, asegúrate de cumplir con los siguientes requisitos:
 
-- Una sesión de administrador activa en el navegador, sobre la misma cuenta de Modyo. El comando abre la vista previa en tu navegador por defecto, y esa URL exige sesión de administrador: si no la hay, te lleva al login del panel en lugar de mostrar el widget. Ni el archivo `.env` ni el servidor local reemplazan este requisito.
-- Un archivo [.env](/es/platform/tools/cli.html#configuracion-del-entorno) correctamente configurado. Los campos `MODYO_ACCOUNT_URL`, `MODYO_SITE_HOST` o `MODYO_SITE_ID` y `MODYO_TOKEN` son requeridos.
+- Una sesión de administrador activa en el navegador, sobre la misma cuenta de Modyo. El comando abre la vista previa en tu navegador por defecto, y esa URL exige sesión de administrador: si no la hay, te lleva al login del panel en lugar de mostrar el widget. Ni la configuración del CLI ni el servidor local reemplazan este requisito.
+- La [configuración del CLI](/es/platform/tools/cli.html#configuracion-del-entorno), en un archivo `.modyo` o en variables de entorno. Los campos `MODYO_ACCOUNT_URL`, `MODYO_SITE_HOST` o `MODYO_SITE_ID` y `MODYO_TOKEN` son requeridos.
 - Un servidor local en ejecución con el widget que deseas previsualizar.
 
 #### Pasos para previsualizar un widget
 
-Una vez tengas tu archivo `.env` configurado, tu sesión de administrador abierta y tu proyecto funcionando en el servidor local, sigue estos pasos:
+Una vez tengas la configuración del CLI lista, tu sesión de administrador abierta y tu proyecto funcionando en el servidor local, sigue estos pasos:
 
 - Abre una nueva ventana de terminal.
 - Ejecuta el comando `modyo-cli preview`.
@@ -271,7 +313,7 @@ Modyo usa variables predeterminadas para la previsualización de widgets, puedes
 - `MODYO_LOCAL_ENTRY_JS`: El archivo JavaScript principal (por defecto: `main.js`)
 - `MODYO_LOCAL_MODULE`: Carga el archivo de entrada como ES module (por defecto: `false`)
 
-Cada variable tiene su opción equivalente en la línea de comandos, y la opción tiene precedencia sobre el `.env`:
+Cada variable tiene su opción equivalente en la línea de comandos, y la opción tiene precedencia sobre el archivo `.modyo` y las variables de entorno:
 
 ```bash
 USAGE
@@ -460,7 +502,7 @@ modyo-cli push --zip -p
 
 #### Usando variables de entorno
 
-Alternativamente, puedes configurar estas opciones en tu archivo `.env` para evitar pasar flags cada vez:
+Alternativamente, puedes configurar estas opciones en tu archivo `.modyo` o como variables de entorno para evitar pasar flags cada vez:
 
 ```bash
 MODYO_ZIP=true
@@ -475,7 +517,7 @@ modyo-cli push
 ```
 
 :::warning Importante
-El flag `--zip` (o `MODYO_ZIP=true` en `.env`) es **obligatorio** para widgets con code splitting. Sin él, solo se subirá el archivo main.js, y los chunks fallarán al cargar en producción.
+El flag `--zip` (o `MODYO_ZIP=true` en `.modyo`) es **obligatorio** para widgets con code splitting. Sin él, solo se subirá el archivo main.js, y los chunks fallarán al cargar en producción.
 :::
 
 ### Estructura de salida del build

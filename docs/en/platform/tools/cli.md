@@ -53,7 +53,7 @@ $ modyo-cli autocomplete bash
 
 ## Environment Configuration
 
-The next step is to configure your project to facilitate widget loading on the Modyo platform and their inclusion in pages. Although you can specify everything as parameters in the `push` call, it's recommended to define a set of environment variables in a `.env` file. This file will allow you to specify attributes such as the account URL, the site where it will be hosted, and the access token, among others.
+The next step is to configure your project to facilitate widget loading on the Modyo platform and their inclusion in pages. Although you can specify everything as parameters in the `push` call, it's recommended to define a set of variables in a `.modyo` file at the project root. This file will allow you to specify attributes such as the account URL, the site where it will be hosted, and the access token, among others.
 
 ### Previous actions
 
@@ -62,12 +62,17 @@ The next step is to configure your project to facilitate widget loading on the M
 - **Identify the application where you'll publish**:
 To get your application's ID, go to your application summary. It's recommended to use this value whenever possible. If you need to use the site host, you'll find it in the general section of your application configuration.
 
-### .env file configuration
+### .modyo file configuration
 
-After obtaining your application information and generating the required tokens, configure the `.env` file with the corresponding data.
+After obtaining your application information and generating the required tokens, create the `.modyo` file at the project root, the directory you run `modyo-cli` from, with the corresponding data.
 
-You can use the example file `.env.example` included in the base template. This file contains the necessary predefined variables and a brief description of each one.
+The base template includes the example file `.modyo.example`, with the required variables and the optional ones commented out. Copy it and fill in the values:
 
+```bash
+$ cp .modyo.example .modyo
+```
+
+The file uses the `VARIABLE=value` format, with one variable per line, and lines that start with `#` are comments. For example:
 
 ```bash
 # Base URL of your Modyo organization
@@ -93,7 +98,13 @@ MODYO_ZIP_ENTRY_JS=main.js
 MODYO_ZIP_ENTRY_CSS=main.css
 ```
 
-### Description of variables in .env
+All variables in the file must start with `MODYO_`. If the file has any other variable, the CLI stops with an error that lists the unsupported variables.
+
+:::warning Attention
+The `.modyo` file contains your access token. Add it to `.gitignore` to keep it out of your repository; the base template already ignores it.
+:::
+
+### Variable descriptions
 
 - `MODYO_ACCOUNT_URL` URL of the domain where the deployment will be made in Modyo.
 - `MODYO_SITE_HOST` Host of the site where you want to deploy the widget. Not necessary if you specify the site ID.
@@ -110,6 +121,37 @@ MODYO_ZIP_ENTRY_CSS=main.css
 :::warning Code splitting on existing sites
 The dynamic loading of chunks requires the site's custom widget template to define the `resourceBasePath-<widget id>` global variable (one per widget). Sites created before this functionality must update their template; see [Code splitting](/en/platform/channels/widgets.html#code-splitting).
 :::
+
+### Environment variables
+
+You can also define the same variables as environment variables, with or without a `.modyo` file. This is the recommended approach for continuous integration (CI): store the token as a secret in your CI platform and expose it as `MODYO_TOKEN` in the step that runs `modyo-cli push`.
+
+As of CLI version 3.6.0, when the same value comes from more than one source, the CLI uses this order of precedence:
+
+1. The command line option, for example `--site-id`.
+2. The `.modyo` file, or `.env` if there is no `.modyo`.
+3. Environment variables.
+
+:::warning Attention
+Values from the file replace environment variables with the same name. If a `.modyo` or `.env` file is left in your CI working directory, its values override the secrets you configured.
+
+In versions earlier than 3.6.0, the precedence between these two sources is reversed: environment variables override the values in the `.env` file.
+:::
+
+### Migrating from .env
+
+The `.env` file still works for backward compatibility, but it's deprecated as of CLI version 3.6.0 and will be removed in a future version. When the CLI uses it, it shows this warning:
+
+```
+.env file is deprecated and will be removed in future versions. Please use .modyo instead.
+```
+
+The CLI handles the two files differently:
+
+- If both `.modyo` and `.env` exist, the CLI uses only `.modyo` and ignores `.env`, without a warning.
+- In `.env`, the CLI ignores variables that don't start with `MODYO_` and shows a warning that lists them. In `.modyo`, those variables stop the command with an error.
+
+To migrate, rename `.env` to `.modyo` and keep only the variables that start with `MODYO_`. If your project uses `.env` for other tools, such as Vite's `VITE_` variables, keep that file for them and move the `MODYO_` variables to `.modyo`.
 
 ## Initializing a New Project
 
@@ -245,13 +287,13 @@ The `preview` command allows you to preview a widget locally to debug its code i
 
 To use the `preview` command, make sure you meet the following requirements:
 
-- An active administrator session in your browser, on the same Modyo account. The command opens the preview in your default browser, and that URL requires an administrator session: if there is none, it takes you to the admin login instead of showing the widget. Neither the `.env` file nor the local server replaces this requirement.
-- A properly configured [.env](/en/platform/tools/cli.html#environment-configuration) file. The `MODYO_ACCOUNT_URL`, `MODYO_SITE_HOST` or `MODYO_SITE_ID` and `MODYO_TOKEN` fields are required.
+- An active administrator session in your browser, on the same Modyo account. The command opens the preview in your default browser, and that URL requires an administrator session: if there is none, it takes you to the admin login instead of showing the widget. Neither the CLI configuration nor the local server replaces this requirement.
+- The [CLI configuration](/en/platform/tools/cli.html#environment-configuration), in a `.modyo` file or in environment variables. The `MODYO_ACCOUNT_URL`, `MODYO_SITE_HOST` or `MODYO_SITE_ID` and `MODYO_TOKEN` fields are required.
 - A local server running with the widget you want to preview.
 
 #### Steps to preview a widget
 
-Once you have your `.env` file configured, your administrator session open, and your project running on the local server, follow these steps:
+Once you have the CLI configuration ready, your administrator session open, and your project running on the local server, follow these steps:
 
 - Open a new terminal window.
 - Run the `modyo-cli preview` command.
@@ -271,7 +313,7 @@ Modyo uses default variables for widget previewing, you can modify them as neede
 - `MODYO_LOCAL_ENTRY_JS`: The main JavaScript file (default: `main.js`)
 - `MODYO_LOCAL_MODULE`: Loads the entry file as an ES module (default: `false`)
 
-Each variable has an equivalent command line option, and the option takes precedence over the `.env` file:
+Each variable has an equivalent command line option, and the option takes precedence over the `.modyo` file and environment variables:
 
 ```bash
 USAGE
@@ -460,7 +502,7 @@ modyo-cli push --zip -p
 
 #### Using environment variables
 
-Alternatively, you can configure these options in your `.env` file to avoid passing flags every time:
+Alternatively, you can configure these options in your `.modyo` file or as environment variables to avoid passing flags every time:
 
 ```bash
 MODYO_ZIP=true
@@ -475,7 +517,7 @@ modyo-cli push
 ```
 
 :::warning Important
-The `--zip` flag (or `MODYO_ZIP=true` in `.env`) is **mandatory** for widgets with code splitting. Without it, only the main.js file will be uploaded, and chunks will fail to load in production.
+The `--zip` flag (or `MODYO_ZIP=true` in `.modyo`) is **mandatory** for widgets with code splitting. Without it, only the main.js file will be uploaded, and chunks will fail to load in production.
 :::
 
 ### Build output structure

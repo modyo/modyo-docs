@@ -29,6 +29,7 @@ my-widget/
 ├── public/                  # Archivos estáticos
 ├── index.html              # Template HTML (punto de entrada de Vite)
 ├── .env.example            # Template de variables de entorno
+├── .modyo.example          # Template de configuración de Modyo CLI
 ├── .eslintrc.js            # Configuración de ESLint
 ├── tsconfig.json           # Configuración de TypeScript
 ├── vite.config.ts          # Configuración de Vite
@@ -241,6 +242,8 @@ VITE_ENABLE_DEVTOOLS=true
 
 :::tip Variables de Entorno en Vite
 Vite usa el prefijo `VITE_` para variables de entorno. Accede a ellas mediante `import.meta.env.VITE_*`.
+
+La configuración del Modyo CLI va en `.modyo`, no en `.env`. Copia `.modyo.example` a `.modyo` y revisa [Configuración del Entorno](/es/platform/tools/cli.html#configuracion-del-entorno).
 :::
 
 ### `tsconfig.json`
