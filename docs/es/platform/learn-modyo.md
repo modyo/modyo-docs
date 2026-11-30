@@ -54,3 +54,5 @@ Además de estos cursos, siempre puedes encontrar información en nuestros sitio
 
 - **[Comunidad de Modyo](https://es.modyo.com/comunidad)**: Esta sección ofrece casos de uso prácticos, preguntas frecuentes y webinars pregrabados para ir más allá de la teoría y encontrar soluciones a problemas cotidianos.
 - **[Webinars](https://es.modyo.com/comunidad/webinars)**: Periódicamente, nuestros usuarios reciben invitaciones a sesiones en vivo con nuestra comunidad, donde pueden hacer preguntas y resolverlas con nuestros especialistas.
+
+Si buscas resolver un caso de uso concreto paso a paso, como desarrollar widgets con un agente de IA o integrar un proveedor de identidad, revisa las [Guías](/es/guides/).
