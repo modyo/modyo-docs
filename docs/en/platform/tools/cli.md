@@ -315,6 +315,28 @@ The preview opens inside your site, with the preview bar at the edge of the wind
 
 A local widget does not offer the **Content SDK** or **Navigation** options, nor the **Edit widget** button, because its code lives in your project and not on the platform.
 
+#### Chrome blocks the local widget
+
+The preview opens on your site, with its HTTPS domain, and from there it loads your widget's entry file from `http://localhost:<port>`. Chrome treats that request as a public site accessing another app on your computer, and only lets it through if you give that site permission.
+
+If the site doesn't have the permission, the preview opens but the widget doesn't appear, and the browser console shows an error similar to this one:
+
+```text
+Access to script at 'http://localhost:8080/main.js' from origin 'https://my-account.modyo.cloud' has been blocked by CORS policy: Permission was denied for this request to access the `loopback` address space.
+```
+
+To grant the permission:
+
+1. When the preview opens, Chrome may ask you to let the site access other apps and services on your device. Accept that request.
+1. If you blocked it or it doesn't appear, click the icon to the left of the URL (**View site information**). If the **Apps on device** permission is on the list, turn it on. If it isn't, click **Site settings** and, under **Apps on device**, choose **Allow**.
+1. Reload the page so Chrome applies the change.
+
+The permission is granted to the domain where the preview opens, not to `localhost`. Whether you accept Chrome's request or allow it from the site settings, it is saved for that domain and you don't need to repeat it for every preview.
+
+:::tip Tip
+The names in these steps are the ones Chrome shows in English. If Chrome is set to another language, look for the translated names of the same options.
+:::
+
 ## Code Splitting
 
 [Widgets](/en/platform/channels/widgets.html#widgets) allow you to develop complex functionalities in your Modyo web applications, thus increasing the functionality of your sites.

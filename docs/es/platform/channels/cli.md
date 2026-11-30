@@ -33,6 +33,8 @@ El puerto local, el ID del contenedor y el archivo de entrada tienen valores por
 La vista previa no se actualiza sola. Después de cada cambio en tu código local, refresca la página para verlo.
 :::
 
+Si usas Chrome y la vista previa se abre sin el widget, revisa [Chrome bloquea la carga del widget local](/es/platform/tools/cli.html#chrome-bloquea-la-carga-del-widget-local).
+
 ## Desplegar el widget al sitio o stage
 
 1. Genera el build de tu proyecto.
