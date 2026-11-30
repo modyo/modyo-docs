@@ -74,6 +74,10 @@ La copia toma el nombre y el host de la original precedidos de **Copia de**. Si 
 
 La copia conserva el estado de publicación de la original: lo que está publicado en la original queda publicado en la copia, y los cambios sin publicar quedan como cambios pendientes. Como la copia nace en estado **Editable**, no es visible al público hasta que cambies su estado a **Habilitado**.
 
+:::warning Las páginas de originación no se copian
+El clonado no incluye las páginas de originación de la aplicación original. Si la copia las necesita, debes [crearlas](/es/platform/channels/pages.html#crear-una-pagina) de nuevo en la copia. La copia queda conectada al mismo reino que la original, pero cada originación se puede vincular a una sola página: al crear la página solo puedes elegir originaciones publicadas que todavía no tengan una página asociada, así que las que usa la aplicación original no aparecen.
+:::
+
 :::tip Tip
 El clonado toma un tiempo y ocurre en segundo plano. Mientras dura, la ventana muestra el mensaje "Esto demorará un tiempo, la aplicación está siendo clonada" y la copia todavía no aparece en el listado de aplicaciones.
 :::
@@ -578,6 +582,15 @@ Las principales ventajas de tener distintas etapas en tus web apps son:
 - Personalización flexible: Crea y usa variables, widgets y plantillas locales para personalizar la experiencia o visualizar cambios.
 - Integración sencilla: Al finalizar los cambios en un stage, puedes integrarlos a otro.
 
+Cada stage es una versión de trabajo de la misma aplicación web, con su propio host, sus propios elementos y su propio estado de publicación. El stage `main` es la aplicación original. Los demás stages se crean a partir de `main` o de otro stage y nacen en estado **Editable**, así que no son visibles al público.
+
+Un uso típico de los stages es el siguiente:
+
+1. Crea un stage a partir de `main`, por ejemplo `qa`.
+1. Desarrolla y publica los cambios en `qa`, y revísalos en su host sin afectar lo que ve el público en `main`.
+1. [Sincroniza](/es/platform/channels/sites.html#sincronizar-un-stage) los cambios de `qa` hacia `main`.
+1. Publica en `main` los cambios sincronizados para que lleguen al público.
+
 :::warning Atención
 - Un web app puede tener un máximo de cuatro stages.
 - Los cambios que realices en un stage solo se reflejan en ese stage.
@@ -614,6 +627,21 @@ La creación del stage continúa en segundo plano, así que puedes cerrar la ven
 En la sección de resumen de tu aplicación web puedes ver los detalles del stage actual. Puedes además dar click en el nombre de tu web app para desplegar un listado de sus stages y navegar entre ellos.
 :::
 
+#### Configuración de cada stage
+
+Cada stage tiene su propia configuración. Al crearse, copia la de su stage de origen:
+
+- Los ajustes de las secciones [General](/es/platform/channels/sites.html#general) y [PWA](/es/platform/channels/sites.html#pwa), incluido el reino vinculado.
+- Las [variables del sitio](/es/platform/channels/sites.html#variables-del-sitio).
+- Los meta tags personalizados y los revisores forzados.
+- Los miembros del equipo con sus roles.
+
+No copia las redirecciones personalizadas, el dominio personalizado, los dominios alternativos ni el ID de Google Tag Manager.
+
+Desde ese momento, la configuración de cada stage es independiente: los cambios que hagas en un stage no se trasladan a los demás, ni siquiera al sincronizar. Así, cada stage puede tener valores distintos en sus variables del sitio, por ejemplo la URL de una API de pruebas en `qa` y la de producción en `main`.
+
+Cada stage también puede vincularse a un reino distinto. Para cambiarlo, entra al stage que quieres modificar, ve a [General](/es/platform/channels/sites.html#general) y, en **Zona peligrosa**, usa **Cambiar reino**. Puedes elegir un reino o uno de sus [stages](/es/platform/customers/realms.html#stages): por ejemplo, vincular el stage `qa` de tu aplicación web a un stage de pruebas del reino, para que los usuarios de prueba no se mezclen con los usuarios reales.
+
 #### Sincronizar un stage
 
 :::warning Atención
@@ -629,6 +657,23 @@ Para sincronizar un stage sigue estos pasos:
 1. En la vista de sincronizaciones, selecciona el stage al que quieres sincronizar. En esta vista puedes ver todos los elementos con diferencias entre los stages seleccionados. Haz click en ver para obtener más detalles sobre los cambios.
 1. Activa las casillas de los elementos que quieres sincronizar.
 1. Haz click en **sincronizar**
+
+Los elementos sincronizados quedan como cambios pendientes en el stage de destino. Publícalos ahí para que sean visibles.
+
+**Qué se sincroniza**:
+
+- Las páginas de widget, de contenido y de originación, además de la home.
+- Los menús de navegación.
+- Los widgets.
+- Las plantillas, incluidos los snippets.
+
+**Qué no se sincroniza**:
+
+- La configuración del stage, incluido el reino vinculado. Revisa [Configuración de cada stage](/es/platform/channels/sites.html#configuracion-de-cada-stage).
+- Las variables del sitio.
+- Los miembros del equipo y sus roles.
+- Las redirecciones personalizadas.
+- Las entradas de Content: pertenecen a los [espacios](/es/platform/content/spaces.html) de la cuenta y no a la aplicación web, así que no forman parte de ningún stage.
 
 
 :::warning Atención
