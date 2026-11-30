@@ -434,7 +434,13 @@ El código Liquid se ejecuta en el servidor antes de enviar la página, así que
 
 ### Evita meta tags duplicados
 
-Las [meta tags personalizadas](/es/platform/channels/pages.html#meta-tags) de una página se imprimen con `page.meta_tags`, antes de las que genera el resto del snippet `shared/general/seo`. Si a una página le agregas, por ejemplo, la meta tag `description`, `og:title` u `og:description`, el HTML termina con dos meta tags con el mismo `name` o `property` y distinto `content`, y es el buscador el que decide cuál usar. Cuando definas una de estas meta tags página por página, quítala de la rama correspondiente del snippet.
+Las [meta tags personalizadas](/es/platform/channels/pages.html#meta-tags) de una página se imprimen con `page.meta_tags`, antes de las que genera el resto del snippet `shared/general/seo`. Si a una página le agregas, por ejemplo, la meta tag `description`, `og:title` u `og:description`, el HTML termina con dos meta tags con el mismo `name` o `property` y distinto `content`, y es el buscador el que decide cuál usar. Cuando definas una de estas meta tags página por página, ten en cuenta que cada rama del snippet aplica a todas las páginas de su tipo: si la quitas de la rama, las páginas que no la definen se quedan sin ella. Para omitirla solo en las páginas que la reemplazan, condiciónala al contenido de `page.meta_tags`, que imprime cada meta tag con comillas simples:
+
+```liquid
+{% unless page.meta_tags contains "name='description'" %}
+    <meta name="description" content="{{ page.excerpt }}"/>
+{% endunless %}
+```
 
 ### Evita bucles for anidados sobre colecciones de contenido
 
@@ -463,7 +469,7 @@ En su lugar, filtra y limita la colección antes de recorrerla:
 {% endfor %}
 ```
 
-Así, cada consulta trae solo las entradas que se muestran. Ten en cuenta que `by_category` incluye también las entradas de las subcategorías.
+Así, cada consulta trae solo las entradas que se muestran. Ten en cuenta que `by_category` compara el slug con cada tramo de la ruta de la categoría de la entrada: incluye las entradas de las subcategorías y también las de cualquier otra categoría del espacio que tenga el mismo slug en otra rama, como `noticias/deportes` para la categoría raíz `deportes`. Revisa [by_category](/es/platform/channels/liquid-markup/filters.html#by-category).
 
 Algunas recomendaciones para mantener las consultas acotadas:
 
