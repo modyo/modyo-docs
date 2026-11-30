@@ -141,7 +141,7 @@ A role can only be deleted if it is not assigned to anyone. If any team member o
 :::
 
 ### Custom roles
-Custom roles allow you to create profiles with unique access and permissions, combining existing roles or configuring them according to the specific needs of your organization.
+Custom roles allow you to create profiles with unique access and permissions, selecting the permissions of their scope according to the specific needs of your organization.
 
 :::tip Tip
 Custom roles are available from version 10.1 onwards.

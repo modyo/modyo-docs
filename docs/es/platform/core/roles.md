@@ -141,7 +141,7 @@ Un rol solo se puede eliminar si no está asignado a nadie. Si algún miembro de
 :::
 
 ### Roles a medida
-Los roles a medida te permiten crear perfiles con accesos y permisos únicos, combinando roles existentes o configurándolos según las necesidades específicas de tu organización.
+Los roles a medida te permiten crear perfiles con accesos y permisos únicos, eligiendo los permisos de su scope según las necesidades específicas de tu organización.
 
 :::tip Tip
 Los roles a medida están desde la versión 10.1 en adelante.
