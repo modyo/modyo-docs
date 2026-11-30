@@ -93,7 +93,7 @@ Each site in the list shows its status (`production`, `draft`, or `disabled`). I
 ### Robots.txt
 
 - **Enable robots.txt access**: Publishes the account's `robots.txt`. If you disable it, the file URL responds with a 404 error and the **Robots.txt** field is disabled.
-- **Robots.txt**: Content of the file, which tells web crawlers which parts of the account domain they may or may not index. Modyo publishes it exactly as you write it, because this file has no automatically generated version. It accepts up to 1,048,575 characters.
+- **Robots.txt**: Content of the file, which tells web crawlers which parts of the account domain they may or may not crawl. It does not keep a URL out of search results: a search engine can still index a blocked URL if other sites link to it. Modyo publishes it exactly as you write it, because this file has no automatically generated version. It accepts up to 1,048,575 characters.
 
 ### llms.txt
 

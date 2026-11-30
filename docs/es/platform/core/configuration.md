@@ -93,7 +93,7 @@ Junto a cada sitio de la lista se muestra su estado (`production`, `draft` o `di
 ### Robots.txt
 
 - **Habilitar el acceso al archivo robots.txt**: Publica el `robots.txt` de la cuenta. Si lo deshabilitas, la URL del archivo responde con un error 404 y el campo **Robots.txt** queda deshabilitado.
-- **Robots.txt**: Contenido del archivo, que indica a los robots rastreadores qué partes del dominio de la cuenta pueden o no indexar. Modyo lo publica tal como lo escribes, porque este archivo no tiene una versión generada automáticamente. Admite hasta 1.048.575 caracteres.
+- **Robots.txt**: Contenido del archivo, que indica a los robots rastreadores qué partes del dominio de la cuenta pueden o no rastrear. No impide que una URL aparezca en los resultados de búsqueda: un buscador puede indexar una URL bloqueada si otros sitios la enlazan. Modyo lo publica tal como lo escribes, porque este archivo no tiene una versión generada automáticamente. Admite hasta 1.048.575 caracteres.
 
 ### llms.txt
 
