@@ -169,7 +169,7 @@ Los servicios compatibles con el ingreso a Modyo son:
 - Oauth2
 - OpenID Connect
 - Keycloak
-- Azure Entra ID
+- Microsoft Entra ID
 
 Debes contar con la correcta configuración del servicio asociado para que Modyo pueda conectarse con él. Asegúrate de completar todos los campos requeridos.
 
@@ -780,7 +780,7 @@ En **URL del perfil público** ves la dirección base del reino, y en **URLs de 
 | Proveedor | URL con dominio personalizado |
 | --- | --- |
 | SAML | `https://<tu-dominio>/realms/auth/saml/callback` |
-| OpenID Connect, Keycloak y Azure Entra ID | `https://<tu-dominio>/realms/auth/openidc/callback` |
+| OpenID Connect, Keycloak y Microsoft Entra ID | `https://<tu-dominio>/realms/auth/openidc/callback` |
 | Google | `https://<tu-dominio>/realms/auth/google_oauth2/callback` |
 | OAuth2 | `https://<tu-dominio>/realms/auth/oauth2/authorize` |
 

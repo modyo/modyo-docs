@@ -169,7 +169,7 @@ The services compatible with Modyo login are:
 - Oauth2
 - OpenID Connect
 - Keycloak
-- Azure Entra ID
+- Microsoft Entra ID
 
 You must have the correct configuration of the associated service so that Modyo can connect to it. Be sure to complete all required fields.
 
@@ -776,7 +776,7 @@ In **Public profile URL** you see the realm's base address, and in **Identity pr
 | Provider | URL with custom domain |
 | --- | --- |
 | SAML | `https://<your-domain>/realms/auth/saml/callback` |
-| OpenID Connect, Keycloak, and Azure Entra ID | `https://<your-domain>/realms/auth/openidc/callback` |
+| OpenID Connect, Keycloak, and Microsoft Entra ID | `https://<your-domain>/realms/auth/openidc/callback` |
 | Google | `https://<your-domain>/realms/auth/google_oauth2/callback` |
 | OAuth2 | `https://<your-domain>/realms/auth/oauth2/authorize` |
 
