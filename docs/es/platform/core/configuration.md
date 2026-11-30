@@ -68,6 +68,43 @@ Para cambiarlo, sigue estos pasos:
 
 Si decides modificarlo, asegúrate de que todos los usuarios estén informados de la nueva URL. Una vez guardado el cambio, Modyo te redirigirá al inicio de sesión de la cuenta.
 
+## SEO de la cuenta
+
+En **Configuración** > **SEO** administras los archivos `sitemap.xml`, `robots.txt` y `llms.txt` de la cuenta. Modyo los publica en la raíz de la URL de la cuenta, la que define el **Host de cuenta** de la [Zona peligrosa](#zona-peligrosa), en las rutas `/sitemap.xml`, `/robots.txt` y `/llms.txt`. Son públicos: cualquiera puede leerlos sin iniciar sesión.
+
+Los sitios sin dominio personalizado se publican bajo la URL de la cuenta, por eso el sitemap y el llms.txt de la cuenta los reúnen, y el robots.txt de la cuenta es el que leen los rastreadores en ese dominio. Cada sitio tiene además sus propios archivos, que configuras en su sección [SEO](/es/platform/channels/sites.html#seo).
+
+Para ver esta opción del menú necesitas el permiso **Administrar SEO**, que también viene incluido en **Administrar Configuración**.
+
+En una cuenta nueva, los tres archivos vienen habilitados, y el sitemap y el llms.txt se generan de forma automática. Mientras no agregues sitios a sus listas, el sitemap generado no tiene URLs y el llms.txt solo contiene el nombre de la cuenta.
+
+Para guardar los cambios de cualquiera de los bloques, haz click en **Guardar**. La página se recarga con la nueva configuración.
+
+### Sitemap XML
+
+- **Habilitar el acceso al sitemap XML**: Publica el `sitemap.xml` de la cuenta. Si lo deshabilitas, la URL del archivo responde con un error 404 y las demás opciones de este bloque quedan deshabilitadas.
+- **Usa el Sitemap XML predeterminado**: Modyo genera el sitemap con las URLs de los sitios que agregues a la lista que aparece bajo esta opción. De cada sitio incluye las mismas URLs que su sitemap generado, sin páginas privadas.
+- **Sitemap XML**: Contenido del archivo. Solo puedes editarlo cuando **Usa el Sitemap XML predeterminado** está desactivado; si la desactivas, el campo parte con el último sitemap generado. Admite hasta 1.048.575 caracteres.
+
+Para agregar un sitio a la lista, elígelo en el selector y haz click en **Añadir**. Para quitarlo, haz click en el ícono de papelera junto a su nombre. Solo puedes modificar la lista cuando **Habilitar el acceso al sitemap XML** y **Usa el Sitemap XML predeterminado** están activados; si no, el selector y el botón **Añadir** quedan deshabilitados y el ícono de papelera no se muestra. El selector solo ofrece sitios públicos, en producción y sin dominio personalizado.
+
+Junto a cada sitio de la lista se muestra su estado (`production`, `draft` o `disabled`). Si un sitio deja de estar en producción, pasa a ser privado o se le habilita un dominio personalizado, sigue en la lista, pero sus URLs dejan de incluirse en el archivo. El estado solo refleja el primer caso: un sitio en producción que pasa a ser privado o que tiene dominio personalizado sigue mostrando `production`.
+
+### Robots.txt
+
+- **Habilitar el acceso al archivo robots.txt**: Publica el `robots.txt` de la cuenta. Si lo deshabilitas, la URL del archivo responde con un error 404 y el campo **Robots.txt** queda deshabilitado.
+- **Robots.txt**: Contenido del archivo, que indica a los robots rastreadores qué partes del dominio de la cuenta pueden o no indexar. Modyo lo publica tal como lo escribes, porque este archivo no tiene una versión generada automáticamente. Admite hasta 1.048.575 caracteres.
+
+### llms.txt
+
+- **Habilitar el acceso al archivo llms.txt**: Publica el `llms.txt` de la cuenta, un archivo en formato Markdown que ayuda a los modelos de lenguaje (LLMs) a entender el contenido de tus sitios. Si lo deshabilitas, la URL del archivo responde con un error 404 y las demás opciones de este bloque quedan deshabilitadas.
+- **Usa el archivo llms.txt predeterminado**: Modyo genera el archivo con el nombre de la cuenta como título y, por cada sitio que agregues a la lista que aparece bajo esta opción, una sección con el nombre del sitio y los enlaces a sus páginas y contenidos. Las páginas privadas nunca se incluyen, y un sitio que no tiene enlaces que publicar no aparece en el archivo. La lista funciona igual que la del [sitemap](#sitemap-xml), y solo puedes modificarla cuando **Habilitar el acceso al archivo llms.txt** y **Usa el archivo llms.txt predeterminado** están activados.
+- **llms.txt**: Contenido del archivo. Solo puedes editarlo cuando **Usa el archivo llms.txt predeterminado** está desactivado; si la desactivas, el campo parte con el último llms.txt generado. Admite hasta 1.048.575 caracteres.
+
+:::warning Atención
+Activar **Usa el Sitemap XML predeterminado** o **Usa el archivo llms.txt predeterminado** sobrescribe el contenido personalizado del archivo con el generado. Si quieres conservar ese contenido, cópialo antes de activar la opción.
+:::
+
 ## Configuración de Perfil
 
 Personaliza tu usuario, cambia tu contraseña, habilita autenticación de dos factores y revisa tus sesiones activas dentro de tu Perfil.
