@@ -237,6 +237,12 @@ Utiliza este campo para agregar un selector de fecha y hora. El valor se guarda 
 - **Desde**: Establece la fecha más temprana que se puede elegir.
 - **Hasta**: Establece la fecha más tardía que se puede elegir.
 
+La API, los SDK y Liquid entregan el valor en formato ISO 8601, con un desfase respecto de UTC. El desfase no cambia el momento que representa la fecha, pero puede ser distinto entre las fechas de una misma entrada o de los elementos de un mismo [Grupo](#grupo). Por ejemplo, si la [zona horaria de la cuenta](/es/platform/core/configuration.html#configuracion-general) tiene cambio de horario, como la de Santiago de Chile, las fechas que quedan a cada lado del cambio pueden entregarse con el desfase que rige en su día: una fecha de marzo como `2026-03-20T10:00:00.000-03:00` y una de mayo como `2026-05-20T10:00:00.000-04:00`.
+
+:::tip Desfases distintos en una misma entrada
+Que dos fechas tengan desfases distintos no es un error. Para compararlas, ordenarlas o mostrarlas en otra zona horaria, usa el valor completo, con su desfase, en lugar de leer solo la fecha y la hora. Tampoco uses el desfase para deducir la zona horaria de la cuenta.
+:::
+
 ### Ubicación
 
 Utiliza este campo para seleccionar una o más direcciones geográficas, según los campos de Google Maps. Un mismo campo Ubicación guarda una lista ordenada de ubicaciones: agrega las que necesites y usa **Eliminar ubicación** para quitar una de la lista. El orden en que las dejes es el que se entrega en la API y en los SDK.
