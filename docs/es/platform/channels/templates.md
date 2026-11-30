@@ -406,4 +406,84 @@ Para meta tags específicos al mostrar entradas de una categoría, copia el sigu
 
 En este código, se crea una variable `category_name` que contiene el nombre de la categoría tomado del URL, después un `if` sobre `category_path.size > 0` agrega la metadata de la categoría solo cuando la URL incluye una.
 
-Liquid te permite crear contenido dinámico para tu sitio. Para conocer más acerca de Liquid y como usar Liquid Objetos, visita [Liquid Markup](/es/platform/channels/liquid-markup).
+### Meta tags en páginas de originación
+
+Las páginas de originación siempre son privadas: un visitante sin sesión, como el robot de un buscador o el que arma la vista previa de un enlace en una red social, es redirigido al inicio de sesión y nunca recibe el HTML de la página. Tampoco aparecen en el `sitemap.xml` que Modyo genera automáticamente. Si quieres posicionar un flujo en los buscadores, hazlo desde una página pública, como una página de widget, que presente el flujo y enlace a la página de originación.
+
+Solo el usuario con sesión ve el resultado, y lo que percibe es el título, por ejemplo en la pestaña del navegador y en el historial. Estas páginas no definen `page_scope`, así que el snippet `shared/general/seo` por defecto entra en la rama de las páginas de widget: usa el título, el extracto y la URL de la página, con `og:type` igual a `website`. La URL canónica es siempre la de la página, sin la sub-ruta del paso que el usuario está respondiendo.
+
+Para reconocer estas páginas en una plantilla, compara `page_context` con `context-origination`. Además de `page`, tienes disponibles `origination`, `pending_submissions` y, según el estado de la respuesta, `submission`, `current_step` y `current_task`. Consulta [De las páginas de Origination](/es/platform/channels/liquid-markup/variables.html#de-las-paginas-de-origination).
+
+Este ejemplo, en el snippet `shared/general/head`, agrega al título el nombre del paso que el usuario está respondiendo:
+
+```liquid
+{% if page_context == 'context-origination' and current_step %}
+<title>{{ current_step.name | escape }} - {{ origination.name | escape }} - {{ site.name }}</title>
+{% else %}
+<title>{{ page_title }} - {{ site.name }}</title>
+{% endif %}
+```
+
+`current_step` solo existe en la vista de un paso. En el inicio del flujo, en la vista para reanudar una respuesta y al completar el flujo la condición no se cumple, y la página usa el título de siempre. A diferencia de `page.title` y `page.excerpt`, que ya vienen escapados, el nombre de la originación y el del paso se imprimen tal cual: el filtro `escape` evita que una comilla o un `<` en el nombre rompa el HTML.
+
+Liquid te permite crear contenido dinámico para tu sitio. Para conocer más acerca de Liquid y como usar Liquid Objetos, visita [Liquid Markup](/es/platform/channels/liquid-markup.html).
+
+## Rendimiento y SEO en las plantillas
+
+El código Liquid se ejecuta en el servidor antes de enviar la página, así que todo lo que demora el renderizado se suma al tiempo que el visitante espera la primera respuesta. Los buscadores consideran la velocidad de carga al posicionar una página, por lo que una plantilla lenta afecta tanto la experiencia como el SEO. Estas son las prácticas más comunes que conviene evitar.
+
+### Evita meta tags duplicados
+
+Las [meta tags personalizadas](/es/platform/channels/pages.html#meta-tags) de una página se imprimen con `page.meta_tags`, antes de las que genera el resto del snippet `shared/general/seo`. Si a una página le agregas, por ejemplo, la meta tag `description`, `og:title` u `og:description`, el HTML termina con dos meta tags con el mismo `name` o `property` y distinto `content`, y es el buscador el que decide cuál usar. Cuando definas una de estas meta tags página por página, quítala de la rama correspondiente del snippet.
+
+### Evita bucles for anidados sobre colecciones de contenido
+
+Cada vez que la plantilla accede a una colección como `spaces['blog'].types['post'].entries`, la plataforma hace una nueva consulta. Dentro de un `for`, esa consulta se repite en cada vuelta, y con tres o más bucles anidados la cantidad de operaciones se multiplica por el tamaño de cada colección. Evita patrones como este, que trae todas las entradas una vez por cada categoría y las filtra con un `if`:
+
+```liquid
+{% for category in spaces['blog'].categories %}
+  <h2>{{ category.name }}</h2>
+  {% for entry in spaces['blog'].types['post'].entries %}
+    {% if entry.meta.category_slug == category.slug %}
+      <a href="{{ entry.meta.url }}">{{ entry.title }}</a>
+    {% endif %}
+  {% endfor %}
+{% endfor %}
+```
+
+En su lugar, filtra y limita la colección antes de recorrerla:
+
+```liquid
+{% for category in spaces['blog'].categories %}
+  <h2>{{ category.name }}</h2>
+  {% assign posts = spaces['blog'].types['post'].entries | by_category: category.slug | limit: 5 %}
+  {% for entry in posts %}
+    <a href="{{ entry.meta.url }}">{{ entry.title }}</a>
+  {% endfor %}
+{% endfor %}
+```
+
+Así, cada consulta trae solo las entradas que se muestran. Ten en cuenta que `by_category` incluye también las entradas de las subcategorías.
+
+Algunas recomendaciones para mantener las consultas acotadas:
+
+- **Filtra en la colección, no dentro del bucle**: filtros como [by_category](/es/platform/channels/liquid-markup/filters.html#by-category), [by_type](/es/platform/channels/liquid-markup/filters.html#by-type) y [limit](/es/platform/channels/liquid-markup/filters.html#limit) se aplican a la consulta, así que solo llegan las entradas que necesitas. Un `if` dentro del `for` obliga a traerlas todas.
+- **Sobre una colección de entradas, usa el filtro `limit` en lugar del parámetro `limit` del tag `for`**: el parámetro del tag recorta la colección después de traerla completa. El filtro solo funciona sobre colecciones de entradas; para recortar un array, como el resultado de `sort` o `map`, usa el parámetro `limit` del tag `for`, como indica [limit](/es/platform/channels/liquid-markup/filters.html#limit).
+- **Pagina los listados largos**: con [paginated](/es/platform/channels/liquid-markup/filters.html#paginated), cada página trae como máximo 100 entradas.
+- **Asigna una vez y reutiliza**: si recorres la misma colección en varios lugares de la plantilla, guárdala con `assign` y usa la variable, en lugar de repetir la expresión completa.
+
+### Optimiza las imágenes
+
+Las imágenes suelen ser lo más pesado de una página, y una imagen más grande de lo que se muestra retrasa la carga sin mejorar lo que ve el visitante. Con el procesamiento de imágenes por CDN activo, el filtro [asset_image](/es/platform/channels/liquid-markup/filters.html#asset-image) entrega la imagen redimensionada y comprimida, y con `widths` y `sizes` agrega un `srcset` para que el navegador descargue la variante que corresponde al ancho de la pantalla:
+
+```liquid
+{{ 'uuid-de-la-imagen' | asset_image: width: 1200, quality: 80, widths: '480, 800, 1200', sizes: '(min-width: 992px) 1200px, 100vw' }}
+```
+
+El `alt` de la etiqueta sale del **Texto alternativo** del archivo en [Multimedia](/es/platform/content/asset-manager.html#editar-un-archivo). Completarlo ayuda a la accesibilidad y a que los buscadores entiendan la imagen.
+
+Si solo necesitas la URL, por ejemplo para un fondo en CSS, el filtro [asset_url](/es/platform/channels/liquid-markup/filters.html#asset-url) acepta sobre un objeto Asset las opciones de transformación width, height, blur, quality, format y fit, también solo con el procesamiento de imágenes por CDN activo. Cuando no lo está, pide la URL con un tamaño, como `'original'`, en lugar de opciones de transformación.
+
+:::tip Tip
+El procesamiento de imágenes por CDN se habilita para toda la plataforma, no por cuenta. Mientras no esté activo, `asset_image` ignora las opciones y publica la imagen en su tamaño original.
+:::
