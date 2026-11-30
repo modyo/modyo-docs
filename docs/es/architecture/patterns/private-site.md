@@ -63,7 +63,7 @@ La cantidad de funcionalidades a implementar y la estrategia de estructuración 
 En el contexto de los micro frontends, Modyo ofrece herramientas para gestionar su ciclo de vida, incluyendo soporte para Modyo CLI, que permite integrar el desarrollo en flujos personalizados desde los repositorios del cliente. Los micro frontends varían en complejidad; en casos de módulos complejos con funcionalidad que no conviene desacoplar, el tamaño final podría afectar la experiencia del usuario.
 
 :::tip Code splitting
-(Nota: En futuras versiones de Modyo, la funcionalidad de "code splitting" permitirá descomponer micro frontends complejos en módulos de descarga dinámica, mejorando los tiempos de carga y evitando la descarga de código no utilizado. Esta técnica será útil para micro frontends grandes cuya funcionalidad no sea conveniente separar.)
+Para micro frontends grandes cuya funcionalidad no conviene separar, puedes aplicar _code splitting_: el widget se divide en un archivo de entrada pequeño y en módulos que se descargan solo cuando se necesitan, lo que mejora los tiempos de carga y evita descargar código que no se usa. Revisa cuándo aplicarlo y cómo implementarlo en [Code Splitting](/es/platform/tools/cli.html#code-splitting).
 :::
 
 El soporte para el desarrollo de microservicios se ofrece a través de [Modyo Connect](/es/connect), un servicio administrado de infraestructura en la nube que proporciona los recursos necesarios para establecer una estructura de integración con sistemas de negocio mediante microservicios ligeros.
