@@ -87,14 +87,19 @@ This limit is set for the entire Modyo installation and applies to all of its ac
 
 Within versioning, there are two actions that allow you to interact with backups: reset and rollback. By default, the differences modal shows the published version on the left and the editable version on the right. You can change which versions to compare by changing the values in the version selectors at the top of the modal.
 
-Follow these steps to revert to a published version in an Entry:
+Follow these steps to roll back to a backup in an Entry:
 
 1. From Modyo Platform, expand Content and select Spaces.
 1. Select your Space and then click on the Entry you want to version.
 1. Click **Differences**.
-1. In the modal that appears, select the version you want to rollback to and then click **Rollback to this version**.
+1. In the modal that appears, choose the backup you want to go back to in the left selector and then click **Rollback to this version**.
 
-When any of the actions is applied, the version selected on the left is always taken, so that if reset, the version on the left will be taken to the editable version, and if rollback is done, the version on the left will be taken to the published version.
+When any of the actions is applied, the version selected on the left is always taken, so that if reset, the version on the left will be taken to the editable version, and if rollback is done, the version on the left will be taken to the published version. Before applying either one, Modyo asks you to confirm.
+
+The actions shown depend on the version you choose on the left:
+
+- **Reset to this version** appears for any version other than the editable one, such as the published version or a backup.
+- **Rollback to this version** appears only when the version on the left is a backup. In the selector, backups are identified by a date and time, while the other versions appear as **Current published version** and **Editable version**. In an Entry with a scheduled publication, the left selector also shows **Scheduled version**, on which you can use **Reset to this version**.
 
 :::tip Supported Modules
 Versioning can be performed in the following modules:
@@ -104,22 +109,24 @@ Versioning can be performed in the following modules:
 
 ### Reset
 
-Reset is a way to restore the workspace.
-The Reset action takes the version selected in the left panel and copies it over the Editable Version.
-Result: All current changes you are working on are discarded, and your workspace is synchronized with the reference version.
-Use: Ideal when you want to "clean" your draft and start over based on a previous state.
+Reset is a way to restore your workspace. It takes the version selected on the left and copies it over the editable version.
+
+- **Result**: the changes you were working on are discarded and the editable version becomes identical to the chosen version. The published version and the backups don't change, so the site isn't affected.
+- **Use**: ideal when you want to "clean" your draft and start over from a previous state. To get that content onto the site, publish the editable version like any other change.
 
 ### Rollback
 
-Rollback is used to restore the published version.
-The Rollback action takes the version selected in the left panel and sends it directly to the Published Version, without modifying your current workspace.
-Result: The content seen by end users changes instantly. Your editable version remains intact, allowing you to continue working on it without interruptions.
-Use: Ideal for emergency fixes on the live site without losing the progress of your current edits.
+Rollback is used to restore the published version. It takes the backup selected on the left and turns it directly into the published version, without modifying your workspace.
 
-| Action | What is overwritten? | Impact on the published site | Use case |
-|--------------|--------------|--------------|--------------|
-| Reset | The Editable Version | None | Only affects your workspace | Discard local changes to return to the last stable version |
-| Rollback | The Published Version | Immediate | The website is updated | Revert a production error using a previous version |
+- **Result**: the content seen by end users changes immediately. The version that was published becomes the most recent backup and your editable version remains intact, so you can keep working on it without interruptions.
+- **Use**: ideal for emergency fixes on the live site without losing the progress of your current edits.
+
+### Differences Between Reset and Rollback
+
+| Action | Available on | What is overwritten? | Impact on the published site | Use case |
+|--------|--------------|----------------------|------------------------------|----------|
+| Reset | Any version other than the editable one | The editable version | None: it only affects your workspace | Discard local changes to return to a previous version |
+| Rollback | Backups only | The published version | Immediate: the website is updated | Revert a production error using a previous version |
 
 
 :::tip Permissions
@@ -127,6 +134,24 @@ Use: Ideal for emergency fixes on the live site without losing the progress of y
 - To roll back, in Channels you need the edit or review permission for the element type (**Edit Pages** or **Review Pages**, **Edit Menus** or **Review Menus**, **Edit Widgets** or **Review Widgets**, **Edit Templates** or **Review Templates**). In Content you need **Review Entries**.
 - On the [Review and Joint Publication](/en/platform/channels/sites#review-and-joint-publication) screen of a web app, rollback is only available with **Admin Synchronizations** or **Manage Channels**.
 - For global snippets, reset and rollback require **Admin Global Snippets** or **Manage Channels**.
+:::
+
+#### Example
+
+Imagine a page you published three times, with contents A, B, and C, in that order. After the last publication you kept editing it, and your changes in progress, D, aren't published yet. The table shows what each version contains at that starting point and after applying each action to backup B:
+
+| Version | Initial state | After resetting to backup B | After rolling back to backup B |
+|---------|---------------|-----------------------------|--------------------------------|
+| Editable | D, your changes in progress | B, a copy of the backup; D is discarded | D, unchanged |
+| Published | C | C; the site doesn't change | B; the site shows B immediately |
+| Backups | B and A | B and A | C and A |
+
+- **Reset to backup B**: the editable version now contains a copy of B and your changes D are lost. The site still shows C and the backups don't change. To put B back on the site, publish the editable version: C moves to the backups and B becomes the published version.
+- **Rollback to backup B**: B becomes the published version and the site shows it immediately. C, which was published, becomes the most recent backup, and B no longer appears among the backups because it's now the published version. Your changes D remain in the editable version.
+- **Reset to the published version**: if you only want to discard your changes D, choose **Current published version** on the left and click **Reset to this version**. The editable version contains C again.
+
+:::warning Publishing after a rollback
+Rollback doesn't modify the editable version. If you publish the editable version afterward, the site shows its content instead of the backup you restored with the rollback.
 :::
 
 ### Locks
