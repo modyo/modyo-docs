@@ -6,7 +6,7 @@ search: true
 
 ## Qué es
 
-El [Model Context Protocol (MCP)](https://modelcontextprotocol.io) es un estándar abierto para conectar asistentes de inteligencia artificial con herramientas y fuentes de datos. El **Modyo MCP Server** conecta un asistente de IA con la API de administración de Modyo, para gestionar la plataforma (contenido, sitios, widgets, customers y administración) y para construir widgets con Dynamic Framework, conversando en lenguaje natural.
+El [Model Context Protocol (MCP)](https://modelcontextprotocol.io) es un estándar abierto para conectar asistentes de inteligencia artificial con herramientas y fuentes de datos. El **Modyo MCP Server** conecta un asistente de IA con la [API de administración](/es/platform/core/api.html) de Modyo, para gestionar la plataforma (contenido, sitios, widgets, customers y administración) y para construir widgets con Dynamic Framework, conversando en lenguaje natural.
 
 Se distribuye como el paquete npm [`@modyo/mcp`](https://www.npmjs.com/package/@modyo/mcp) y corre como un proceso local que el cliente de IA lanza por stdio. Esta página describe la versión 0.6.0.
 
@@ -320,6 +320,8 @@ Leer el código de un template hace que la plataforma tome un bloqueo de edició
 El server expone tres tipos de capacidades: **tools** (acciones que el agente ejecuta), **resources** (información que el agente consulta por URI) y **prompts** (flujos guiados que la persona invoca). El cliente lista el detalle de cada una: cada tool trae su descripción y su `inputSchema`, que el agente lee antes de usarla.
 
 Las tools siguen la convención `{módulo}-{recurso}-{acción}`, por ejemplo `content-spaces-list` o `channels-pages-create`.
+
+Las tools de Core, Content, Channels y Customers operan sobre la [API de administración](/es/platform/core/api.html) con el `MODYO_TOKEN` como Bearer token. Para ver las llamadas equivalentes a las de las tools, o para integrar la plataforma sin pasar por el MCP, ve [Ejemplos por módulo](/es/platform/core/api.html#ejemplos-por-modulo).
 
 ### Core
 
