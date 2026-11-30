@@ -8,7 +8,7 @@ search: true
 
 El [Model Context Protocol (MCP)](https://modelcontextprotocol.io) es un estándar abierto para conectar asistentes de inteligencia artificial con herramientas y fuentes de datos. El **Modyo MCP Server** conecta un asistente de IA con la API de administración de Modyo, para gestionar la plataforma (contenido, sitios, widgets, customers y administración) y para construir widgets con Dynamic Framework, conversando en lenguaje natural.
 
-Se distribuye como el paquete npm [`@modyo/mcp`](https://www.npmjs.com/package/@modyo/mcp) y corre como un proceso local que el cliente de IA lanza por stdio. Esta página describe la versión 0.6.0.
+Se distribuye como el paquete npm [`@modyo/mcp`](https://www.npmjs.com/package/@modyo/mcp) y corre como un proceso local que el cliente de IA lanza por stdio. Esta página describe la versión 0.6.2.
 
 Para construir un widget de punta a punta con el MCP, ve [Desarrollar widgets con el MCP](/es/platform/tools/mcp-widgets.html).
 
@@ -272,7 +272,7 @@ Las dos variables se combinan. Para auditar un sitio sin riesgo de modificarlo, 
 }
 ```
 
-Tools que lista el cliente según la configuración, en la versión 0.6.0:
+Tools que lista el cliente según la configuración, en la versión 0.6.2:
 
 | Configuración | Tools |
 |---|---|
@@ -371,7 +371,7 @@ Sitios, páginas, templates, definiciones de widget, menús, variables y publica
 - `channels-site-assets-manage`: sube uno o varios assets a un sitio.
 - `channels-pages-create`: crea una página de widgets, de contenido o de originación.
 - `channels-pages-copy`: copia una página en el mismo sitio o a otro.
-- `channels-pages-manage`: consulta, actualiza, archiva, restaura, despublica, elimina y lista páginas.
+- `channels-pages-manage`: consulta, actualiza, archiva, restaura, despublica, elimina y lista páginas, y edita las plantillas y las opciones de visualización de las páginas de originación.
 - `channels-pages-content`: gestiona páginas de contenido y sus templates Liquid.
 - `channels-pages-widget`: crea o ubica una página de widgets y reemplaza su composición completa de widgets.
 - `channels-pages-widget-instance`: agrega, consulta, actualiza o quita un solo widget de una página.
