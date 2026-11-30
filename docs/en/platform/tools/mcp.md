@@ -8,7 +8,7 @@ search: true
 
 The [Model Context Protocol (MCP)](https://modelcontextprotocol.io) is an open standard for connecting AI assistants to tools and data sources. The **Modyo MCP Server** connects an AI assistant to the Modyo Admin API so you can manage the platform (content, sites, widgets, customers, and administration) and build widgets with Dynamic Framework through natural-language conversation.
 
-It is distributed as the npm package [`@modyo/mcp`](https://www.npmjs.com/package/@modyo/mcp) and runs as a local process that the AI client launches over stdio. This page describes version 0.6.0.
+It is distributed as the npm package [`@modyo/mcp`](https://www.npmjs.com/package/@modyo/mcp) and runs as a local process that the AI client launches over stdio. This page describes version 0.6.2.
 
 To build a widget end to end with the MCP, see [Develop widgets with the MCP](/en/platform/tools/mcp-widgets.html).
 
@@ -272,7 +272,7 @@ The two variables can be combined. To audit a site with no risk of modifying it,
 }
 ```
 
-Tools the client lists for each configuration, in version 0.6.0:
+Tools the client lists for each configuration, in version 0.6.2:
 
 | Configuration | Tools |
 |---|---|
@@ -371,7 +371,7 @@ Sites, pages, templates, widget definitions, menus, variables, and publishing.
 - `channels-site-assets-manage`: uploads one or more assets to a site.
 - `channels-pages-create`: creates a widget, content, or origination page.
 - `channels-pages-copy`: copies a page within the same site or to another one.
-- `channels-pages-manage`: retrieves, updates, archives, restores, unpublishes, deletes, and lists pages.
+- `channels-pages-manage`: retrieves, updates, archives, restores, unpublishes, deletes, and lists pages, and edits the templates and display options of origination pages.
 - `channels-pages-content`: manages content pages and their Liquid templates.
 - `channels-pages-widget`: creates or locates a widget page and replaces its full widget composition.
 - `channels-pages-widget-instance`: adds, retrieves, updates, or removes a single widget on a page.
