@@ -446,6 +446,8 @@ The `manualChunks` function from the previous step groups shared code into three
 
 Adjust the `app-shared` paths to your project's structure: any module used by the startup code and also by a section loaded on demand must end up in one of these chunks. You do not need one chunk per dependency; what matters is that the entry file keeps no shared code.
 
+The `vendor` condition includes every `node_modules` dependency, including the ones used only by a section loaded on demand. Since startup needs React from that chunk, the browser downloads the whole `vendor` chunk when the widget opens. If a heavy library is used only by a section loaded on demand, give it its own chunk with a condition before the `vendor` one, for example `if (id.includes('/node_modules/chart.js/')) return 'charts';`. This way, the browser downloads it only when it loads that section.
+
 #### 4. Load sections on demand
 
 Use `import()` for the parts of the widget that are not needed on initial load. In React, combine `lazy` with `Suspense`:
@@ -730,9 +732,9 @@ import('./bootstrap').catch((error) => {
 Before publishing a widget with code splitting, check that it works on the platform and not only in your local environment:
 
 1. **Review the build**: Check that the build directory contains the entry file, the CSS, and the expected chunks, and that the entry file stays small. With Vite, the build should not show the `chunk(s) import the entry` warning, and the `grep -l widget_manager dist/*.chunk.js` command should not list any file.
-2. **Deploy without publishing**: Run `modyo-cli push --zip` without the `-p` option and open a [page](/en/platform/channels/pages.html) that uses the widget in [preview mode](/en/platform/core/#preview-modes). In the preview bar, open the **Widgets** menu and switch the widget from **Published** to **Draft**: by default, the preview loads the published version of each widget, not the one you just uploaded. The widget should load only once and without errors in the console.
+2. **Deploy without publishing**: Run `modyo-cli push --zip` without the `-p` option and open a [page](/en/platform/channels/pages.html) that uses the widget in [preview mode](/en/platform/core/#preview-modes). In the preview bar, open the **Widgets** menu and switch the widget from **Published** to **Draft**, then click **Refresh** to apply the selection: by default, the preview loads the published version of each widget, not the one you just uploaded. The widget should load only once and without errors in the console.
 3. **Simulate a slow network**: In the Network tab of the browser DevTools, throttle the connection speed and reload the page. The `Suspense` loading indicators should show while the chunks download.
-4. **Simulate a chunk failure**: In DevTools, block the URL of one of the `*.chunk.js` files and reload the page. The widget should show the error message instead of staying empty.
+4. **Simulate a chunk failure**: In DevTools, block the URL of the chunk for a section loaded with `lazy` inside the error boundary and reload the page. If that section does not show at startup, open it so the browser tries to download the chunk. The widget should show the error message instead of staying empty. Do not block the chunks that startup needs, such as `vendor`, `dynamic-ui-react`, or `app-shared` in this guide's Vite configuration: without them, the widget cannot mount or show the error boundary.
 5. **Test with and without cache**: Reload the page with the cache disabled and then with the cache enabled, to review the first visit and the following ones.
 6. **Compare sizes**: Review the build sizes against the targets in [Performance recommendations](#performance-recommendations).
 7. **Test in your users' browsers**: Include the browsers and mobile devices your site supports.

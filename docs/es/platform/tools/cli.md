@@ -446,6 +446,8 @@ La función `manualChunks` del paso anterior agrupa el código compartido en tre
 
 Ajusta las rutas de `app-shared` a la estructura de tu proyecto: todo módulo que use el código de arranque y también una sección que se carga bajo demanda debe quedar en alguno de estos chunks. No necesitas un chunk por cada dependencia; lo importante es que el archivo de entrada no conserve código compartido.
 
+La condición de `vendor` incluye todas las dependencias de `node_modules`, también las que solo usa una sección que se carga bajo demanda. Como el arranque necesita React desde ese chunk, el navegador descarga `vendor` completo al abrir el widget. Si una librería pesada solo la usa una sección que se carga bajo demanda, dale su propio chunk con una condición antes de la de `vendor`, por ejemplo `if (id.includes('/node_modules/chart.js/')) return 'charts';`. Así, el navegador la descarga recién cuando carga esa sección.
+
 #### 4. Cargar secciones bajo demanda
 
 Usa `import()` para las partes del widget que no se necesitan en la carga inicial. En React, combina `lazy` con `Suspense`:
@@ -730,9 +732,9 @@ import('./bootstrap').catch((error) => {
 Antes de publicar un widget con code splitting, comprueba que funciona en la plataforma y no solo en tu entorno local:
 
 1. **Revisa el build**: Comprueba que el directorio de build contiene el archivo de entrada, el CSS y los chunks esperados, y que el archivo de entrada se mantiene pequeño. Con Vite, el build no debe mostrar la advertencia `chunk(s) import the entry` y el comando `grep -l widget_manager dist/*.chunk.js` no debe listar ningún archivo.
-2. **Despliega sin publicar**: Ejecuta `modyo-cli push --zip` sin la opción `-p` y abre en [modo vista previa](/es/platform/core/#modos-de-vista-previa) una [página](/es/platform/channels/pages.html) que use el widget. En la barra de la vista previa, abre el menú **Widgets** y cambia el widget de **Publicada** a **Editable**: por defecto, la vista previa carga la versión publicada de cada widget y no la que acabas de subir. El widget debe cargar una sola vez y sin errores en la consola.
+2. **Despliega sin publicar**: Ejecuta `modyo-cli push --zip` sin la opción `-p` y abre en [modo vista previa](/es/platform/core/#modos-de-vista-previa) una [página](/es/platform/channels/pages.html) que use el widget. En la barra de la vista previa, abre el menú **Widgets** y cambia el widget de **Publicada** a **Editable** y haz click en **Refrescar** para aplicar la selección: por defecto, la vista previa carga la versión publicada de cada widget y no la que acabas de subir. El widget debe cargar una sola vez y sin errores en la consola.
 3. **Simula una red lenta**: En la pestaña Network de las DevTools del navegador, limita la velocidad de la conexión y recarga la página. Los indicadores de carga de `Suspense` deben mostrarse mientras se descargan los chunks.
-4. **Simula la falla de un chunk**: En las DevTools, bloquea la URL de uno de los archivos `*.chunk.js` y recarga la página. El widget debe mostrar el mensaje de error en lugar de quedar vacío.
+4. **Simula la falla de un chunk**: En las DevTools, bloquea la URL del chunk de una sección que se carga con `lazy` dentro del error boundary y recarga la página. Si esa sección no se muestra al inicio, ábrela para que el navegador intente descargar el chunk. El widget debe mostrar el mensaje de error en lugar de quedar vacío. No bloquees los chunks que necesita el arranque, como `vendor`, `dynamic-ui-react` o `app-shared` en la configuración de Vite de esta guía: sin ellos el widget no alcanza a montarse ni a mostrar el error boundary.
 5. **Prueba con y sin caché**: Recarga la página con la caché desactivada y luego con la caché activa, para revisar la primera visita y las siguientes.
 6. **Compara los tamaños**: Revisa los tamaños del build contra los objetivos de [Recomendaciones de rendimiento](#recomendaciones-de-rendimiento).
 7. **Prueba en los navegadores de tus usuarios**: Incluye los navegadores y dispositivos móviles que soporta tu sitio.
