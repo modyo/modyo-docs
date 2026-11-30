@@ -54,3 +54,25 @@ In addition to these courses, you can always find information on our specialized
 
 - **[Modyo Community](https://es.modyo.com/comunidad)**: This section offers practical use cases, frequently asked questions, and pre-recorded webinars to go beyond theory and find solutions to everyday problems.
 - **[Webinars](https://www.modyo.com/community/webinars)**: Periodically, our users receive invitations to live sessions with our community, where they can ask questions and solve them with our specialists.
+- **[Tutorials](https://help.modyo.com/en/collections/4032221-tutorials)**: Step-by-step guides to learn the fundamental concepts of the platform. We recommend following them in order, completing every step.
+- **[YouTube channel](https://www.youtube.com/channel/UCfss-k1zmkszMoNKzYRoGew)**: Explanatory videos about Modyo's features.
+
+## How to Ask for Help
+
+To report a problem or ask a question, follow these steps:
+
+1. Go to the [Modyo Support Center](https://support.modyo.com/hc/en-us).
+2. Create an account linked to your corporate email.
+3. Select the type of case:
+    - **Incident**: Problems that affect how the environment or the product built on the platform works, such as outages or performance issues. Indicate the severity level.
+    - **Query**: Questions about the features of the platform or of the product built on it.
+    - **Requirement**: Requests to configure environments, domains, VPN, run scripts, or grant access to systems, among others.
+4. Complete the form for the selected case type.
+
+### Information to Include
+
+So we can review your case, include the following in the ticket's description field:
+
+- **Context**: Path of the affected account or site, browser, Modyo version, and your role on the platform, if applicable.
+- **Description**: The steps to reproduce the case.
+- **Files (optional)**: Screenshots or files that don't contain sensitive customer information, in the case of transactional sites.
