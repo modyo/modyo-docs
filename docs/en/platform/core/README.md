@@ -98,7 +98,7 @@ When any of the actions is applied, the version selected on the left is always t
 
 The actions shown depend on the version you choose on the left:
 
-- **Reset to this version** appears for any version other than the editable one, such as the published version or a backup.
+- **Reset to this version** appears for any version other than the editable one, such as the published version or a backup. [CLI widgets](/en/platform/channels/widgets.html#cli-widgets) are the exception: you can't use **Reset to this version** to take them back to a previous version, and to recover a previous version of the code you need to deploy it again from your repository.
 - **Rollback to this version** appears only when the version on the left is a backup. In the selector, backups are identified by a date and time, while the other versions appear as **Current published version** and **Editable version**. In an Entry with a scheduled publication, the left selector also shows **Scheduled version**, on which you can use **Reset to this version**.
 
 :::tip Supported Modules

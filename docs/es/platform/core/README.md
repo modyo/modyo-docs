@@ -97,7 +97,7 @@ Cuando se aplica alguna de las acciones, siempre se toma la versión seleccionad
 
 Las acciones que aparecen dependen de la versión que elijas a la izquierda:
 
-- **Resetear a esta versión** aparece para cualquier versión que no sea la editable, por ejemplo la versión publicada o un respaldo.
+- **Resetear a esta versión** aparece para cualquier versión que no sea la editable, por ejemplo la versión publicada o un respaldo. Los [widgets CLI](/es/platform/channels/widgets.html#widgets-cli) son la excepción: no puedes usar **Resetear a esta versión** para devolverlos a una versión anterior, y para recuperar una versión anterior del código tienes que volver a desplegarla desde tu repositorio.
 - **Rollback a esta versión** aparece solo cuando la versión de la izquierda es un respaldo. En el selector, los respaldos se identifican por una fecha y hora, mientras que las otras versiones aparecen como **Versión actualmente publicada** y **Versión editable**. En una Entrada con una publicación programada, el selector de la izquierda también muestra **Versión programada**, sobre la que puedes usar **Resetear a esta versión**.
 
 :::tip Módulos con soporte
