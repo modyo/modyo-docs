@@ -8,7 +8,7 @@ search: true
 
 El [Model Context Protocol (MCP)](https://modelcontextprotocol.io) es un estándar abierto para conectar asistentes de inteligencia artificial con herramientas y fuentes de datos. El **Modyo MCP Server** conecta un asistente de IA con la API de administración de Modyo, para gestionar la plataforma (contenido, sitios, widgets, customers y administración) y para construir widgets con Dynamic Framework, conversando en lenguaje natural.
 
-Se distribuye como el paquete npm [`@modyo/mcp`](https://www.npmjs.com/package/@modyo/mcp) y corre como un proceso local que el cliente de IA lanza por stdio. Esta página describe la versión 0.6.2.
+Se distribuye como el paquete npm [`@modyo/mcp`](https://www.npmjs.com/package/@modyo/mcp) y corre como un proceso local que el cliente de IA lanza por stdio. Esta página describe la versión 0.6.3.
 
 Para construir un widget de punta a punta con el MCP, ve [Desarrollar widgets con el MCP](/es/platform/tools/mcp-widgets.html).
 
@@ -272,7 +272,7 @@ Las dos variables se combinan. Para auditar un sitio sin riesgo de modificarlo, 
 }
 ```
 
-Tools que lista el cliente según la configuración, en la versión 0.6.2:
+Tools que lista el cliente según la configuración, en la versión 0.6.3:
 
 | Configuración | Tools |
 |---|---|
@@ -328,9 +328,9 @@ Administración de la cuenta: usuarios administradores, grupos, roles, membresí
 - `core-groups-manage`: crea, actualiza, elimina y lista grupos de administradores, y agrega o quita usuarios de un grupo.
 - `core-groups-upsert`: crea o actualiza un grupo por su nombre, con su lista completa de usuarios.
 - `core-members-manage`: asigna, cambia o quita usuarios y grupos en sitios, spaces y realms, y lista los miembros con su rol.
-- `core-roles-create`: crea un rol, con grupos de permisos opcionales.
+- `core-roles-create`: crea un rol, con grupos de permisos opcionales. Los grupos se guardan con el rol y la plataforma los aplica cuando el rol se guarda una vez desde el Admin de Modyo. La excepción: desde Modyo 10.2.0, los grupos `manage_channels`, `manage_content` y `manage_customers` de un rol de cuenta se aplican de inmediato.
 - `core-roles-manage`: lista los roles por contexto: cuenta, sitio, space o realm.
-- `core-settings-manage`: actualiza la configuración de la plataforma: nombre, host, idioma, CORS, logo, favicon, sitio por defecto, archivos SEO y colores del administrador.
+- `core-settings-manage`: actualiza la configuración de la plataforma: nombre, host, idioma, CORS, logo, favicon, sitio por defecto, archivos SEO y colores del administrador. En Modyo 10.1.x, la plataforma ignora los colores del tema del administrador.
 - `core-users-bulk`: activa o desactiva administradores en lote.
 - `core-users-manage`: crea, actualiza y lista administradores, consulta sus sesiones y muestra el usuario del token.
 - `core-users-upsert`: crea o actualiza un administrador, que se busca por email o nombre de usuario.
@@ -374,8 +374,8 @@ Sitios, páginas, templates, definiciones de widget, menús, variables y publica
 - `channels-pages-manage`: consulta, actualiza, archiva, restaura, despublica, elimina y lista páginas, y edita las plantillas y las opciones de visualización de las páginas de originación.
 - `channels-pages-content`: gestiona páginas de contenido y sus templates Liquid.
 - `channels-pages-widget`: crea o ubica una página de widgets y reemplaza su composición completa de widgets.
-- `channels-pages-widget-instance`: agrega, consulta, actualiza o quita un solo widget de una página.
-- `channels-pages-widget-variables`: lista, consulta, asigna y quita las variables de un widget personalizado en una página.
+- `channels-pages-widget-instance`: agrega, consulta, actualiza o quita un solo widget de una página. Requiere Modyo 10.2.0 o posterior; en versiones anteriores, las instancias se cambian con `channels-pages-widget`.
+- `channels-pages-widget-variables`: lista, consulta, asigna y quita las variables de un widget personalizado en una página. Requiere Modyo 10.2.0 o posterior; en versiones anteriores, las variables se cambian con `channels-pages-widget`.
 - `channels-templates-find`: busca un template por nombre y categoría.
 - `channels-templates-search`: busca expresiones regulares en el código de los templates.
 - `channels-templates-manage`: gestiona los templates de un sitio: layouts, CSS, JavaScript y snippets.
