@@ -8,7 +8,7 @@ search: true
 
 The [Model Context Protocol (MCP)](https://modelcontextprotocol.io) is an open standard for connecting AI assistants to tools and data sources. The **Modyo MCP Server** connects an AI assistant to the Modyo Admin API so you can manage the platform (content, sites, widgets, customers, and administration) and build widgets with Dynamic Framework through natural-language conversation.
 
-It is distributed as the npm package [`@modyo/mcp`](https://www.npmjs.com/package/@modyo/mcp) and runs as a local process that the AI client launches over stdio. This page describes version 0.6.2.
+It is distributed as the npm package [`@modyo/mcp`](https://www.npmjs.com/package/@modyo/mcp) and runs as a local process that the AI client launches over stdio. This page describes version 0.6.3.
 
 To build a widget end to end with the MCP, see [Develop widgets with the MCP](/en/platform/tools/mcp-widgets.html).
 
@@ -272,7 +272,7 @@ The two variables can be combined. To audit a site with no risk of modifying it,
 }
 ```
 
-Tools the client lists for each configuration, in version 0.6.2:
+Tools the client lists for each configuration, in version 0.6.3:
 
 | Configuration | Tools |
 |---|---|
@@ -328,9 +328,9 @@ Account administration: admin users, groups, roles, memberships, and platform se
 - `core-groups-manage`: creates, updates, deletes, and lists admin groups, and adds or removes users from a group.
 - `core-groups-upsert`: creates or updates a group by name, with its full list of users.
 - `core-members-manage`: assigns, changes, or removes users and groups in sites, spaces, and realms, and lists members with their role.
-- `core-roles-create`: creates a role, with optional permission groups.
+- `core-roles-create`: creates a role, with optional permission groups. The groups are stored with the role, and the platform applies them once the role is saved from the Modyo Admin. The exception: from Modyo 10.2.0, the `manage_channels`, `manage_content`, and `manage_customers` groups of an account role take effect immediately.
 - `core-roles-manage`: lists roles by context: account, site, space, or realm.
-- `core-settings-manage`: updates platform settings: name, host, language, CORS, logo, favicon, default site, SEO files, and admin colors.
+- `core-settings-manage`: updates platform settings: name, host, language, CORS, logo, favicon, default site, SEO files, and admin colors. On Modyo 10.1.x, the platform ignores the admin theme colors.
 - `core-users-bulk`: activates or deactivates admins in bulk.
 - `core-users-manage`: creates, updates, and lists admins, retrieves their sessions, and shows the token's user.
 - `core-users-upsert`: creates or updates an admin, looked up by email or username.
@@ -374,8 +374,8 @@ Sites, pages, templates, widget definitions, menus, variables, and publishing.
 - `channels-pages-manage`: retrieves, updates, archives, restores, unpublishes, deletes, and lists pages, and edits the templates and display options of origination pages.
 - `channels-pages-content`: manages content pages and their Liquid templates.
 - `channels-pages-widget`: creates or locates a widget page and replaces its full widget composition.
-- `channels-pages-widget-instance`: adds, retrieves, updates, or removes a single widget on a page.
-- `channels-pages-widget-variables`: lists, retrieves, sets, and removes a custom widget's variables on a page.
+- `channels-pages-widget-instance`: adds, retrieves, updates, or removes a single widget on a page. Requires Modyo 10.2.0 or later; on earlier versions, change instances with `channels-pages-widget`.
+- `channels-pages-widget-variables`: lists, retrieves, sets, and removes a custom widget's variables on a page. Requires Modyo 10.2.0 or later; on earlier versions, change variables with `channels-pages-widget`.
 - `channels-templates-find`: finds a template by name and category.
 - `channels-templates-search`: searches templates' code with regular expressions.
 - `channels-templates-manage`: manages a site's templates: layouts, CSS, JavaScript, and snippets.
