@@ -169,7 +169,7 @@ The services compatible with Modyo login are:
 - Oauth2
 - OpenID Connect
 - Keycloak
-- Azure Entra ID
+- Microsoft Entra ID
 
 You must have the correct configuration of the associated service so that Modyo can connect to it. Be sure to complete all required fields.
 
@@ -324,7 +324,7 @@ To configure it, you need:
 - **Enable Audit Images**: Stores audit images of each liveness detection session.
 - **Enable Photosensitivity Check**: Enables the color challenge during liveness detection and includes a photosensitivity warning for the user.
 
-Once enabled, the provider becomes available in the [Identity Verification](/en/platform/customers/origination.html#identity-verification) tasks of the realm's originations.
+Once enabled, the provider becomes available in the [Identity Verification](/en/platform/customers/origination.html#identity-verification) tasks of the realm's originations. If the site defines its own content security policy (CSP), it must include the sources listed in [Identity verification CSP requirements](/en/platform/customers/origination.html#identity-verification-csp-requirements).
 
 ### Incode
 
@@ -394,9 +394,30 @@ You cannot disable or remove the last enabled phone OTP integration while the re
 
 ### Webhooks
 
-The platform allows the creation of Webhooks for specific events related to realm users.
+In this section you create the realm's webhooks: automatic _POST_ calls to a URL of yours every time an event of the realm's end users occurs, such as a sign-in, a signup, a form submission, or the progress of an origination submission. To manage them you need the **Admin Webhooks** permission.
 
-For more information on which events are available and how to create realm webhooks, please go to [Webhooks](/en/platform/core/webhooks.html).
+To create a realm webhook, follow these steps:
+
+1. Click **+ New Webhook**.
+2. Type the name and the URL you want to call.
+3. In **Trigger (Log types)**, select one or more triggers.
+4. Add the necessary headers for the call.
+5. Click **Save**.
+
+The form has no **Context type** or **Context** selectors: the webhook is always scoped to this realm.
+
+The 24 triggers in **Trigger (Log types)** cover these groups of events:
+
+- **Session**: **Login**, **Login with code**, **Logout**, **Login attempt failed**, and **Login with code attempt failed**.
+- **User account**: **User created**, **User signup**, **User updated**, **User enabled**, **User password reset**, and **User deleted**.
+- **Forms**: **Form response created** and **Form response updated**.
+- **Origination**: the seven origination submission triggers, such as **Origination submission created** or **Origination submission completed**, and the four origination task response ones, which notify you when a task is started, completed, reopened, or assigned.
+
+For example, to notify your CRM every time someone signs up in the realm with the signup form, create a webhook with **User signup** pointing to the CRM's endpoint.
+
+From the account's **Settings** > **Webhooks** you can also create **Realm** context type webhooks. Those offer only five user management triggers, among them **User disabled**, which is not in this section. If you need both groups of events, create one webhook in each place.
+
+See in [Webhooks](/en/platform/core/webhooks.html#create-a-realm-webhook) which action fires each event, the example payloads, and the two shapes a notification can reach you in. The same page explains how to [enable or disable a webhook](/en/platform/core/webhooks.html#enable-or-disable-a-webhook), [test it](/en/platform/core/webhooks.html#test-a-webhook), and check its [delivery log](/en/platform/core/webhooks.html#delivery-log).
 
 ### Stages
 
@@ -776,7 +797,7 @@ In **Public profile URL** you see the realm's base address, and in **Identity pr
 | Provider | URL with custom domain |
 | --- | --- |
 | SAML | `https://<your-domain>/realms/auth/saml/callback` |
-| OpenID Connect, Keycloak, and Azure Entra ID | `https://<your-domain>/realms/auth/openidc/callback` |
+| OpenID Connect, Keycloak, and Microsoft Entra ID | `https://<your-domain>/realms/auth/openidc/callback` |
 | Google | `https://<your-domain>/realms/auth/google_oauth2/callback` |
 | OAuth2 | `https://<your-domain>/realms/auth/oauth2/authorize` |
 

@@ -230,7 +230,26 @@ Una vez la configuración de Apex Class y el Custom Metadata Types estén listos
 
 Para poder generar un autenticador, desde la plataforma Modyo, dentro de **Configuración**, haz click en <b>Accesos a la API</b>. Genera un nuevo API access en el boton a la derecha arriba y llena los campos de la siguiente forma, donde la Callback URL es nuestra URL de Salesforce agregándole <b>services/authcallback/Modyo</b>
 
-<img src="/assets/img/tutorials/salesforce/api-access.png" style="border: 1px solid rgb(238, 238, 238);max-width: 500px;margin: auto 0;" alt="Image with New Application for API Access in Modyo Platform"/> 
+<table>
+ <tr>
+  <td style="font-weight: bold;">
+   Nombre
+  </td>
+  <td>
+   SF Dynamic
+  </td>
+ </tr>
+ <tr>
+  <td style="font-weight: bold;">
+   Descripción
+  </td>
+  <td>
+   Opcional
+  </td>
+ </tr>
+</table>
+
+Haz click en **Crear**.
 
 Luego, en **Configuración**, <b>Equipo</b>, haz click en tu usuario. En la sección de <b>API access</b> haz click en el botón <b>+ New Access Token</b> y crea uno con el que ya configuramos <b>SF Dynamic</b> para tener un Access Token para tu usuario.
 
@@ -744,13 +763,13 @@ Dentro de <b>Setup</b>, haz click en <b>Contact</b> para crear los campos que ne
 
 Marcar todo en <b>Visible</b> y guardar.
 
-Luego vamos a ir a la cuenta en Modyo, selecciona <b>Customers</b> y haz click en **Realms**. Selecciona tu Reino y una vez dentro, selecciona <b>Configuración de Reino</b> y haz click en <b>Custom fields</b>, haz click en <b>New Custom Field</b> y llena los siguientes campos:
+Luego vamos a ir a la cuenta en Modyo. En **Customers** > **Reinos**, selecciona tu reino y, en **Configuración de reino**, haz click en **Custom fields**. Haz click en **Nuevo Custom Field** y llena los siguientes campos:
 
 <table>
  <tbody>
  <tr>
   <td style="font-weight: bold;">
-   Field type
+   Tipo de campo
   </td>
   <td>
    Checkbox
@@ -758,7 +777,7 @@ Luego vamos a ir a la cuenta en Modyo, selecciona <b>Customers</b> y haz click e
  </tr>
  <tr>
   <td style="font-weight: bold;">
-   Field name
+   Nombre del campo
   </td>
   <td>
    Premium Customer
@@ -767,11 +786,7 @@ Luego vamos a ir a la cuenta en Modyo, selecciona <b>Customers</b> y haz click e
  </tbody>
 </table>
 
-<img src="/assets/img/tutorials/salesforce/custom_field.png" style="border: 1px solid rgb(238, 238, 238);max-width: 650px;margin: auto 0;" alt="Image adding a New Custom Field in Modyo."/>
-
-Haz click en <b>Create</b>, lo activamos en los 3 puntos y guardamos.
-
-<img src="/assets/img/tutorials/salesforce/activate.png" style="border: 1px solid rgb(238, 238, 238);max-width: 650px;margin: auto 0;" alt="Image activating the custom field in Modyo."/>
+Haz click en **Crear**. Modyo abre la página de edición del campo, que se crea desactivado. Abre el menú de tres puntos junto a **Guardar**, haz click en **Activar** y confirma. Para conocer el resto de las opciones del campo, revisa [Custom fields](/es/platform/customers/settings.html#custom-fields).
 
 ## Paso 8 Creación de flow
 

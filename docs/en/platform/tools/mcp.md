@@ -6,9 +6,9 @@ search: true
 
 ## What it is
 
-The [Model Context Protocol (MCP)](https://modelcontextprotocol.io) is an open standard for connecting AI assistants to tools and data sources. The **Modyo MCP Server** connects an AI assistant to the Modyo Admin API so you can manage the platform (content, sites, widgets, customers, and administration) and build widgets with Dynamic Framework through natural-language conversation.
+The [Model Context Protocol (MCP)](https://modelcontextprotocol.io) is an open standard for connecting AI assistants to tools and data sources. The **Modyo MCP Server** connects an AI assistant to the Modyo [Administration API](/en/platform/core/api.html) so you can manage the platform (content, sites, widgets, customers, and administration) and build widgets with Dynamic Framework through natural-language conversation.
 
-It is distributed as the npm package [`@modyo/mcp`](https://www.npmjs.com/package/@modyo/mcp) and runs as a local process that the AI client launches over stdio. This page describes version 0.5.12.
+It is distributed as the npm package [`@modyo/mcp`](https://www.npmjs.com/package/@modyo/mcp) and runs as a local process that the AI client launches over stdio. This page describes version 0.6.3.
 
 To build a widget end to end with the MCP, see [Develop widgets with the MCP](/en/platform/tools/mcp-widgets.html).
 
@@ -228,7 +228,7 @@ It is useful for auditing or exploring a production site with no risk of modifyi
 It works in two layers:
 
 1. Tools that only write or delete are not registered: the client does not see them.
-2. Tools that group several actions (for example, the `*-manage` tools) remain available, but only run read actions: `list`, `get`, `search`, `find`, and `status`. The `manage` action with no fields that change anything acts as a read.
+2. Tools that group several actions (for example, the `*-manage` tools) remain available, but only run read actions: `list`, `get`, `search`, `find`, and `status`. The `manage` action with no fields that change anything acts as a read. In some tools, a parameter that only identifies in others is treated as a write, because that tool writes it: `slug` in `channels-menus-manage` and `content-categories-manage`, and `realm_id` in `channels-sites-manage` and `content-spaces-manage`. To read a menu in read-only mode, use `identifier`.
 
 One exception: `channels-locks-manage` accepts `release` with `lockId`, to release a lock held by the token user, such as the one left behind when reading a template. `take_over`, `acquire`, and `release` by `lockable_type` + `lockable_id` are rejected.
 
@@ -272,7 +272,7 @@ The two variables can be combined. To audit a site with no risk of modifying it,
 }
 ```
 
-Tools the client lists for each configuration, in version 0.5.12:
+Tools the client lists for each configuration, in version 0.6.3:
 
 | Configuration | Tools |
 |---|---|
@@ -321,6 +321,8 @@ The server exposes three kinds of capabilities: **tools** (actions the agent run
 
 Tools follow the `{module}-{resource}-{action}` convention, for example `content-spaces-list` or `channels-pages-create`.
 
+The Core, Content, Channels, and Customers tools operate on the [Administration API](/en/platform/core/api.html) with `MODYO_TOKEN` as a Bearer token. To see the calls equivalent to the tools, or to integrate the platform without going through the MCP, see [Examples by module](/en/platform/core/api.html#examples-by-module).
+
 ### Core
 
 Account administration: admin users, groups, roles, memberships, and platform settings.
@@ -328,9 +330,9 @@ Account administration: admin users, groups, roles, memberships, and platform se
 - `core-groups-manage`: creates, updates, deletes, and lists admin groups, and adds or removes users from a group.
 - `core-groups-upsert`: creates or updates a group by name, with its full list of users.
 - `core-members-manage`: assigns, changes, or removes users and groups in sites, spaces, and realms, and lists members with their role.
-- `core-roles-create`: creates a role, with optional permission groups.
+- `core-roles-create`: creates a role, with optional permission groups. The groups are stored with the role, and the platform applies them once the role is saved from the Modyo Admin. The exception: from Modyo 10.2.0, the `manage_channels`, `manage_content`, and `manage_customers` groups of an account role take effect immediately.
 - `core-roles-manage`: lists roles by context: account, site, space, or realm.
-- `core-settings-manage`: updates platform settings: name, host, language, CORS, logo, favicon, default site, SEO files, and admin colors.
+- `core-settings-manage`: updates platform settings: name, host, language, CORS, logo, favicon, default site, SEO files, and admin colors. On Modyo 10.1.x, the platform ignores the admin theme colors.
 - `core-users-bulk`: activates or deactivates admins in bulk.
 - `core-users-manage`: creates, updates, and lists admins, retrieves their sessions, and shows the token's user.
 - `core-users-upsert`: creates or updates an admin, looked up by email or username.
@@ -371,11 +373,11 @@ Sites, pages, templates, widget definitions, menus, variables, and publishing.
 - `channels-site-assets-manage`: uploads one or more assets to a site.
 - `channels-pages-create`: creates a widget, content, or origination page.
 - `channels-pages-copy`: copies a page within the same site or to another one.
-- `channels-pages-manage`: retrieves, updates, archives, restores, unpublishes, deletes, and lists pages.
+- `channels-pages-manage`: retrieves, updates, archives, restores, unpublishes, deletes, and lists pages, and edits the templates and display options of origination pages.
 - `channels-pages-content`: manages content pages and their Liquid templates.
 - `channels-pages-widget`: creates or locates a widget page and replaces its full widget composition.
-- `channels-pages-widget-instance`: adds, retrieves, updates, or removes a single widget on a page.
-- `channels-pages-widget-variables`: lists, retrieves, sets, and removes a custom widget's variables on a page.
+- `channels-pages-widget-instance`: adds, retrieves, updates, or removes a single widget on a page. Requires Modyo 10.2.0 or later; on earlier versions, change instances with `channels-pages-widget`.
+- `channels-pages-widget-variables`: lists, retrieves, sets, and removes a custom widget's variables on a page. Requires Modyo 10.2.0 or later; on earlier versions, change variables with `channels-pages-widget`.
 - `channels-templates-find`: finds a template by name and category.
 - `channels-templates-search`: searches templates' code with regular expressions.
 - `channels-templates-manage`: manages a site's templates: layouts, CSS, JavaScript, and snippets.
@@ -435,7 +437,7 @@ For these tasks, use Modyo Admin. The server also tells the agent so.
 - **Core:** removing another admin's second factor; account security (mandatory second factor, password policy, session expiration); identity providers (SSO) and SCIM; API access applications and their tokens; account webhooks and assets; activity logs and reports; viewing a role's permissions, editing roles, and deleting them.
 - **Content:** team review of entries; scheduling publication or unpublication; version history, diffs, and restoring; previewing an entry; bulk editing and creation; reindexing a content type.
 - **Channels:** team review (with team review enabled, `channels-publish` only publishes what is approved); version history, diffs, and rollback; scheduling a release's publication; redirects; page activity and comments; listing, editing, and deleting site assets (`channels-site-assets-manage` only uploads them); publishing global snippets (`channels-account-templates-manage` saves them without publishing); syncing stages; downloading a widget definition as a ZIP file; changing a site's host and its `llms.txt` settings; widget definition owners.
-- **Customers:** realm domains and security headers; restricting team members to segments; deleting users, viewing or revoking their sessions, user notes, and impersonation; custom user fields; form responses and statistics; scheduling an origination's publication; origination version history, diffs, and rollback; realm stages and their sync; deleting submissions or task responses and submission invitations; messaging campaigns and their email templates; realm integrations (identity providers, OAuth clients) and webhooks; payments and orders.
+- **Customers:** realm domains and security headers; restricting team members to segments; deleting users, viewing or revoking their sessions, user notes, and impersonation; custom user fields; form responses and statistics; scheduling an origination's publication; origination version history and diffs; realm stages and their sync; deleting submissions or task responses and submission invitations; messaging campaigns and their email templates; realm integrations (identity providers, OAuth clients) and webhooks; payments and orders.
 
 ### Resources
 

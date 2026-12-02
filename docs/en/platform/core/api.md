@@ -8,8 +8,10 @@ In addition to the functionality provided by the Modyo platform, it has an admin
 
 This way, it is possible to perform administrative tasks by consuming the API without depending on the Modyo interface, giving you greater freedom to control your work.
 
+This is also the API that the [Modyo MCP](/en/platform/tools/mcp.html) works on: when an AI assistant uses one of its Core, Content, Channels, or Customers tools, the MCP server makes these same calls with the access token set in `MODYO_TOKEN`. In [Examples by module](/en/platform/core/api.html#examples-by-module) you will find the main calls of each module, with their responses.
+
 :::warning Permissions
-The API Key generated for a user will inherit the same permissions that the user has on the administration console.
+The API does not use API Keys. Calls are authenticated with an administrator's access token or with their session cookie, as explained in [Authentication](/en/platform/core/api.html#authentication). In both cases, the call inherits the same permissions that user has on the administration console.
 :::
 
 ## General Information
@@ -713,6 +715,292 @@ The resources that accept `date_range` are:
 - `GET /api/admin/customers/{realm_uid}/originations/{id}/assignees`
 
 In the submissions of an origination and in its assignees, the filter is only applied when the range arrives with both dates; in any other case the collection is returned unfiltered.
+
+## Examples by module
+
+The Administration API resources are grouped by platform module. These are the same modules the [Modyo MCP](/en/platform/tools/mcp.html#what-it-can-do) exposes: its Core, Content, Channels, and Customers tools operate on these resources with the token set in `MODYO_TOKEN`.
+
+| Module | Resource path | Main resources |
+| --- | --- | --- |
+| Core | `/api/admin/{resource}` | `admin_users`, `groups`, `roles`, `team_members`, `profile` |
+| Content | `/api/admin/content/spaces/{space_id}/{resource}` | `types`, `categories`, `entries`, `assets` |
+| Channels | `/api/admin/sites/{site_id}/{resource}` | `layout_pages`, `templates`, `widget_definitions`, `menus`, `releases` |
+| Customers | `/api/admin/customers/{realm_uid}/{resource}` | `users`, `segments`, `forms`, `originations` |
+
+The following examples show a representative selection of calls. The full detail of each resource, with all its parameters and responses, is in the Swagger catalog at `/api/admin/docs`.
+
+Keep in mind that:
+
+- The space, site, or realm identifier goes in the path, between the module and the resource. To get them, list spaces with `GET /api/admin/content/spaces`, sites with `GET /api/admin/sites`, and realms with `GET /api/admin/customers/realms`.
+- Site, space, content type, and entry identifiers are numeric. A realm's identifier is its **Identifier** (`realm_uid`), the same value the API returns as `slug`.
+- To keep responses short, several examples use `only`, as explained in [Selecting attributes with only](/en/platform/core/api.html#selecting-attributes-with-only). Without that parameter, the response includes every attribute of the resource.
+- Lists are paginated as explained in [Pagination](/en/platform/core/api.html#pagination), and failures follow the contract in [Error handling](/en/platform/core/api.html#error-handling).
+
+### Core
+
+`GET /api/admin/admin_users` lists the account's administrators. `query` searches the first name, last name, email, and username, and `active` filters by status:
+
+```shell script
+curl -X GET "https://test.modyo.com/api/admin/admin_users?query=johnson&active=true&only[]=id&only[]=username&only[]=email&only[]=active" -H 'Authorization: Bearer 8c280d601fc1b361aabb20836841b4b82faab23e990148c91406bbf5e452ab56'
+```
+
+```json
+{
+  "admin_users": [
+    {
+      "id": 27,
+      "email": "sam.johnson@modyo.com",
+      "username": "sam.johnson",
+      "active": true
+    }
+  ],
+  "meta": {
+    "total_entries": 1,
+    "per_page": 10,
+    "current_page": 1,
+    "total_pages": 1
+  }
+}
+```
+
+To get the user who owns the token, use `GET /api/admin/profile`, explained in [Authenticated user profile](/en/platform/core/api.html#authenticated-user-profile).
+
+### Content
+
+Creating an entry requires knowing the schema of its content type, so the usual path takes three calls.
+
+1. `GET /api/admin/content/spaces/{space_id}/types` lists the space's content types. Without `only`, each type includes only `id`, `name`, `uid`, `created_at`, `updated_at`, and `single`:
+
+```shell script
+curl -X GET https://test.modyo.com/api/admin/content/spaces/7/types -H 'Authorization: Bearer 8c280d601fc1b361aabb20836841b4b82faab23e990148c91406bbf5e452ab56'
+```
+
+```json
+{
+  "types": [
+    {
+      "id": 38,
+      "name": "Post",
+      "uid": "post",
+      "created_at": "2026-06-02T10:15:00.000-04:00",
+      "updated_at": "2026-06-02T10:15:00.000-04:00",
+      "single": false
+    }
+  ],
+  "meta": {
+    "total_entries": 1,
+    "per_page": 10,
+    "current_page": 1,
+    "total_pages": 1
+  }
+}
+```
+
+2. `GET /api/admin/content/spaces/{space_id}/types/{id}` returns the full type. `fields` lists each field with its `id` and its `type`, the two values you need to set it in an entry:
+
+```shell script
+curl -X GET https://test.modyo.com/api/admin/content/spaces/7/types/38 -H 'Authorization: Bearer 8c280d601fc1b361aabb20836841b4b82faab23e990148c91406bbf5e452ab56'
+```
+
+```json
+{
+  "id": 38,
+  "name": "Post",
+  "uid": "post",
+  "fields": [
+    {
+      "id": 412,
+      "name": "Title",
+      "type": "string",
+      ...
+    },
+    {
+      "id": 413,
+      "name": "Body",
+      "type": "rich_text",
+      ...
+    }
+  ],
+  ...
+}
+```
+
+3. `POST /api/admin/content/spaces/{space_id}/entries` creates the entry. The body sets the type in `content_type_id` and the values in `field_values`, where each item carries the `field_id`, the field `type`, and the `value`:
+
+```shell script
+curl -X POST https://test.modyo.com/api/admin/content/spaces/7/entries -H 'Authorization: Bearer 8c280d601fc1b361aabb20836841b4b82faab23e990148c91406bbf5e452ab56' -H 'Content-Type: application/json' -d '{"content_type_id":38,"name":"My first post","slug":"my-first-post","field_values":[{"field_id":412,"type":"string","value":"My first post"},{"field_id":413,"type":"rich_text","value":"<p>Hello</p>"}]}'
+```
+
+The response is `HTTP 201 Created` with the full entry, which is saved as a draft in the space's default language. To create it in another language of the space, add `target_locale` to the body:
+
+```json
+{
+  "id": 1520,
+  "uuid": "0b9f3c2e-5d41-4a7e-9c1b-8f2d6e4a7b30",
+  "space_id": 7,
+  "name": "My first post",
+  "content_type_id": 38,
+  "locale": "en",
+  "status": "draft",
+  "slug": "my-first-post",
+  ...
+}
+```
+
+If a value fails the type's validations, the response is `HTTP 422 Unprocessable Entity` with the structured error envelope described in [The error envelope](/en/platform/core/api.html#the-error-envelope). To publish the entry, use `POST /api/admin/content/spaces/{space_id}/entries/{id}/publish`.
+
+To list the entries of a type, use `GET /api/admin/content/spaces/{space_id}/entries` with `type_id`:
+
+```shell script
+curl -X GET "https://test.modyo.com/api/admin/content/spaces/7/entries?type_id=38&only[]=id&only[]=uuid&only[]=name&only[]=slug&only[]=published" -H 'Authorization: Bearer 8c280d601fc1b361aabb20836841b4b82faab23e990148c91406bbf5e452ab56'
+```
+
+```json
+{
+  "entries": [
+    {
+      "id": 1520,
+      "uuid": "0b9f3c2e-5d41-4a7e-9c1b-8f2d6e4a7b30",
+      "name": "My first post",
+      "published": false,
+      "slug": "my-first-post"
+    }
+  ],
+  "meta": {
+    "total_entries": 1,
+    "per_page": 10,
+    "current_page": 1,
+    "total_pages": 1
+  }
+}
+```
+
+### Channels
+
+`GET /api/admin/sites` lists the account's sites. By default it returns enabled sites and sites in draft:
+
+```shell script
+curl -X GET "https://test.modyo.com/api/admin/sites?only[]=id&only[]=name&only[]=host&only[]=status" -H 'Authorization: Bearer 8c280d601fc1b361aabb20836841b4b82faab23e990148c91406bbf5e452ab56'
+```
+
+```json
+{
+  "sites": [
+    {
+      "id": 12,
+      "name": "Corporate site",
+      "host": "corporate",
+      "status": "production"
+    },
+    {
+      "id": 15,
+      "name": "Campaigns",
+      "host": "campaigns",
+      "status": "draft"
+    }
+  ],
+  "meta": {
+    "total_entries": 2,
+    "per_page": 10,
+    "current_page": 1,
+    "total_pages": 1
+  }
+}
+```
+
+:::tip Tip
+An enabled site's status comes back as `production`, but to filter by status the `status` parameter accepts `enabled`, `draft`, and `disabled`. Disabled sites appear only if you request them with `status=disabled`.
+:::
+
+With the site `id` you reach its resources. For example, `GET /api/admin/sites/{site_id}/widget_definitions` lists the site's widget definitions, and `query` searches them by name:
+
+```shell script
+curl -X GET "https://test.modyo.com/api/admin/sites/12/widget_definitions?query=banner&only[]=id&only[]=uuid&only[]=name&only[]=status" -H 'Authorization: Bearer 8c280d601fc1b361aabb20836841b4b82faab23e990148c91406bbf5e452ab56'
+```
+
+```json
+{
+  "widget_definitions": [
+    {
+      "id": 230,
+      "uuid": "6f1e2d3c-4b5a-4978-8a6b-5c4d3e2f1a09",
+      "name": "Main banner",
+      "status": "published"
+    }
+  ],
+  "meta": {
+    "total_entries": 1,
+    "per_page": 10,
+    "current_page": 1,
+    "total_pages": 1
+  }
+}
+```
+
+### Customers
+
+`GET /api/admin/customers/realms` lists the account's realms. Each realm's `slug` is the `realm_uid` that this module's paths use:
+
+```shell script
+curl -X GET "https://test.modyo.com/api/admin/customers/realms?only[]=id&only[]=name&only[]=slug" -H 'Authorization: Bearer 8c280d601fc1b361aabb20836841b4b82faab23e990148c91406bbf5e452ab56'
+```
+
+```json
+{
+  "realms": [
+    {
+      "id": 3,
+      "name": "Customers",
+      "slug": "my-realm"
+    }
+  ],
+  "meta": {
+    "total_entries": 1,
+    "per_page": 10,
+    "current_page": 1,
+    "total_pages": 1,
+    "has_permission": true,
+    "page_title": "Realms"
+  }
+}
+```
+
+In this list, `meta` adds two attributes: `has_permission` tells whether the token's user can create realms, and `page_title` is the section title in that user's language.
+
+`GET /api/admin/customers/{realm_uid}/users` lists a realm's users. `query` searches the name, email, username, custom fields, tags, and phone, and `active` filters by status:
+
+```shell script
+curl -X GET "https://test.modyo.com/api/admin/customers/my-realm/users?query=johnson&active=true" -H 'Authorization: Bearer 8c280d601fc1b361aabb20836841b4b82faab23e990148c91406bbf5e452ab56'
+```
+
+```json
+{
+  "users": [
+    {
+      "id": 5123,
+      "uuid": "9a8b7c6d-5e4f-4321-8765-0fedcba98765",
+      "external_id": null,
+      "email": "laura.johnson@example.com",
+      "username": "laura.johnson",
+      "first_name": "Laura",
+      "last_name": "Johnson",
+      "name": "Laura Johnson",
+      "full_name": "Laura Johnson",
+      ...
+    }
+  ],
+  "meta": {
+    "total_entries": 1,
+    "per_page": 10,
+    "current_page": 1,
+    "total_pages": 1
+  }
+}
+```
+
+:::warning Attention
+This list does not accept `only`: it ignores it and returns every attribute of each user.
+:::
 
 ## Logs
 
