@@ -6,7 +6,7 @@ search: true
 
 ## What it is
 
-The [Model Context Protocol (MCP)](https://modelcontextprotocol.io) is an open standard for connecting AI assistants to tools and data sources. The **Modyo MCP Server** connects an AI assistant to the Modyo Admin API so you can manage the platform (content, sites, widgets, customers, and administration) and build widgets with Dynamic Framework through natural-language conversation.
+The [Model Context Protocol (MCP)](https://modelcontextprotocol.io) is an open standard for connecting AI assistants to tools and data sources. The **Modyo MCP Server** connects an AI assistant to the Modyo [Administration API](/en/platform/core/api.html) so you can manage the platform (content, sites, widgets, customers, and administration) and build widgets with Dynamic Framework through natural-language conversation.
 
 It is distributed as the npm package [`@modyo/mcp`](https://www.npmjs.com/package/@modyo/mcp) and runs as a local process that the AI client launches over stdio. This page describes version 0.6.3.
 
@@ -320,6 +320,8 @@ Reading the code of a template makes the platform take an edit lock in the name 
 The server exposes three kinds of capabilities: **tools** (actions the agent runs), **resources** (information the agent looks up by URI), and **prompts** (guided workflows the person invokes). The client lists the details of each: every tool comes with its description and its `inputSchema`, which the agent reads before using it.
 
 Tools follow the `{module}-{resource}-{action}` convention, for example `content-spaces-list` or `channels-pages-create`.
+
+The Core, Content, Channels, and Customers tools operate on the [Administration API](/en/platform/core/api.html) with `MODYO_TOKEN` as a Bearer token. To see the calls equivalent to the tools, or to integrate the platform without going through the MCP, see [Examples by module](/en/platform/core/api.html#examples-by-module).
 
 ### Core
 
