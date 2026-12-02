@@ -1,0 +1,61 @@
+.sidebar {
+  background-color: #fff;
+  border-right: 2px solid #f4f4f4;
+}
+
+.sidebar ul {
+  padding: 0;
+  margin: 0;
+  list-style-type: none;
+}
+
+.sidebar a {
+  display: inline-block;
+  min-height: 45px;
+}
+
+.sidebar .nav-links {
+  display: none;
+  border-bottom: 1px solid #eaecef;
+  padding: .5rem 0 .75rem;
+}
+
+.sidebar .nav-links a {
+  font-weight: 600;
+}
+
+.sidebar .nav-links .nav-item,
+.sidebar .nav-links .repo-link {
+  display: block;
+  line-height: 1.25rem;
+  font-size: 1em;
+  padding: .5rem 0 .5rem 1.5rem;
+}
+
+.sidebar>.sidebar-links {
+  padding: 1.5rem 0;
+}
+
+.sidebar>.sidebar-links>li>a.sidebar-link {
+  font-size: 1em;
+  line-height: 1.7;
+  font-weight: 700;
+}
+
+.sidebar>.sidebar-links>li:not(:first-child) {
+  margin-top: .6rem;
+}
+
+@media (max-width: 719px) {
+  .sidebar .nav-links {
+    display: block;
+  }
+
+  .sidebar .nav-links .dropdown-wrapper .nav-dropdown .dropdown-item a.router-link-active:after {
+    top: calc(1rem - 2px);
+  }
+
+  .sidebar>.sidebar-links {
+    padding: 1rem 0;
+  }
+}

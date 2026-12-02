@@ -1,0 +1,33 @@
+.arrow {
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+
+.arrow.up {
+  border-bottom: 6px solid #ccc;
+}
+
+.arrow.down,
+.arrow.up {
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+}
+
+.arrow.down {
+  border-top: 6px solid #ccc;
+}
+
+.arrow.right {
+  border-left: 6px solid #ccc;
+}
+
+.arrow.left,
+.arrow.right {
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+.arrow.left {
+  border-right: 6px solid #ccc;
+}

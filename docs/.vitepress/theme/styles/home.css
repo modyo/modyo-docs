@@ -1,0 +1,259 @@
+.bg-hero {
+  background-image: url(https://cdn.modyo.cloud/uploads/24b575f5-81c2-43bc-8716-86f8e9b5dcf5/original/banner_footer.png);
+  background-size: 40%;
+  background-repeat: no-repeat;
+  background-position: 100% 0;
+}
+
+.home,
+.home .hero {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.home .theme-default-content {
+  background: #fff !important;
+}
+
+.text-primary {
+  color: #3dc681;
+}
+
+.text-white {
+  color: #fff;
+}
+
+.text-muted {
+  color: #737988;
+}
+
+.text-dark {
+  color: #0a1627;
+}
+
+.small {
+  font-size: .9rem;
+  line-height: 1.6;
+}
+
+html {
+  color: #0a1627;
+}
+
+.home h3 {
+  font-size: 3rem;
+  line-height: 1.1;
+}
+
+.home h3.h3-xl {
+  font-size: 3.5rem;
+  line-height: 1.1;
+}
+
+.home h5 {
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.search .algolia-autocomplete {
+  min-width: 100% !important;
+}
+
+@media (max-width: 978px) {
+  .bg-hero {
+    background-image: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .home h3 {
+    font-size: 2.5rem;
+    line-height: 1.1;
+  }
+
+  .hom .search h3 {
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .home h3.h3-xl {
+    font-size: 3rem;
+    line-height: 1.1;
+  }
+
+  .home h5 {
+    font-size: 1.1rem;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+}
+
+.bg-dark {
+  background: #0a1627;
+}
+
+.top-green {
+  position: relative;
+}
+
+.top-green:before {
+  content: "";
+  width: 20%;
+  display: flex;
+  background: #3dc681;
+  height: 5px;
+  margin-bottom: 1rem;
+}
+
+.bg-white {
+  background: #fff !important;
+}
+
+.shadow {
+  box-shadow: 0 0 5rem rgba(21,31,56,.1) !important;
+  transition: .3s;
+}
+
+a.shadow:hover {
+  transition: .3s;
+  box-shadow: 0 0 1.5rem rgba(21,31,56,.25) !important;
+}
+
+.half-dark {
+  background: linear-gradient(180deg,#0a1627 50%,#fff 0);
+}
+
+.card,
+.rounded {
+  border-radius: 8px;
+}
+
+.card {
+  margin: 0 !important;
+}
+
+.card,
+.search .search-box {
+  width: 100%;
+}
+
+.search_box {
+  position: relative;
+}
+
+@media (max-width: 992px) {
+  .search_box:after {
+    width: 120px;
+    height: 200px;
+    top: -120px;
+  }
+}
+
+.a_arrow a {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 1rem 0;
+  display: flex;
+  align-items: center;
+}
+
+.a_arrow a img {
+  width: 30px;
+  transition: .3s;
+  margin-left: .8rem;
+}
+
+.a_arrow a:hover img {
+  transition: .3s;
+  margin-left: 1.3rem;
+}
+
+.btn {
+  display: inline-block;
+  font-weight: 400;
+  color: #fff;
+  text-align: center;
+  vertical-align: middle;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  background-color: transparent;
+  border: 1px solid transparent;
+  padding: .75rem 1.5rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  border-radius: 4px;
+  transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+}
+
+.btn-group-lg>.btn,
+.btn-lg {
+  padding: 1rem 1.75rem;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  border-radius: 4px;
+}
+
+.btn-primary {
+  color: #fff;
+  background-color: #3dc681;
+  border-color: #3dc681;
+}
+
+.btn-primary:hover {
+  color: #fff;
+  background-color: #71d5a3;
+  border-color: #71d5a3;
+}
+
+.btn-outline-primary {
+  color: #3dc681;
+  border-color: #3dc681;
+}
+
+.btn-outline-primary:hover {
+  color: #fff;
+  background-color: #3dc681;
+  border-color: #3dc681;
+}
+
+@media (min-width: 992px) {
+  .bg-ornamental {
+    background-image: url(https://cdn.modyo.cloud/uploads/1289097a-1359-45ca-898a-ad32519d5152/original/clouds.png);
+    background-size: 250px;
+    background-repeat: no-repeat;
+    background-position: bottom right 10%;
+  }
+}
+
+.footer {
+  padding: 2.5rem;
+  text-align: center;
+  color: #737a96;
+}
+
+img {
+  max-width: 100%;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sr-only-focusable:active,
+.sr-only-focusable:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}

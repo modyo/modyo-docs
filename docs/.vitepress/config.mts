@@ -1,15 +1,15 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type DefaultTheme } from 'vitepress'
 import navigation from './navigation.cjs'
-import { convertLocale, type LegacyNavigation } from './lib/legacy-navigation'
-import { localizeContainerTitle } from './lib/containers'
+import { buildLegacyThemeConfig, type LegacyNavigation } from './lib/legacy-navigation'
+import { legacyMarkdown } from './lib/markdown'
+import { withNotFoundTitle } from './lib/not-found'
 import { applyLegacyFrontmatter } from './lib/page-data'
+import { generateServiceWorker } from './lib/pwa'
 import { withAlternateLanguages } from './lib/sitemap'
+import { SCROLL_OFFSET } from './lib/smooth-scroll'
 
 const srcDir = fileURLToPath(new URL('..', import.meta.url))
-const legacyNavigation = navigation as LegacyNavigation
-const en = convertLocale(legacyNavigation, '/en/', srcDir)
-const es = convertLocale(legacyNavigation, '/es/', srcDir)
 
 const esSearchTranslations: DefaultTheme.AlgoliaSearchOptions['translations'] = {
   button: { buttonText: 'Buscar', buttonAriaLabel: 'Buscar' },
@@ -63,16 +63,12 @@ export default defineConfig({
     hostname: 'https://docs.modyo.com',
     transformItems: (items) => withAlternateLanguages(items, ['en', 'es']),
   },
-  markdown: {
-    anchor: { uniqueSlugStartIndex: 2 },
-    container: {
-      tipLabel: 'TIP',
-      infoLabel: 'INFO',
-      warningLabel: 'WARNING',
-      dangerLabel: 'WARNING',
-    },
-    config: (md) => localizeContainerTitle(md, 'info', { es: 'INFORMACIÓN' }),
-  },
+  markdown: legacyMarkdown,
+  vue: { template: { compilerOptions: { whitespace: 'preserve' } } },
+  contentProps: {},
+  scrollOffset: SCROLL_OFFSET,
+  buildEnd: generateServiceWorker,
+  transformHtml: (html, _id, { pageData, siteData }) => withNotFoundTitle(html, pageData, siteData.title),
   head: [
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
     ['link', { rel: 'preconnect', href: 'https://cloud.modyocdn.com' }],
@@ -89,7 +85,7 @@ export default defineConfig({
   ],
   themeConfig: {
     logo: '/assets/img/modyo.png',
-    outline: { level: [2, 3] },
+    legacy: buildLegacyThemeConfig(navigation as LegacyNavigation, srcDir),
     search: {
       provider: 'algolia',
       options: {
@@ -104,36 +100,16 @@ export default defineConfig({
   },
   locales: {
     en: {
-      label: en.label,
+      label: 'English',
       lang: 'en',
       link: '/en/',
       description: 'Welcome to the official Modyo documentation.',
-      themeConfig: {
-        nav: en.nav,
-        sidebar: en.sidebar,
-        outline: { level: [2, 3], label: 'On this page' },
-      },
     },
     es: {
-      label: es.label,
+      label: 'Español',
       lang: 'es',
       link: '/es/',
       description: 'Bienvenido a la documentación oficial de Modyo.',
-      themeConfig: {
-        nav: es.nav,
-        sidebar: es.sidebar,
-        outline: { level: [2, 3], label: 'En esta página' },
-        docFooter: { prev: 'Anterior', next: 'Siguiente' },
-        returnToTopLabel: 'Volver arriba',
-        sidebarMenuLabel: 'Menú',
-        langMenuLabel: 'Cambiar idioma',
-        notFound: {
-          title: 'PÁGINA NO ENCONTRADA',
-          quote: 'La página que buscas no existe o fue movida.',
-          linkLabel: 'Ir al inicio',
-          linkText: 'Volver al inicio',
-        },
-      },
     },
   },
 })

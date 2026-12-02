@@ -1,0 +1,59 @@
+.page-edit {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem .5rem;
+}
+
+@media (max-width: 959px) {
+  .page-edit {
+    padding: 2rem;
+  }
+}
+
+@media (max-width: 419px) {
+  .page-edit {
+    padding: 1.5rem;
+  }
+}
+
+.page-edit {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  overflow: auto;
+}
+
+.page-edit .edit-link {
+  display: inline-block;
+}
+
+.page-edit .edit-link a {
+  color: #687493;
+  margin-right: .25rem;
+}
+
+.page-edit .last-updated {
+  float: right;
+  font-size: .9em;
+}
+
+.page-edit .last-updated .prefix {
+  font-weight: 500;
+  color: #687493;
+}
+
+.page-edit .last-updated .time {
+  font-weight: 400;
+  color: #aaa;
+}
+
+@media (max-width: 719px) {
+  .page-edit .edit-link {
+    margin-bottom: .5rem;
+  }
+
+  .page-edit .last-updated {
+    font-size: .8em;
+    float: none;
+    text-align: left;
+  }
+}

@@ -1,12 +1,19 @@
-import DefaultTheme from 'vitepress/theme'
 import type { Theme } from 'vitepress'
-import ModyoHome from './ModyoHome.vue'
-import { HOME_LAYOUT } from '../lib/page-data'
-import './style.css'
+import { notFoundPageData } from 'vitepress/dist/client/shared.js'
+import Layout from './Layout.vue'
+import NotFound from './NotFound.vue'
+import OutboundLink from './components/OutboundLink.vue'
+import { setupPlugins } from './plugins'
+import { clearNotFoundTitle } from '../lib/not-found'
+import './styles/index.css'
+
+clearNotFoundTitle(notFoundPageData)
 
 export default {
-  extends: DefaultTheme,
-  enhanceApp({ app }) {
-    app.component(HOME_LAYOUT, ModyoHome)
+  Layout,
+  NotFound,
+  enhanceApp(ctx) {
+    ctx.app.component('OutboundLink', OutboundLink)
+    setupPlugins(ctx)
   },
 } satisfies Theme

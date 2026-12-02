@@ -1,0 +1,17 @@
+.theme-default-content:not(.custom) {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem .5rem;
+}
+
+@media (max-width: 959px) {
+  .theme-default-content:not(.custom) {
+    padding: 2rem;
+  }
+}
+
+@media (max-width: 419px) {
+  .theme-default-content:not(.custom) {
+    padding: 1.5rem;
+  }
+}

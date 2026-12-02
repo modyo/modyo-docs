@@ -1,0 +1,34 @@
+.page-nav {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem .5rem;
+}
+
+@media (max-width: 959px) {
+  .page-nav {
+    padding: 2rem;
+  }
+}
+
+@media (max-width: 419px) {
+  .page-nav {
+    padding: 1.5rem;
+  }
+}
+
+.page-nav {
+  padding-top: 1rem;
+  padding-bottom: 0;
+}
+
+.page-nav .inner {
+  min-height: 2rem;
+  margin-top: 0;
+  border-top: 1px solid #eaecef;
+  padding-top: 1rem;
+  overflow: auto;
+}
+
+.page-nav .next {
+  float: right;
+}
