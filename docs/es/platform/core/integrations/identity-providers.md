@@ -13,7 +13,7 @@ Actualmente la plataforma es compatible con:
 - [OAuth2](#oauth2)
 - [OpenID Connect](#openid-connect)
 - [Keycloak](#keycloak)
-- [Azure Entra ID](#azure-entra-id)
+- [Microsoft Entra ID](#microsoft-entra-id)
 
 Recuerda tener a mano todos los datos y certificados que se te exigen antes de cambiarlos o integrar algún servicio, para que no se produzcan problemas con el ingreso general de los usuarios.
 
@@ -30,7 +30,7 @@ Dónde configuras un proveedor y qué tipos puedes usar depende de quién inicia
 | Equipo | **Configuración** > **Proveedores de identidad** | OpenID Connect y SAML |
 | Reino | **Configuración de reino** > **Integraciones**, categoría **Proveedores de identidad** | Google, OAuth2, OpenID Connect y SAML |
 
-Google está disponible en todos los reinos; los demás tipos dependen del plan de tu cuenta. Puedes tener un solo proveedor de cada tipo: en el equipo, el selector solo ofrece los tipos que aún no agregaste, y en el reino cada integración se instala una vez. Keycloak y Azure Entra ID se configuran como proveedores OpenID Connect.
+Google está disponible en todos los reinos; los demás tipos dependen del plan de tu cuenta. Puedes tener un solo proveedor de cada tipo: en el equipo, el selector solo ofrece los tipos que aún no agregaste, y en el reino cada integración se instala una vez. Keycloak y Microsoft Entra ID se configuran como proveedores OpenID Connect.
 
 En un reino, haz click en **Instalar** en el proveedor y completa sus datos. Una vez instalado, lo encuentras en **Instalado**, donde puedes editarlo con **Configurar**.
 
@@ -157,7 +157,7 @@ La API para obtener access tokens delegados vía `/auth/openidc/access_token` fu
 1. Agrega la integración **OpenID Connect**, escribe un **Nombre** y completa **ID de cliente** y **Secreto** con el nombre del cliente y sus credenciales:
    * Para usuarios de equipo, sigue los pasos de [Agregar un Proveedor de Identidad](#agregar-un-proveedor-de-identidad).
    * Para usuarios de un reino, en **Customers > Reinos** haz click en el reino y luego en **Configuración de reino > Integraciones**. En la categoría **Proveedores de identidad**, haz click en **Instalar** en **OpenID Connect**. Una vez instalada, la encuentras en **Instalado**, donde puedes editarla con **Configurar**.
-2. En **Issuer**, ingresa la URL del emisor de tu proveedor: el valor `issuer` que el proveedor publica en su documento de configuración. Modyo obtiene ese documento agregando `/.well-known/openid-configuration` a la URL que ingresas. Según el proveedor, tiene la forma `https://<dominio-del-proveedor>` o `https://<dominio-del-proveedor>/<ruta-del-tenant>`; revisa los ejemplos de [Keycloak](#keycloak) y [Azure Entra ID](#azure-entra-id). Copia el valor exacto, porque Modyo lo compara con el emisor de los tokens que entrega el proveedor.
+2. En **Issuer**, ingresa la URL del emisor de tu proveedor: el valor `issuer` que el proveedor publica en su documento de configuración. Modyo obtiene ese documento agregando `/.well-known/openid-configuration` a la URL que ingresas. Según el proveedor, tiene la forma `https://<dominio-del-proveedor>` o `https://<dominio-del-proveedor>/<ruta-del-tenant>`; revisa los ejemplos de [Keycloak](#keycloak) y [Microsoft Entra ID](#microsoft-entra-id). Copia el valor exacto, porque Modyo lo compara con el emisor de los tokens que entrega el proveedor.
 3. Haz click en **Ejecutar servicio de detección**. Modyo completa **JWKS URI**, **Scopes**, **Endpoint de autorización**, **Endpoint de token**, **Endpoint de User Info** y **Endpoint de cierre de sesión** con los datos que publica el proveedor. **Endpoint de revocación de tokens** no se completa: si vas a activar **Habilitar revocación de tokens**, ingrésalo a mano. Si el proveedor lo publica, lo encuentras como `revocation_endpoint` en su documento de configuración.
 4. Revisa **Scopes**. El servicio de detección lo llena con todos los scopes que admite el proveedor, así que deja solo los que necesita la aplicación, separados por coma. Usa `openid,email,profile` en caso de que no cuentes con scopes personalizados.
 
@@ -269,14 +269,14 @@ Después de configurar Keycloak, ahora tienes que completar la integración en M
 4. Configura los **Scopes** con los scopes requeridos para la aplicación. Usa `openid,email,profile` en caso de que no cuentes con scopes personalizados.
 
 
-## Azure Entra ID
+## Microsoft Entra ID
 
-Azure Entra ID es un servicio de identidad cloud de Microsoft Azure que permite implementar un esquema híbrido de identidad basado en directorios on-premise con SSO en la nube.
+Microsoft Entra ID es un servicio de identidad cloud de Microsoft que permite implementar un esquema híbrido de identidad basado en directorios on-premise con SSO en la nube.
 
 ### Registrar nueva aplicación cliente
 
 1. Inicia sesión en [Azure Portal](https://portal.azure.com/).
-2. En la barra de búsqueda, busca por **Azure Entra ID**, y luego selecciona **App registrations > New registration**.
+2. En la barra de búsqueda, busca por **Microsoft Entra ID**, y luego selecciona **App registrations > New registration**.
 
 <img src="/assets/img/platform/aad-registration.png" alt="Microsoft Azure's Register an Application page." width="500px" style="margin-top: 40px; border: 1px solid #EEE;" />
 
@@ -316,7 +316,7 @@ La siguiente configuración es válida tanto para las integraciones de usuarios 
 
 ## Google con OpenID Connect para el equipo
 
-Para que los miembros de tu equipo inicien sesión en el administrador con sus cuentas de Google, configura Google como proveedor OpenID Connect del equipo. Como el equipo admite un solo proveedor de cada tipo, no puedes usar Google junto con otro proveedor OpenID Connect, como Keycloak o Azure Entra ID.
+Para que los miembros de tu equipo inicien sesión en el administrador con sus cuentas de Google, configura Google como proveedor OpenID Connect del equipo. Como el equipo admite un solo proveedor de cada tipo, no puedes usar Google junto con otro proveedor OpenID Connect, como Keycloak o Microsoft Entra ID.
 
 ### Crear el cliente OAuth en Google Cloud
 

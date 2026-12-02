@@ -13,7 +13,7 @@ The platform is currently compatible with:
 - [OAuth2](#oauth2)
 - [OpenID Connect](#openid-connect)
 - [Keycloak](#keycloak)
-- [Azure Entra ID](#azure-entra-id)
+- [Microsoft Entra ID](#microsoft-entra-id)
 
 Remember to have all the required data and certificates at hand before changing them or integrating a service, to avoid any potential issues with user access.
 
@@ -30,7 +30,7 @@ Where you set up a provider and which types you can use depends on who signs in 
 | Team | **Settings** > **Identity providers** | OpenID Connect and SAML |
 | Realm | **Realm settings** > **Integrations**, **Identity Providers** category | Google, OAuth2, OpenID Connect, and SAML |
 
-Google is available in every realm; the other types depend on your account's plan. You can have only one provider of each type: for the team, the selector only offers the types you haven't added yet, and in a realm each integration is installed once. Keycloak and Azure Entra ID are set up as OpenID Connect providers.
+Google is available in every realm; the other types depend on your account's plan. You can have only one provider of each type: for the team, the selector only offers the types you haven't added yet, and in a realm each integration is installed once. Keycloak and Microsoft Entra ID are set up as OpenID Connect providers.
 
 In a realm, click **Install** on the provider and fill in its details. Once installed, you find it in **Installed**, where you can edit it with **Configure**.
 
@@ -157,7 +157,7 @@ The API for obtaining delegated access tokens via `/auth/openidc/access_token` w
 1. Add the **OpenID Connect** integration, type a **Name**, and fill in **Client ID** and **Secret** with the client's name and credentials:
    * For team users, follow the steps in [Add an Identity Provider](#add-an-identity-provider).
    * For realm users, in **Customers > Realms** click the realm and then **Realm settings > Integrations**. In the **Identity Providers** category, click **Install** on **OpenID Connect**. Once installed, you find it in **Installed**, where you can edit it with **Configure**.
-2. In **Issuer**, enter your provider's issuer URL: the `issuer` value the provider publishes in its configuration document. Modyo gets that document by appending `/.well-known/openid-configuration` to the URL you enter. Depending on the provider, it has the form `https://<provider-domain>` or `https://<provider-domain>/<tenant-path>`; see the examples for [Keycloak](#keycloak) and [Azure Entra ID](#azure-entra-id). Copy the exact value, because Modyo compares it with the issuer of the tokens the provider returns.
+2. In **Issuer**, enter your provider's issuer URL: the `issuer` value the provider publishes in its configuration document. Modyo gets that document by appending `/.well-known/openid-configuration` to the URL you enter. Depending on the provider, it has the form `https://<provider-domain>` or `https://<provider-domain>/<tenant-path>`; see the examples for [Keycloak](#keycloak) and [Microsoft Entra ID](#microsoft-entra-id). Copy the exact value, because Modyo compares it with the issuer of the tokens the provider returns.
 3. Click **Run discovery service**. Modyo fills in **JWKS URI**, **Scopes**, **Authorization endpoint**, **Token endpoint**, **Userinfo endpoint**, and **End session endpoint** with the data the provider publishes. **Token revocation endpoint** is not filled in: if you are going to turn on **Enable token revocation**, enter it manually. If the provider publishes it, you find it as `revocation_endpoint` in its configuration document.
 4. Check **Scopes**. The discovery service fills it in with every scope the provider supports, so keep only the ones the application needs, separated by commas. Use `openid,email,profile` if you don't have custom scopes.
 
@@ -269,14 +269,14 @@ After configuring Keycloak, you now have to complete the integration into Modyo 
 4. Configure the **Scopes** with the scopes required for the application. Use `openid, email, profile` if you don't have custom scopes.
 
 
-## Azure Entra ID
+## Microsoft Entra ID
 
-Azure Entra ID is a Microsoft Azure cloud identity service that allows you to implement a hybrid identity scheme based on on-premise directories with SSO in the cloud.
+Microsoft Entra ID is a Microsoft cloud identity service that allows you to implement a hybrid identity scheme based on on-premise directories with SSO in the cloud.
 
 ### Register new client application
 
 1. Log in to the [Azure Portal](https://portal.azure.com/).
-2. In the search bar, search for **Azure Entra ID**, and then select **App registrations > New registration**.
+2. In the search bar, search for **Microsoft Entra ID**, and then select **App registrations > New registration**.
 
 <img src="/assets/img/platform/aad-registration.png" alt="Microsoft Azure's Register an Application page." width="500px" style="margin-top: 40px; border: 1px solid #EEE;" />
 
@@ -316,7 +316,7 @@ The following configuration applies to both Team and Customer user integrations.
 
 ## Google with OpenID Connect for the team
 
-To let your team members sign in to the admin with their Google accounts, set up Google as the team's OpenID Connect provider. Since the team supports only one provider of each type, you can't use Google together with another OpenID Connect provider, such as Keycloak or Azure Entra ID.
+To let your team members sign in to the admin with their Google accounts, set up Google as the team's OpenID Connect provider. Since the team supports only one provider of each type, you can't use Google together with another OpenID Connect provider, such as Keycloak or Microsoft Entra ID.
 
 ### Create the OAuth client in Google Cloud
 
