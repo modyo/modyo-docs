@@ -76,7 +76,7 @@ In this section, you can edit the values of the selected task. You can find thes
 
 - **Name**: The name of the task that will be visible to the user.
 - **Identifier**: A unique identifier that will be included in the origination URL.
-- **Description**: A brief explanatory text about the task, which will be visible to the user.
+- **Description**: An explanatory text about the task. It supports HTML formatting and Liquid, with the submission (`submission`) and the task (`task`). The user sees it on the origination page when the page has the **Show task details** and **Show task description** options enabled. It also appears in the task detail within the submission, in the admin, where the origination's primary site (`site`), the flow user (`user`), and the administrator viewing it (`agent`) are also available.
 - **Show this task to the main user**: Appears only when the task is selected as a target task of an [invitation task](/en/platform/customers/origination.html#invitation). It comes enabled and defines whether the submission's main user also sees and can answer that task, or whether it is reserved for the invitee it was delegated to.
 
 :::warning Editing identifiers
@@ -168,6 +168,8 @@ Captures a photo of the user's face. It has a single specific option:
 The field accepts `jpg`, `jpeg`, and `png` images, and that format is not configurable. The user can take the photo with the camera or upload a file; there is no way to restrict it to one path. The camera preview is shown mirrored to make framing easier, but the photo is saved with its real orientation, not mirrored, and that is how it is shown when the user confirms it.
 
 When the liveness check is enabled, its block appears **after** the user has captured or uploaded the selfie, with the **Start liveness check** button. Completing it is never mandatory: even if you mark the field as required, the only mandatory part is the photo.
+
+The liveness challenge runs inside the site page with Amazon Rekognition, so the site's content security policy (CSP) must allow its resources, as explained in [Identity verification CSP requirements](/en/platform/customers/origination.html#identity-verification-csp-requirements).
 
 When the challenge finishes, the user only sees that it was completed. The verdict is calculated after the submission is sent and is not shown to them. The possible statuses are **Pending**, **Processing**, **Verified**, **Rejected**, **Failed**, and **Skipped**.
 
@@ -263,7 +265,7 @@ As with validation tasks, you can define an **Assignee** for the task: an admini
 
 The Identity Verification task asks the user to verify their identity by capturing a selfie, their identity document, and liveness detection, through a verification provider.
 
-To use this task, you must first enable an integration of the **Identity Verification** category in the [realm integrations](/en/platform/customers/settings.html#integrations), such as **Amazon Rekognition** or **Incode**.
+To use this task, you must first enable an integration of the **Identity Verification** category in the [realm integrations](/en/platform/customers/settings.html#integrations), such as **Amazon Rekognition** or **Incode**. If the site defines its own content security policy (CSP), also check the [Identity verification CSP requirements](/en/platform/customers/origination.html#identity-verification-csp-requirements).
 
 When configuring the task, you define:
 
@@ -276,6 +278,48 @@ If the provider is **Incode**, the task does not show **Features** or **Liveness
 During the flow, the user captures their selfie and document guided by the interface; the platform validates the quality of the images, extracts the document data, and compares the face on the document with the selfie.
 
 In the details of a submission, the **Identity Verification** tab shows the verification status, the **Face Match Score** and **Liveness Score**, the data extracted from the document, and the captured images.
+
+#### Identity verification CSP requirements
+
+With **Amazon Rekognition** and **NAAT.TECH**, the verification runs inside the site page, so the site's [content security policy (CSP)](/en/platform/channels/sites.html#content-security-policy-csp) must allow their resources. The platform does not add these sources to the site policy: if the site defines its own policy, add them to the existing directives. The Incode requirements are in [Drop-in requirements](/en/platform/customers/origination.html#drop-in-requirements).
+
+If the platform applies a default policy to sites, that policy does not include these sources. To use these providers, enable [Security headers](/en/platform/channels/sites.html#security-headers) on the site and define in **Content-Security-Policy (CSP)** a policy of its own that includes them: the site policy replaces the platform one.
+
+##### Amazon Rekognition
+
+It applies to this task and to [Selfie](/en/platform/customers/origination.html#selfie) fields with **Face liveness check**. Replace `<region>` with the **AWS Region** configured in the integration, for example `us-east-1`. In `cognito-identity`, the region is the identity pool's region, the one at the start of the **Cognito Identity Pool ID** (for example, `us-east-1` in `us-east-1:…`); it is usually the same.
+
+```bash
+script-src 'wasm-unsafe-eval';
+connect-src https://cognito-identity.<region>.amazonaws.com wss://streaming-rekognition.<region>.amazonaws.com https://cdn.liveness.rekognition.amazonaws.com;
+img-src data: blob:
+```
+
+In the policy, separate each directive with `;`. If your policy already has any of these directives, add these sources to the existing directive, next to the ones the site already uses, instead of repeating it.
+
+- `cognito-identity` provides the temporary credentials the browser uses to start the challenge, based on the integration's **Cognito Identity Pool ID**.
+- `streaming-rekognition` receives the video of the liveness challenge.
+- `cdn.liveness.rekognition.amazonaws.com` serves the face detection model and the WebAssembly module that runs it. `'wasm-unsafe-eval'` allows loading that module: without it, the challenge cannot start in browsers that support WebAssembly.
+- `data:` and `blob:` in `img-src` allow showing the photo previews: the task uses `data:`, and the **Selfie** and **Identity document** fields use `blob:` when capturing with the camera, even if the liveness check is not enabled.
+
+If the site is cross-origin isolated, with [Cross Origin Opener Policy (COOP)](/en/platform/channels/sites.html#cross-origin-opener-policy-coop) set to `same-origin` and [Cross Origin Embedder Policy (COEP)](/en/platform/channels/sites.html#cross-origin-embedder-policy-coep) set to `require-corp` or `credentialless`, also add `worker-src blob:`: in that case the WebAssembly module uses threads created from `blob:`.
+
+If the site defines [Permissions-Policy](/en/platform/channels/sites.html#permissions-policy), it must allow the camera on the site itself, for example `camera=(self)`.
+
+##### NAAT.TECH
+
+With the **NAAT.TECH** provider, the resources that are loaded depend on the task **Features**:
+
+- **Liveness**: The liveness check is shown in an iframe loaded from the **iFrame URL** configured in the integration. Add its origin to `frame-src`, for example `frame-src https://<iframe-url-origin>`.
+- **Document**: The document capture is done by the NAAT.TECH SDK inside the page, with the user's camera, and the domains it loads its resources from depend on the environment selected in **Environment** in the integration. Those domains are not listed here: ask NAAT.TECH for them or identify them with a test, as described below.
+
+The liveness check iframe requests access to the camera, microphone, geolocation, and full screen. If the site defines [Permissions-Policy](/en/platform/channels/sites.html#permissions-policy), it must delegate those permissions to the origin of the **iFrame URL**, for example `camera=(self "https://<iframe-url-origin>")`, and the same for `microphone`, `geolocation`, and `fullscreen`.
+
+::: tip Test the policy before enforcing it
+The resources these providers' SDKs load can change when they are updated. Before enforcing the policy, test it in a test environment whose enforced CSP allows the flow to be completed: set it in [Content-Security-Policy-Report-Only](/en/platform/channels/sites.html#content-security-policy-report-only), complete the verification end to end, and check in the browser console which resources would be blocked. Report-Only doesn't relax the enforced CSP: if it blocks the SDK, the flow doesn't move forward and you don't see the resources of the later steps. With NAAT.TECH, this is how you identify the domains of the document capture.
+
+Report-Only doesn't evaluate [Permissions-Policy](/en/platform/channels/sites.html#permissions-policy) either. Check the permissions separately, by completing the verification with the Permissions-Policy you are going to enforce.
+:::
 
 #### Verification with Incode
 
@@ -362,6 +406,10 @@ With Incode, the **Identity Verification** tab of the submission shows:
 - Deploy real-time data from the submission.
 - Store and consume information relevant to the process.
 
+:::warning No form tags
+The snippet code is inserted inside the task form, so it cannot include `<form>` tags. If it does, the origination is not saved and an error with the text **contains invalid html tags: form** appears. To save data, use the [JSON API](#json-api-for-code-snippets) instead of your own form. The same restriction applies to the **Pending review page content** of Pending review tasks and to the **Waiting message shown to the user** of agent tasks.
+:::
+
 #### Insert a Code Snippet
 
 To add a **code snippet** to an origination task, follow these steps:
@@ -372,64 +420,60 @@ To add a **code snippet** to an origination task, follow these steps:
 
 #### Code Snippet Properties
 
-- **Task ID**: Unique identifier for the task. It is generated automatically when you save the task and allows you to access the data from the API.
+The task has an editor where you write the snippet code, and these properties:
+
 - **Name**: Name of the task, visible to the user.
 - **Identifier**: Unique value included in the origination URL.
 - **Description**: Short explanatory text describing the task.
-- **Complete the task using the API**: If checked, the continue action will be disabled by default for this task and will require the developer to report the completion status using the JavaScript API.
+- **Complete the task using the submission API**: If checked, the continue button appears disabled and your code must enable it with `enableButton()` or [complete the task](#completing-the-task-from-the-code-snippet) with a POST request.
 
 
 #### JavaScript API for Code Snippets
 
-Modyo provides a JavaScript API for interacting with code snippets at run time.
+<a id="code-snippets"></a>Modyo provides a JavaScript API for interacting with code snippets at run time.
 
 #### Available methods
 
-- **`getUrl()`**: Returns the URL of the current origination flow.
+- **`getUrl()`**: Returns the URL of this task's data in the current submission. A GET request to that URL reads the data the snippet saved, and a POST request saves it. When an agent answers the task, it returns the data URL of the agent form.
+- **`getAssertionUrl()`**: Only available when an agent answers the task. Returns the URL to obtain the agent credential described in [Agent verification for external services](#agent-verification-for-external-services).
 - **`enableButton()`**: Enables the task's action button and allows the user to continue with the flow.
 
 #### JSON API for Code Snippets
 
 Code Snippets can communicate with the origination API using data in **JSON** format.
 
-To get data stored in the current submission, use the `getUrl()` method to build the request. To save information, a **POST request** must be made to the same URL.
+To read the data the snippet saved in this task, make a **GET request** to the URL returned by `getUrl()`. To save information, make a **POST request** to the same URL with the data in the `content` parameter.
 
 
 #### JSON structure example
 
-When you consume data from the JSON API, you will get an object with all the data stored in the current submission.
+The GET request returns the latest `content` the snippet saved in this task for the current user, with the same structure it was sent with. If the snippet has not saved data yet, the GET request returns no saved data, so check the result before reading it. It does not include the answers of other tasks.
+
+For example, if the snippet sent this POST request:
 
 ```json
 {
-  "submission": {
-    "sequence_id": "12345",
-    "fields": [
-      {
-        "answers": [
-          {
-            "question": {
-              "label": "What's your name?"
-            },
-            "text_field": "Jorge Regula"
-          }
-        ]
-      }
-    ]
-  },
-  "task": {
-    "task_id": "67890",
-    "step": {
-      "uid": "abcd1234"
-    }
-  },
-  "page": {
-    "name": "Origin Page"
+  "content": {
+    "plan": "basic",
+    "term": 12
   }
 }
 ```
 
+The GET request returns:
+
+```json
+{
+  "plan": "basic",
+  "term": 12
+}
+```
+
 :::warning Attention
-To store information, the data must use valid JSON format; format errors will not be processed.
+On the origination page, `content` must be a JSON object, either directly or serialized as text. An array, a number, or text that does not contain a JSON object is rejected, even if it is valid JSON. If `content` does not meet this, or the request has neither `completed` nor a `content` with data, the request responds with status code 422, does not save the data, and includes one of these messages in `errors`:
+
+- **Content parameter needs to be a valid json**: `content` is not a JSON object.
+- **Content or completed parameter is required**: the request has no `completed` and `content` is missing or empty. An empty object (`{}`) sent as an object in the JSON body counts as empty; serialized as text (`"{}"`) it is accepted.
 :::
 
 #### Completing the task from the code snippet
@@ -456,6 +500,8 @@ await fetch(getUrl(), {
 });
 ```
 
+`completed` only applies when the user answers the task. When an agent answers it, the POST only saves `content`, and the task is completed when the agent clicks **Submit**.
+
 Completing the task from the code snippet is not the same as clicking **Next**. Each path records different events:
 
 - **POST that completes the task**: records **Origination task response completed** (`origination_task_response_completed_log`) and **Origination submission task updated** (`origination_submission_task_updated_log`).
@@ -477,194 +523,172 @@ If a validation task rejects the code snippet response, the user can correct it 
 
 Code snippets can use Liquid objects to access internal submission data and personalize the user experience.
 
-#### Code Snippets Example
-
 In an origination flow, each response represents the ongoing process of a specific user.
 
-You can learn more about [Liquid Objects](/en/platform/channels/liquid-markup/objects) in our documentation.
+You can learn more about [Liquid Objects](/en/platform/channels/liquid-markup/objects.html) in our documentation.
 
-In this example, you can find the use of data access by Liquid Objects and interaction with JavaScript and JSON APIs. Remember to replace the `QUESTION_ID` value with the corresponding one in your submission.
+#### Code Snippets Example
 
-``` html
-<div class="form-group">
-    <div class="form-group">
-        <label for="productDropdown" class="form-label">Select a car <span class="req">*</span></label>
-        <select class="form-select" id="productDropdown" disabled>
-            <option value="" selected>Loading...</option>
-        </select>
-    </div>
-    <div class="form-group">
-        <label for="colorDropdown" class="form-label">Select your favorite color <span class="req">*</span></label>
-        <select class="form-select" id="colorDropdown" disabled>
-            <option value="" selected>Loading...</option>
-        </select>
-    </div>
-	  <div class="form-group">
-        <label for="yearInput" class="form-label">Year <span class="req">*</span></label>
-        <input type="number" class="form-control" id="yearInput" placeholder="e.g., 2023">
-    </div>
-	  <div class="form-group">
-        <label for="dateInput" class="form-label">Driver license expiration<span class="req">*</span></label>
-        <input type="date" class="form-control" id="dateInput">
-    </div>
-	 <div class="form-group">
-     <label for="extrasSelect" class="form-label">Select extras (multi-select)</label>
-       <select class="form-select" id="extrasSelect" multiple>
-         <option value="ac">Air Conditioning</option>
-         <option value="gps">GPS</option>
-         <option value="sunroof">Sunroof</option>
-         <option value="leather_seats">Leather Seats</option>
-       </select>
-   </div>
+This example is a loan simulator. The user enters an amount and chooses a term, and the snippet calculates the monthly payment and saves the simulation as the user changes the data. If the user comes back to the task, the snippet retrieves what it saved. To use it, check **Complete the task using the submission API** in the task properties.
+
+The example follows these practices, recommended so the snippet works reliably on the origination page:
+
+- **`nonce` on the `<script>`**: <code v-pre>nonce="{{ csp_nonce }}"</code> lets the script run on sites whose [Content Security Policy](/en/platform/channels/sites.html#content-security-policy-csp) uses a nonce. Without it, the browser blocks the script and the **Next** button is never enabled.
+- **No global variables**: the code runs inside a function that is executed immediately. When the user clicks **Next**, the next task loads without reloading the window, so if two snippets declare the same global variable with `const` or `let`, the second one fails.
+- **`getUrl()` and `enableButton()` inside `DOMContentLoaded`**: the page defines these functions after the snippet code and defines them again in every task. That is why the example calls them only in `DOMContentLoaded` and keeps the URL and the function in its own variables, so that a save left pending does not point to the next task.
+- **Unique identifiers**: the `id` attributes include <code v-pre>{{ task.uid }}</code>, the task identifier, so they do not clash with other elements on the page.
+- **`content` in the request body**: the POST sends `content` as JSON in the body, with the token from the page's `<meta name="csrf-token">` tag in the `X-CSRF-Token` header. Without that token, the platform rejects the request.
+- **The whole object in every POST**: each request replaces what was saved before, so the snippet always sends all the data. Numeric values go as numbers, not as text.
+- **Enable Next after saving**: the snippet calls `enableButton()` when the POST succeeds, and the user clicks **Next** to complete the task. Since the API has no function to disable the button again, the fields use browser validation (`required`, `min`, and `max`), which prevents moving on if the user changes a value to an invalid one.
+- **Fields disabled while loading**: the fields start disabled and the snippet enables them after it retrieves the saved data, also if loading fails. This way, an edit the user makes before that is neither lost nor left unsaved.
+- **Save before moving on**: if the user clicks **Next** or presses Enter with changes that are not saved yet, the snippet stops the form submission, finishes saving, and submits it again with `requestSubmit()`. This way, the task is completed with the data the user sees.
+
+```html
+<div id="loan-{{ task.uid }}">
+  <div class="form-group">
+    <label for="loan-amount-{{ task.uid }}" class="form-label">Loan amount <span class="req">*</span></label>
+    <input type="number" class="form-control" id="loan-amount-{{ task.uid }}" data-field="amount" min="100000" max="50000000" step="1" required disabled>
+  </div>
+  <div class="form-group">
+    <label for="loan-term-{{ task.uid }}" class="form-label">Term <span class="req">*</span></label>
+    <select class="form-select" id="loan-term-{{ task.uid }}" data-field="term" required disabled>
+      <option value="12">12 months</option>
+      <option value="24" selected>24 months</option>
+      <option value="36">36 months</option>
+      <option value="48">48 months</option>
+    </select>
+  </div>
+  <p>Estimated monthly payment: <strong data-field="payment">-</strong></p>
+  <p data-field="status" role="status"></p>
 </div>
-<script>
-    const staticProducts = [
-        { id: 'ferrari', title: 'Ferrari' },
-        { id: 'lamborghini', title: 'Lamborghini' },
-        { id: 'maserati', title: 'Maserati' },
-        { id: 'alfa_romeo', title: 'Alfa Romeo' },
-        { id: 'fiat', title: 'Fiat' },
-        { id: 'lancia', title: 'Lancia' },
-        { id: 'pagani', title: 'Pagani' }
-    ];
+<script nonce="{{ csp_nonce }}">
+  (function () {
+    const MONTHLY_RATE = 0.015;
+    const root = document.getElementById('loan-{{ task.uid }}');
+    const form = root.closest('form');
+    const amountInput = root.querySelector('[data-field="amount"]');
+    const termSelect = root.querySelector('[data-field="term"]');
+    const paymentOutput = root.querySelector('[data-field="payment"]');
+    const statusOutput = root.querySelector('[data-field="status"]');
+    let dataUrl;
+    let enableNext;
+    let saveTimer;
+    let unsavedChanges = false;
+    let pendingSaves = 0;
+    let lastSave = Promise.resolve();
 
-    const staticColors = [
-	 { id: 'white', name: 'White' },
-	{ id: 'red', name: 'Red' },
-        { id: 'blue', name: 'Blue' },
-        { id: 'black', name: 'Black' },
-        { id: 'silver', name: 'Silver' },
-        { id: 'green', name: 'Green' },
-        { id: 'yellow', name: 'Yellow' }
-    ];
-
-    const productDropdown = document.getElementById('productDropdown');
-    const colorDropdown = document.getElementById('colorDropdown');
-	  const yearInput = document.getElementById('yearInput');
-	  const dateInput = document.getElementById('dateInput');
-	  const extrasSelect = document.getElementById('extrasSelect');
-
-    async function initializeDropdowns() {
-        const savedData = await getRequestJson();
-        let selectedProductValue = null;
-        let selectedColorValue = null;
-
-        if (savedData?.application?.fields?.[0]?.answers) {
-            const productAnswer = savedData.application.fields[0].answers.find(answer => answer.question.label === 'PRODUCT');
-            selectedProductValue = productAnswer?.text_field;
-
-            const colorAnswer = savedData.application.fields[0].answers.find(answer => answer.question.label === 'COLOR');
-            selectedColorValue = colorAnswer?.text_field;
-        }
-
-        let productOptionsHtml = '<option value="">Select ...</option>';
-        staticProducts.forEach(product => {
-            productOptionsHtml += `<option value="${product.id}" ${selectedProductValue && product.id === selectedProductValue ? 'selected' : ''}>${product.title}</option>`;
-        });
-        productDropdown.innerHTML = productOptionsHtml;
-        productDropdown.disabled = false;
-        if (productDropdown.value) enableButton();
-
-        let colorOptionsHtml = '<option value="">Select ...</option>';
-        staticColors.forEach(color => {
-            colorOptionsHtml += `<option value="${color.id}" ${selectedColorValue && color.id === selectedColorValue ? 'selected' : ''}>${color.name}</option>`;
-        });
-        colorDropdown.innerHTML = colorOptionsHtml;
-        colorDropdown.disabled = false;
-        if (colorDropdown.value && productDropdown.value) enableButton();
+    function monthlyPayment(amount, months) {
+      return Math.round(amount * MONTHLY_RATE / (1 - Math.pow(1 + MONTHLY_RATE, -months)));
     }
 
-    productDropdown.addEventListener('change', () => {
-        if (productDropdown.value && colorDropdown.value) enableButton();
+    function currentData() {
+      const amount = Number(amountInput.value);
+      const termMonths = Number(termSelect.value);
+      return { amount: amount, term_months: termMonths, monthly_payment: monthlyPayment(amount, termMonths) };
+    }
+
+    function renderPayment() {
+      paymentOutput.textContent = amountInput.checkValidity() && termSelect.checkValidity()
+        ? currentData().monthly_payment.toLocaleString()
+        : '-';
+    }
+
+    async function request(options) {
+      const response = await fetch(dataUrl, options);
+      if (!response.ok || response.redirected) {
+        throw new Error('HTTP ' + response.status);
+      }
+      return response.json();
+    }
+
+    function loadData() {
+      return request({ headers: { 'Accept': 'application/json' } });
+    }
+
+    function saveData(content) {
+      return request({
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content
+        },
+        body: JSON.stringify({ content: content })
+      });
+    }
+
+    function saveNow() {
+      clearTimeout(saveTimer);
+      if (!unsavedChanges) {
+        return lastSave;
+      }
+      unsavedChanges = false;
+      pendingSaves += 1;
+      statusOutput.textContent = 'Saving...';
+      lastSave = lastSave
+        .catch(function () {})
+        .then(function () { return saveData(currentData()); })
+        .then(function () {
+          statusOutput.textContent = 'Simulation saved.';
+          enableNext();
+        }, function (error) {
+          unsavedChanges = true;
+          statusOutput.textContent = 'We could not save the simulation. Please try again.';
+          throw error;
+        })
+        .finally(function () { pendingSaves -= 1; });
+      return lastSave;
+    }
+
+    function scheduleSave() {
+      renderPayment();
+      clearTimeout(saveTimer);
+      if (!amountInput.checkValidity()) {
+        statusOutput.textContent = amountInput.validationMessage;
+        return;
+      }
+      unsavedChanges = true;
+      saveTimer = setTimeout(function () {
+        saveNow().catch(console.error);
+      }, 400);
+    }
+
+    form.addEventListener('submit', function (event) {
+      if (!unsavedChanges && pendingSaves === 0) {
+        return;
+      }
+      event.preventDefault();
+      saveNow().then(function () {
+        form.requestSubmit();
+      }, function (error) {
+        console.error(error);
+        enableNext();
+      });
     });
 
-    colorDropdown.addEventListener('change', () => {
-        if (productDropdown.value && colorDropdown.value) enableButton();
+    document.addEventListener('DOMContentLoaded', async function () {
+      dataUrl = getUrl();
+      enableNext = enableButton;
+      try {
+        const saved = await loadData();
+        if (saved && saved.amount) {
+          amountInput.value = saved.amount;
+          termSelect.value = String(saved.term_months);
+          renderPayment();
+          enableNext();
+        }
+      } catch (error) {
+        statusOutput.textContent = 'We could not retrieve your simulation.';
+        console.error(error);
+      }
+      amountInput.addEventListener('input', scheduleSave);
+      termSelect.addEventListener('change', scheduleSave);
+      amountInput.disabled = false;
+      termSelect.disabled = false;
     });
-
-    async function getRequestJson() {
-        try {
-            const url = getUrl();
-            const response = await fetch(url);
-            if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
-            return await response.json();
-        } catch (error) {
-            console.error("Error in getRequestJson:", error);
-            return null;
-        }
-    }
-
-    async function sendData() {
-			  const selectedExtras = Array.from(extrasSelect.selectedOptions).map(option => option.value);
-
-        const jsonData = {
-            "submission": {
-                "fields": {
-                    "car": productDropdown.value,
-                    "color": colorDropdown.value,
-		   "year": yearInput.value ? parseInt(yearInput.value, 10) : null,
-		   "expiration": dateInput.value,
-		   "extras": selectedExtras
-                }
-            }
-        };
-        return await postRequestJson(jsonData);
-    }
-
-    async function postRequestJson(content) {
-        try {
-            const response = await fetch(getUrl().concat(`?content=${encodeURIComponent(JSON.stringify(content))}`), {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name=csrf-token]').content }
-            });
-            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-            await response.json();
-        } catch (error) {
-                console.error('Error:', error);
-        }
-    }
-
-    async function postRequestJson2(content) {
-        try {
-            const response = await fetch(getUrl(), {
-                method: "POST",
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
-                    'Accept': 'application/json',
-            'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({content: content}),
-            });
-            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-            await response.json();
-        } catch (error) {
-            console.error('Error:', error);
-        }
-    }
-
-    document.addEventListener('DOMContentLoaded', async function() {
-        await initializeDropdowns();
-	   const mainForm = document.querySelector('form');
-	    mainForm.addEventListener("submit", async function(event) {
-            event.preventDefault();
-            const submitHandler = async (e) => {
-                e.preventDefault();
-                try {
-                    const responseData = await sendData();
-                    mainForm.removeEventListener("submit", submitHandler);
-                    mainForm.submit();
-                } catch (error) {
-                    console.error("Error during data submission:", error);
-                }
-            };
-	   submitHandler(event);
-        });
-    });
+  })();
 </script>
 ```
-:::tip Valid JSON
-The content parameter that is sent must be valid JSON. If it has to be empty, {} must be sent.
-:::
 
 ### Origination Process
 
@@ -757,7 +781,7 @@ Each task in the flow has the **Assigned to** option, which defines who answers 
 
 When the flow reaches an agent task, the assigned administrators receive an email with a direct link to the task and also see it in the [**My tasks**](/en/platform/core/my-tasks.html) view. The effective assignee is resolved in this order: the assignee of the task response, the assignee configured on the task and, failing that, the assignee of the submission; you can reassign a specific task from the submission view, which notifies the new assignee.
 
-From the submission view, the agent opens the task and answers the form with the same experience as the site: live conditional logic, file uploads, repeatable groups, and code snippets. While the task awaits the agent's action, the user sees on the origination page the text configured in **Waiting message shown to the user**.
+From the submission view, the agent opens the task and answers the form with the same experience as the site: live conditional logic, file uploads, repeatable groups, and code snippets. If the task has a **Description**, the agent sees it above the form. While the task awaits the agent's action, the user sees on the origination page the text configured in **Waiting message shown to the user**.
 
 :::tip Agent form styles
 The form of an agent task first loads the admin styles and then the published version of the `base` CSS view of the origination page's site, so the agent sees it with the site's look and feel. If the site does not have that view published, the form uses only the admin styles. The site's JavaScript is not loaded.
@@ -774,12 +798,44 @@ Additional options depending on the task type:
 
 You can also assign an agent task to an agent or a group based on the user's answers, with the **Assign** action of [conditional logic](#assign-tasks-with-conditional-logic).
 
+#### Continue to the next task
+
+When you complete an agent task from the admin, the platform takes you to the submission's next task if it is yours to work on, or to the submission's task list if it is not. This applies to every way of completing a task:
+
+- Clicking **Submit** on the form of an **Input** or **Code snippet** task.
+- Clicking **Complete** on a **Pending review** task.
+- Approving the last pending item of a **Validation** task. If approving or rejecting an item doesn't complete the validation, you stay on the task with the message "Task successfully reviewed".
+
+The next task is the first pending task of the flow, in the order in which it appears, not counting the ones that [conditional logic](#conditional-logic) hides for that user. If you are working on the tasks of an invited user, the next task is searched among that invitee's tasks and, if the invitee still has an invitation that isn't canceled, the task list opens with that same invitee selected.
+
+You go to the next task in these cases:
+
+- It is assigned to you or to a group you belong to. If it is assigned to a person within a group, it only counts as that person's task.
+- Nobody is assigned to it and you can work on it:
+  - **Input** and **Code snippet**: you can assign it to yourself, with the **Assign Tasks** permission. Going to the task doesn't assign it to you; you assign it to yourself from the task view.
+  - **Validation**: you can review it, with a permission that allows approving or rejecting validations, such as **View Submission Tasks**. If the origination has a **Default submission assignee**, only that person goes to the validation.
+  - **Pending review**: you can complete it, that is, you see the **Complete** button.
+
+In every other case you go to the task list: when the next task is answered by the user, when it is assigned to another agent or to a group you don't belong to, when there are no pending tasks left, and when the submission is already completed or canceled. Assignment takes precedence: if the next task belongs to another agent, you go to the task list even if your permissions let you complete it, for example with **Change Status of Task Response**.
+
+At the destination you see the message "Task successfully completed". If completing the task fails, you stay on it and see the error.
+
+When you click **Submit**, the button shows "Sending…". When the submission finishes, the form is disabled with the notice "Form submitted." and the page shows "Looking for the next task…" while it works out the destination. If the platform can't confirm that the task was completed, you go back to the task with the error "The task could not be confirmed as completed." and the page no longer moves forward on its own: continue from the task list.
+
+:::tip Expected behavior
+- If the next task is yours, you go to it even if you can't act on it yet, for example a validation that is waiting for the user's answers or a pending review with **Disable manual completion**.
+- The destination doesn't take into account the site's navigation options, such as returning to the summary page when a step is completed: those options only define the user's experience.
+- If another person or an external system completes the task you have open, the view is updated, but you aren't taken anywhere else.
+:::
+
 #### Agent verification for external services
 
-When an agent answers a Code snippet task, your code can obtain a short-lived credential (5 minutes) so an external service can verify that the caller is an agent authorized for that task and submission:
+When an agent answers a Code snippet or Pending review task, your code can obtain a short-lived credential (5 minutes) so an external service can verify that the caller is an agent authorized for that task and submission:
 
-1. From the task iframe, request the credential at `GET /admin/customers/{realm_uid}/originations/{origination_id}/submissions/{submission_id}/agent_task_forms/{step_task_id}/assertion` (same admin base where the iframe runs; accepts the optional `audience` parameter with the target service identifier) and send it to the external service.
-2. The external service validates it at `POST /api/admin/customers/{realm_uid}/originations/agent_assertions/introspect` (requires API Access with a permission that includes viewing submissions: **View All Submissions** or **View Assigned Submissions**). The response indicates `active: true` with the identifiers of the agent, submission, task, and acted user, or `active: false` if the credential expired or the authorization was revoked — validation always checks the current state, not just the signature.
+1. From the task iframe, request the credential with a GET request to the URL returned by `getAssertionUrl()` in a code snippet, or to the `assertion_url` Liquid variable in the **Pending review page content**. The URL has the form `/admin/customers/{realm_uid}/originations/{origination_id}/submissions/{submission_id}/agent_task_forms/{step_task_id}/assertion` and accepts the optional `audience` parameter with the target service identifier. Make the request with `fetch` or `XMLHttpRequest`: the iframe adds the agent authentication to requests to its own origin. The response includes the credential in `token` and its expiration in `expires_at`. Send `token` to the external service.
+2. The external service validates it at `POST /api/admin/customers/{realm_uid}/originations/agent_assertions/introspect` (requires API Access with the **View Submission Tasks** permission in the realm, or a permission that includes it, such as **View Full Submission**). The response indicates `active: true` with the identifiers of the agent, submission, task, and acted user, or `active: false` if the credential expired or the authorization was revoked — validation always checks the current state, not just the signature.
+
+When an agent answers a code snippet, the code also receives the `agent` Liquid variable, with the administrator answering the task, and `assertion_url`, with the same URL returned by `getAssertionUrl()`.
 
 You can find the endpoint details in the [API](/en/platform/core/api.html) Swagger documentation.
 
@@ -802,7 +858,8 @@ To set up conditional logic, follow these steps:
    1. **Add a rule**: Press the **Add** button.
    2. **Define the conditions:** Conditions can be based on:
       * **Responses to Input fields:** Compares the response provided by the user in a specific field with a given value. You can use operators such as "is equal to", "is not equal to", "contains", "is greater than", "is less than", etc.
-      * **Completeness of a Step or Task:** Evaluates if a step or task was completed.
+      * **Completeness of a Step or Task:** Evaluates if a step or task was completed. It doesn't apply to **Code snippet** tasks, which are evaluated by their data.
+      * **Code snippet data:** Compares a value saved by a **Code snippet** task with a given value. See the details in [Code snippet data](/en/platform/customers/origination.html#code-snippet-data).
    3. **Define the actions:** In **Then**, select the action and the element on which it will be executed when the rule is met. The available actions are **Show**, **Hide**, and **Assign**. To add another action to the same rule, press **+ Add action**. Use the **Move up** and **Move down** icons to change the order of an action and **Remove action** to delete it.
 4. **Save the changes:** Once you have defined your rules, save the changes.
 
@@ -815,6 +872,54 @@ Since the last action prevails, changing the order of the rules or of their acti
 :::tip User experience
 Consider how conditional logic can affect the user experience and ensure that the flow can be completed easily.
 :::
+
+#### Code snippet data
+
+A condition can evaluate the data that a **Code snippet** task saved in the submission with the [JSON API for Code Snippets](/en/platform/customers/origination.html#json-api-for-code-snippets). To build it:
+
+1. In the condition, choose the **Code snippet** task.
+2. In the text field that shows up next to the task, type the key of the value inside `content`, without including `content`. For a nested value, use dot notation: `customer.monthly_income` reads `monthly_income` inside `customer`.
+3. Choose the data type: **Text**, **Date**, **Number**, or **Array**. The operators show up after you choose the type.
+4. Choose the operator and, when applicable, enter the value to compare against. For **Date**, you pick the value from a calendar.
+
+The available operators depend on the type:
+
+| Type | Operators |
+| --- | --- |
+| **Text** | **has no value**, **has any value**, **is equal to**, **is not equal to**, **contains**, **does not contain**, **starts with**, **ends with** |
+| **Number** | **has no value**, **has any value**, **is equal to**, **is not equal to**, **is less than**, **is greater than** |
+| **Date** | **is equal to**, **is not equal to**, **is before**, **is after** |
+| **Array** | **has no value**, **has any value** |
+
+This is how the condition is evaluated:
+
+- It uses the last `content` the snippet saved, even if the task isn't completed yet. A POST request without `completed` is enough. In multi-user flows, each participant is evaluated with the data the snippet saved for that participant.
+- The key only goes through objects. You can't read an array element by its position, such as `products.0`.
+- The type must match the saved value. **Number** only considers JSON numbers, so `"5"` saved as text doesn't count. **Text** only considers text values, and **Date**, text values that contain a date, for example `"2026-11-17"`.
+- **Text** comparisons are case-sensitive.
+- If the key doesn't exist or the value isn't of the chosen type, the condition isn't met with any operator, including **has no value**, **is not equal to**, and **does not contain**. This is different from Input fields, where an empty answer does meet those operators. If you need to check that a value is missing, have the snippet save an explicit value, for example an empty text, and use **has no value**.
+
+Conditions are evaluated at different moments depending on the action:
+
+- **Show** and **Hide**: visibility is calculated when the user moves forward in the flow or loads a task, with the data the snippet saved up to that moment. That's why you should use the snippet's data to show or hide the steps and tasks that come after it. These actions don't apply to the step that contains the snippet, but they do apply to the other tasks in that step.
+- **Assign**: the rule is evaluated again every time the snippet's response is saved, even if the request doesn't complete the task. Since the task keeps the assignment even if the conditions later stop being met, if the snippet saves data several times while the user answers, an intermediate value can trigger the assignment. Save final values or base the rule on data that doesn't change while the user answers. See the details in [Assign tasks with conditional logic](/en/platform/customers/origination.html#assign-tasks-with-conditional-logic).
+
+Besides using its data in conditions, you can show or hide a **Code snippet** task with the **Show** and **Hide** actions, like any other task.
+
+For example, a snippet that simulates plans saves the plan the user chose with this POST request:
+
+```json
+{
+  "content": {
+    "plan": "premium",
+    "customer": {
+      "monthly_income": 2500000
+    }
+  }
+}
+```
+
+To show a benefits step only to those who choose that plan, mark it as not visible in **Structure** and create a rule with this condition: the snippet task, the key `plan`, the type **Text**, the operator **is equal to**, and the value `premium`. In **Then**, choose **Show** and the step. Likewise, the key `customer.monthly_income` with the type **Number** and the operator **is greater than** evaluates the nested value.
 
 #### Assign tasks with conditional logic
 
@@ -869,7 +974,8 @@ By selecting the **Edit** option in the context menu of your origination, you ca
 - **Identifier**: Appears locked with a padlock. To modify it, press the padlock and confirm the **Unlock Identifier field** warning: changing the identifier changes the origination URL and breaks references to it from external systems or through the Liquid SDK. Changing the **Name** doesn't modify it.
 - **Description**: Includes a brief explanatory text about the purpose of the origination.
 - **Completed message**: This is the message that will appear to the user at the end of the origination process.
-- **Default submission assignee**: Specifies the administrator or group of administrators that will be automatically assigned to each new submission. When selecting a group, you can use the **Assign to whole group** option or choose a specific user within it.
+- **Assign each submission to the person who creates its invitation**: Disabled by default. When you enable it, each submission created through an invitation, from the [**Invite**](#invite-users) button or through the API, is assigned to the administrator who creates the invitation, unless they pick someone else or leave it unassigned. It takes precedence over the **Default submission assignee**. See the details in [Assign the submission to the inviter](#assign-the-submission-to-the-inviter).
+- **Default submission assignee**: Specifies the administrator or group of administrators that will be automatically assigned to each new submission. When selecting a group, you can use the **Assign to whole group** option or choose a specific user within it. If you enable **Assign each submission to the person who creates its invitation**, it only applies to submissions that don't come from an invitation, for example the ones the user starts from the site.
 - **Due in**: Sets the due period of each submission and when it starts counting. See the details in [Configure the due date](#configure-the-due-date).
 - **Automatically cancel submissions that exceed the due date**: Available only if you have configured a due date. When this option is enabled, submissions in **Pending** status that exceed their due date are automatically canceled.
 - **Completion rules**: Defines the completion behavior for each submission.
@@ -1174,7 +1280,7 @@ You can invite users to enter information in an origination with the **Invite** 
 - **Email**: The user's email address, where they will receive the invitation to access the origination.
 - The fields that depend on the realm's sign-up settings: **Second last name**, **Phone number**, **Birthday**, and **Gender**, when the realm has them enabled, and the username, with the label the realm defines, when the realm doesn't use the email as the username. The username is always mandatory; the others, when the realm requires them at sign-up.
 - The user's active [custom fields](/en/platform/customers/settings.html#custom-fields). The required ones are mandatory.
-- **Assign submission to**: The administrator, the whole group of administrators, or the administrator within a group who will manage this submission. If you leave it empty, the origination's **Default submission assignee** applies and, if it has none, the submission remains unassigned.
+- **Assign submission to**: The administrator, the whole group of administrators, or the administrator within a group who will manage this submission. If you leave it empty, the origination's **Default submission assignee** applies and, if it has none, the submission remains unassigned. If the origination has the **Assign each submission to the person who creates its invitation** option enabled, the field behaves differently: see [Assign the submission to the inviter](#assign-the-submission-to-the-inviter).
 
 The button to send the invitation is enabled once you fill in all the mandatory fields.
 
@@ -1189,6 +1295,26 @@ In addition, the button requires the **Start Submissions** permission: without i
 On the origination page, with **Account Activation** set to **Disabled**, the main user can't invite anyone through the name and email form, even if the email already belongs to a user of the realm. They can only pick from the list the people they already invited in another invitation task of the same submission or, if the [role](#roles) has the **Can be assumed by main user** option enabled, take the role themselves (**You**).
 
 If **Account Activation** is set to **Invitation only**, the new user you invite is created active and can complete the flow right away, with no activation email and no waiting. A user who already existed and was deactivated is not reactivated when invited: they keep their status. Review the options in the [realm settings](/en/platform/customers/settings.html#general).
+
+##### Assign the submission to the inviter
+
+When the published version of the origination has the **Assign each submission to the person who creates its invitation** option enabled, the invitation form works like this:
+
+- The **Assign submission to** field shows your name. If you don't change it, the submission is assigned to you.
+- You can pick another administrator, a whole group, or an administrator within a group, and the submission is assigned to whoever you pick.
+- If you clear the field, the submission remains unassigned. In this case the **Default submission assignee** doesn't apply either.
+- The assignment to the inviter applies even if you don't have the **Assign Submissions** permission.
+
+The option applies in the same way to invitations created through the admin API with `POST /api/admin/customers/{realm_uid}/originations/{id}/submissions`. If the request doesn't name an assignee, the submission is assigned to the administrator who owns the request credentials. To create the submission unassigned, send `unassigned: true`:
+
+- It leaves the submission unassigned whether the option is enabled or not, without applying the **Default submission assignee**.
+- It can't be combined with `assignee_id`, `assignee_group_id`, or `assignee_context_group_id`. If you combine them, the request responds `422` with the error _An invitation cannot be left unassigned and have an assignee at the same time_.
+
+Submissions that don't come from an invitation, such as the ones the user starts from the site, get the **Default submission assignee**, if the origination has one.
+
+:::tip The option applies on publishing
+Enabling or disabling the option leaves the origination with unpublished changes. Until you publish it, invitations follow the settings of the published version.
+:::
 
 ### Assignee Management
 

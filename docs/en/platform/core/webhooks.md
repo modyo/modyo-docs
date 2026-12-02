@@ -40,77 +40,84 @@ To create a webhook, follow these steps:
 The value in the `trigger_uid` column is what travels in the payload's `trigger_uid` field, so it is the data your endpoint uses to tell one trigger from another.
 :::
 
+For example, to have an external system update its copy of the content every time an entry of a space is published, create a webhook with **Space** in **Context type**, that space in **Context**, and **Entry published** in **Trigger (Log types)**. Each notification carries the entry's UUID in `value_1`, its type's UID in `value_2`, and the space's UID in `value_3`.
+
 The triggers of the **App** context type are:
 
-| Trigger | `trigger_uid` |
-| --- | --- |
-| Page created | `layout_page_created_log` |
-| Page deleted | `layout_page_deleted_log` |
-| Page published | `layout_page_published_log` |
-| Page unpublished | `layout_page_unpublished_log` |
-| Page updated | `layout_page_updated_log` |
-| Menu approved | `menu_approved_log` |
-| Menu published | `menu_published_log` |
-| Menu sent to review | `menu_sent_to_review_log` |
-| Menu updated | `menu_updated_log` |
-| App created | `site_created_log` |
-| App deleted | `site_deleted_log` |
-| App disabled | `site_disabled_log` |
-| App enabled | `site_enabled_log` |
-| App draft | `site_draft_log` |
-| App updated | `site_updated_log` |
-| Template approved | `site_template_approved_log` |
-| Templates sent to review | `site_template_sent_to_review_log` |
-| Template updated | `site_template_updated_log` |
-| Template published | `site_template_published_log` |
-| Widget approved | `widget_definition_approved_log` |
-| Widget Cloned | `widget_definition_cloned_log` |
-| Widget Created | `widget_definition_created_log` |
-| Widget Published | `widget_definition_published_log` |
-| Widget Restored | `widget_definition_restored_log` |
-| Widget sent to review | `widget_definition_sent_to_review_log` |
-| Widget unpublished | `widget_definition_unpublished_log` |
-| Widget Updated | `widget_definition_updated_log` |
+| Trigger | `trigger_uid` | Fires when |
+| --- | --- | --- |
+| Page created | `layout_page_created_log` | A page is created. |
+| Page deleted | `layout_page_deleted_log` | A page is deleted. |
+| Page published | `layout_page_published_log` | A page is published, including when its scheduled publication takes effect. |
+| Page unpublished | `layout_page_unpublished_log` | A page is unpublished. |
+| Page updated | `layout_page_updated_log` | Changes to a page are saved, including changes to its widgets and variables. |
+| Menu approved | `menu_approved_log` | A menu is approved in team review, including when its approval is forced. |
+| Menu published | `menu_published_log` | — |
+| Menu sent to review | `menu_sent_to_review_log` | A menu is sent to review. |
+| Menu updated | `menu_updated_log` | Changes to a menu are saved. |
+| App created | `site_created_log` | — |
+| App deleted | `site_deleted_log` | The deletion of an app finishes. |
+| App disabled | `site_disabled_log` | — |
+| App enabled | `site_enabled_log` | — |
+| App draft | `site_draft_log` | — |
+| App updated | `site_updated_log` | Changes to the app are saved, such as its settings or its status. |
+| Template approved | `site_template_approved_log` | A template is approved in team review, including when its approval is forced. |
+| Templates sent to review | `site_template_sent_to_review_log` | A template is sent to review. |
+| Template updated | `site_template_updated_log` | Changes to a template are saved. |
+| Template published | `site_template_published_log` | A template is published, including when its scheduled publication takes effect. |
+| Widget approved | `widget_definition_approved_log` | A widget is approved in team review, including when its approval is forced. |
+| Widget Cloned | `widget_definition_cloned_log` | A widget is cloned. |
+| Widget Created | `widget_definition_created_log` | A widget is created. |
+| Widget Published | `widget_definition_published_log` | A widget is published, including when its scheduled publication takes effect. |
+| Widget Restored | `widget_definition_restored_log` | — |
+| Widget sent to review | `widget_definition_sent_to_review_log` | A widget is sent to review. |
+| Widget unpublished | `widget_definition_unpublished_log` | A widget is unpublished. |
+| Widget Updated | `widget_definition_updated_log` | Changes to a widget are saved. |
+
+The triggers with "—" in "Fires when" appear in the **Trigger (Log types)** selector, but no platform action records them today, so a webhook that listens only to those triggers receives no notifications. To find out when an app is enabled or disabled, use **App updated**.
 
 Signing in, signing out, and profile updates are recorded in the activity, but they are not triggers of this context. If you need your end users' session events, create the webhook from the realm.
 
 The triggers of the **Space** context type are:
 
-| Trigger | `trigger_uid` |
-| --- | --- |
-| Category created | `category_created_log` |
-| Category deleted | `category_deleted_log` |
-| Category updated | `category_updated_log` |
-| Entry approved | `entry_approved_log` |
-| Entry created | `entry_created_log` |
-| Entry published | `entry_published_log` |
-| Entry sent to review | `entry_sent_to_review_log` |
-| Entry unpublished | `entry_unpublished_log` |
-| Entry updated | `entry_updated_log` |
-| Space created | `space_created_log` |
-| Space updated | `space_updated_log` |
-| Type created | `type_created_log` |
-| Type deleted | `type_deleted_log` |
-| Type updated | `type_updated_log` |
-| Type sent to reindex | `type_reindex_log` |
-| Reindex of type canceled | `type_cancel_reindex_log` |
-| Asset created | `asset_created_log` |
-| Asset updated | `asset_updated_log` |
+| Trigger | `trigger_uid` | Fires when |
+| --- | --- | --- |
+| Category created | `category_created_log` | A category is created. |
+| Category deleted | `category_deleted_log` | A category is deleted. |
+| Category updated | `category_updated_log` | Changes to a category are saved. |
+| Entry approved | `entry_approved_log` | An entry is approved in team review, including when its approval is forced. |
+| Entry created | `entry_created_log` | An entry is created. |
+| Entry published | `entry_published_log` | An entry is published, including when its scheduled publication takes effect. |
+| Entry sent to review | `entry_sent_to_review_log` | An entry is sent to review. |
+| Entry unpublished | `entry_unpublished_log` | An entry is unpublished. |
+| Entry updated | `entry_updated_log` | Changes to an entry are saved. |
+| Space created | `space_created_log` | A space is created. Only a webhook with **All** in **Context** receives it, because the new space cannot be picked yet. |
+| Space updated | `space_updated_log` | Changes to the space settings are saved. |
+| Type created | `type_created_log` | A type is created. |
+| Type deleted | `type_deleted_log` | A type is deleted. |
+| Type updated | `type_updated_log` | Changes to a type are saved. |
+| Type sent to reindex | `type_reindex_log` | A reindex of a type is requested. |
+| Reindex of type canceled | `type_cancel_reindex_log` | The ongoing reindex of a type is canceled. |
+| Asset created | `asset_created_log` | An asset is uploaded. |
+| Asset updated | `asset_updated_log` | Changes to an asset are saved. |
 
+**Asset created** and **Asset updated** are recorded everywhere in the account where assets are uploaded or edited. If you pick a space in **Context**, the webhook only receives the ones from that space; with **All**, it receives the ones from the whole account.
 
 The triggers of the **Realm** context type are:
 
-| Trigger | `trigger_uid` |
-| --- | --- |
-| User created | `user_created_log` |
-| User updated | `user_updated_log` |
-| User enabled | `user_enabled_log` |
-| User disabled | `user_disabled_log` |
-| User deleted | `user_deleted_log` |
+| Trigger | `trigger_uid` | Fires when |
+| --- | --- | --- |
+| User created | `user_created_log` | A realm user is created from the admin panel, a new user is created when invited to an origination with the **Invite** button, or an end user signs up or signs in for the first time with an identity provider. |
+| User updated | `user_updated_log` | A realm user's data is updated from the admin panel, or the end user edits their profile. |
+| User enabled | `user_enabled_log` | A realm user is enabled individually from the admin panel, or the end user activates their account with the activation link. |
+| User disabled | `user_disabled_log` | A realm user is disabled individually from the admin panel. |
+| User deleted | `user_deleted_log` | A realm user is deleted from the admin panel, or the end user deletes their account. |
 
 :::warning Attention
-These five triggers are the only ones the **Realm** context type offers from **Settings** > **Webhooks**, and they cover the user management your team does. They are not the same ones you see in **Realm Settings** > **Webhooks**, which listens to the realm's end-user events and does not include **User disabled**. If you need both groups of events, create one webhook in each place.
+These five triggers are the only ones the **Realm** context type offers from **Settings** > **Webhooks**. They are not the same ones you see in **Realm Settings** > **Webhooks**, which listens to the realm's end-user events and does not include **User disabled**. If you need both groups of events, create one webhook in each place.
 :::
+
+When the end user performs the action from the site, such as signing up or editing their profile, the notification arrives with the compact payload described in [Create a Realm Webhook](#create-a-realm-webhook), not with the full log of the [Payload example](#payload-example). The same happens with **User created** when the new user is created by inviting them to an origination with the [**Invite**](/en/platform/customers/origination.html#invite-users) button, even though your team performs that action from the admin panel.
 
 ### Payload example
 
@@ -192,7 +199,7 @@ This form has no **Context type** or **Context** selectors: the webhook is alway
 :::
 
 :::tip Tip
-The same trigger can reach you in two shapes. When the end user performs the action from the site, the payload is compact and carries the event in `e_c` and `e_a`. When an administrator performs it from the admin panel, or the platform performs it on its own, the payload carries the full log, with `trigger_uid`, `trigger_entity`, and the event detail inside the `options` block. Keep your endpoint ready for both.
+The same trigger can reach you in two shapes. When the end user performs the action from the site, the payload is compact and carries the event in `e_c` and `e_a`. When an administrator performs it from the admin panel, or the platform performs it on its own, the payload carries the full log, with `trigger_uid`, `trigger_entity`, and the event detail inside the `options` block. The exception is **User created** when the new user is created by inviting them to an origination with the **Invite** button: even though an administrator does it, it arrives with the compact payload. Keep your endpoint ready for both.
 :::
 
 :::tip Origination identifiers in the payload

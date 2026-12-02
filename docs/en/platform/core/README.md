@@ -63,7 +63,7 @@ Bookmarking the same section twice does not create duplicates: if the bookmark a
 
 ## Versioning
 
-As a backup mechanism, when publishing an element, Modyo automatically generates and maintains a number of versions that can later be recovered if necessary. This system is available for Widgets, Pages, Navigation, Templates, and Spaces.
+As a backup mechanism, when publishing an element, Modyo automatically generates and maintains a number of versions that you can compare and, depending on the element, recover if necessary. This system is available for Entries, Pages, Navigation, Templates, Widgets, Global Snippets, and Originations. See [Revert a Change](#revert-a-change) for the actions each one supports.
 
 ### Version Types
 
@@ -99,7 +99,8 @@ When any of the actions is applied, the version selected on the left is always t
 :::tip Supported Modules
 Versioning can be performed in the following modules:
 - In Content: **Entries**.
-- In Channels: **Pages**, **Navigation**, **Templates**, and **Widgets**.
+- In Channels: **Pages**, **Navigation**, **Templates**, **Widgets**, and **Global Snippets**.
+- In Customers: **Originations**, only to compare their versions in **Differences**. Originations don't support reset or rollback.
 :::
 
 ### Reset

@@ -68,6 +68,43 @@ To change it, follow these steps:
 
 If you decide to modify it, make sure that all users are informed of the new URL. Once the change is saved, Modyo will redirect you to the account login.
 
+## Account SEO
+
+In **Settings** > **SEO**, you manage the account's `sitemap.xml`, `robots.txt`, and `llms.txt` files. Modyo publishes them at the root of the account URL, the one set by the **Account host** in the [Danger zone](#danger-zone), at the `/sitemap.xml`, `/robots.txt`, and `/llms.txt` paths. They are public: anyone can read them without logging in.
+
+Sites without a custom domain are published under the account URL, so the account's sitemap and llms.txt bring them together, and the account's robots.txt is the one crawlers read on that domain. Each site also has its own files, which you configure in its [SEO](/en/platform/channels/sites.html#seo) section.
+
+To see this menu option, you need the **Admin SEO** permission, which is also included in **Admin Settings**.
+
+In a new account, all three files are enabled, and the sitemap and the llms.txt are generated automatically. Until you add sites to their lists, the generated sitemap has no URLs and the llms.txt only contains the account name.
+
+To save changes in any of the blocks, click **Save**. The page reloads with the new settings.
+
+### Sitemap XML
+
+- **Enable Sitemap XML access**: Publishes the account's `sitemap.xml`. If you disable it, the file URL responds with a 404 error and the other options in this block are disabled.
+- **Use default Sitemap XML**: Modyo generates the sitemap with the URLs of the sites you add to the list below this option. For each site, it includes the same URLs as the site's generated sitemap, without private pages.
+- **Sitemap XML**: Content of the file. You can only edit it when **Use default Sitemap XML** is disabled; if you disable it, the field starts with the last generated sitemap. It accepts up to 1,048,575 characters.
+
+To add a site to the list, select it in the selector and click **Add**. To remove it, click the trash icon next to its name. You can only modify the list when **Enable Sitemap XML access** and **Use default Sitemap XML** are enabled; otherwise, the selector and the **Add** button are disabled and the trash icon is not shown. The selector only offers public sites in production without a custom domain.
+
+Each site in the list shows its status (`production`, `draft`, or `disabled`). If a site is no longer in production, becomes private, or has a custom domain enabled, it stays in the list, but its URLs are no longer included in the file. The status only reflects the first case: a site in production that becomes private or has a custom domain still shows `production`.
+
+### Robots.txt
+
+- **Enable robots.txt access**: Publishes the account's `robots.txt`. If you disable it, the file URL responds with a 404 error and the **Robots.txt** field is disabled.
+- **Robots.txt**: Content of the file, which tells web crawlers which parts of the account domain they may or may not crawl. It does not keep a URL out of search results: a search engine can still index a blocked URL if other sites link to it. Modyo publishes it exactly as you write it, because this file has no automatically generated version. It accepts up to 1,048,575 characters.
+
+### llms.txt
+
+- **Enable llms.txt access**: Publishes the account's `llms.txt`, a Markdown file that helps large language models (LLMs) understand the content of your sites. If you disable it, the file URL responds with a 404 error and the other options in this block are disabled.
+- **Use default llms.txt**: Modyo generates the file with the account name as its title and, for each site you add to the list below this option, a section with the site name and links to its pages and content. Private pages are never included, and a site with no links to publish does not appear in the file. The list works the same way as the [sitemap](#sitemap-xml) list, and you can only modify it when **Enable llms.txt access** and **Use default llms.txt** are enabled.
+- **llms.txt**: Content of the file. You can only edit it when **Use default llms.txt** is disabled; if you disable it, the field starts with the last generated llms.txt. It accepts up to 1,048,575 characters.
+
+:::warning Attention
+Enabling **Use default Sitemap XML** or **Use default llms.txt** overwrites the file's custom content with the generated one. If you want to keep that content, copy it before enabling the option.
+:::
+
 ## Profile Settings
 
 Customize your user, change your password, enable two-factor authentication, and review your active sessions within your Profile.

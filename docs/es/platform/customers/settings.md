@@ -169,7 +169,7 @@ Los servicios compatibles con el ingreso a Modyo son:
 - Oauth2
 - OpenID Connect
 - Keycloak
-- Azure Entra ID
+- Microsoft Entra ID
 
 Debes contar con la correcta configuración del servicio asociado para que Modyo pueda conectarse con él. Asegúrate de completar todos los campos requeridos.
 
@@ -324,7 +324,7 @@ Para configurarla necesitas:
 - **Habilitar imágenes de auditoría**: Guarda imágenes de auditoría de cada sesión de detección de vida.
 - **Habilitar verificación de fotosensibilidad**: Activa el desafío de colores durante la detección de vida e incluye una advertencia de fotosensibilidad para el usuario.
 
-Una vez habilitada, el proveedor queda disponible en las tareas de [Verificación de Identidad](/es/platform/customers/origination.html#verificacion-de-identidad) de las originaciones del reino.
+Una vez habilitada, el proveedor queda disponible en las tareas de [Verificación de Identidad](/es/platform/customers/origination.html#verificacion-de-identidad) de las originaciones del reino. Si el sitio define su propia política de seguridad de contenido (CSP), debe incluir las fuentes que se indican en [Requisitos de CSP de la verificación de identidad](/es/platform/customers/origination.html#requisitos-de-csp-de-la-verificacion-de-identidad).
 
 ### Incode
 
@@ -394,9 +394,30 @@ No puedes deshabilitar ni eliminar la última integración de OTP por teléfono 
 
 ### Webhooks
 
-La plataforma permite la creación de Webhooks para ciertos eventos específicos de los usuarios del reino.
+En esta sección creas los webhooks del reino: llamadas _POST_ automáticas a una URL tuya cada vez que ocurre un evento de los usuarios finales del reino, como un inicio de sesión, un registro, el envío de un formulario o el avance de una respuesta de originación. Para administrarlos necesitas el permiso **Administrar Webhooks**.
 
-Para más información sobre cuáles eventos y la creación de los webhooks de reino dirigirse a [Webhooks](/es/platform/core/webhooks.html).
+Para crear un webhook de reino, sigue estos pasos:
+
+1. Haz click en **+ Nuevo Webhook**.
+2. Escribe el nombre y la URL a la cual quieres llamar.
+3. En **Tipo de log**, selecciona uno o más disparadores.
+4. Agrega los headers necesarios para la llamada.
+5. Haz click en **Guardar**.
+
+El formulario no tiene selectores de **Tipo de contexto** ni de **Contexto**: el webhook queda siempre acotado a este reino.
+
+Los 24 disparadores de **Tipo de log** cubren estos grupos de eventos:
+
+- **Sesión**: **Inicio de sesión**, **Iniciar sesión con código**, **Cerrar sesión**, **Error al intentar iniciar sesión** y **Error al intentar iniciar sesión con código**.
+- **Cuenta del usuario**: **Usuario creado**, **Registro de usuario**, **Usuario actualizado**, **Usuario habilitado**, **Restaurar contraseña** y **Usuario borrado**.
+- **Formularios**: **Respuesta de formulario creada** y **Respuesta de formulario actualizada**.
+- **Originación**: los siete disparadores de respuesta de originación, como **Respuesta de originación creada** o **Respuesta de originación completada**, y los cuatro de respuesta a tarea de originación, que avisan cuando una tarea se inicia, se completa, se reabre o se asigna.
+
+Por ejemplo, para avisar a tu CRM cada vez que alguien se registra en el reino con el formulario de registro, crea un webhook con **Registro de usuario** apuntando al endpoint del CRM.
+
+Desde **Configuración** > **Webhooks** de la cuenta también puedes crear webhooks del tipo de contexto **Reino**. Esos ofrecen solo cinco disparadores de gestión de usuarios, entre ellos **Usuario deshabilitado**, que no está en esta sección. Si necesitas los dos grupos de eventos, crea un webhook en cada lugar.
+
+Revisa en [Webhooks](/es/platform/core/webhooks.html#crear-un-webhook-de-reino) qué acción dispara cada evento, los payloads de ejemplo y las dos formas en que te puede llegar una notificación. En esa misma página se explica cómo [habilitar o deshabilitar un webhook](/es/platform/core/webhooks.html#habilitar-o-deshabilitar-un-webhook), [probarlo](/es/platform/core/webhooks.html#probar-un-webhook) y revisar su [registro de entregas](/es/platform/core/webhooks.html#registro-de-entregas).
 
 ### Stages
 
@@ -780,7 +801,7 @@ En **URL del perfil público** ves la dirección base del reino, y en **URLs de 
 | Proveedor | URL con dominio personalizado |
 | --- | --- |
 | SAML | `https://<tu-dominio>/realms/auth/saml/callback` |
-| OpenID Connect, Keycloak y Azure Entra ID | `https://<tu-dominio>/realms/auth/openidc/callback` |
+| OpenID Connect, Keycloak y Microsoft Entra ID | `https://<tu-dominio>/realms/auth/openidc/callback` |
 | Google | `https://<tu-dominio>/realms/auth/google_oauth2/callback` |
 | OAuth2 | `https://<tu-dominio>/realms/auth/oauth2/authorize` |
 

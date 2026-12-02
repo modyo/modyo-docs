@@ -9,40 +9,38 @@ The Multi-Domain Identity Management System (SCIM) establishes standardized comm
 - Update user data in Microsoft Azure and reflect changes in Modyo.
 - Delete users in Microsoft Azure and deprovision them in Modyo
 
-This integration of groups and users between Modyo and Microsoft Azure Entra ID with the Modyo SCIM API simplifies the management of users in different systems and reduces errors, promoting efficient administration.
+This integration of groups and users between Modyo and Microsoft Entra ID with the Modyo SCIM API simplifies the management of users in different systems and reduces errors, promoting efficient administration.
 
 :::warning Attention
 The synchronization is unidirectional, meaning that data changed in Modyo will not affect user data in Azure. In addition, any changes made in Azure can overwrite the changes made in Modyo.
 :::
 
 
-### Step 1 Create your application in Azure Entra ID
-1. Access the **Azure Entra ID admin panel**
-1. In the side menu select **Enterprise Application**
-1. Select the **Create your own app** option at the top of the Azure gallery
-1. Name your application and select the option **Integrate any other application that is not on the page** as the purpose of the application
-1. Click **Create**
+### Step 1 Create your application in Microsoft Entra ID
+1. Access the [Microsoft Entra admin center](https://entra.microsoft.com)
+1. Browse to **Entra ID** > **Enterprise apps**
+1. Select **+ New application** > **+ Create your own application**
+1. Name your application, choose the option **Integrate any other application you don't find in the gallery** and click **Add**
 
 ### Step 2 Provisioning
-1. Access your application in Azure
-2. In the side menu, select **Provision**
-3. Click on **Introduction**
-4. Select **Automatic Provisioning**
-5. In the admin credentials, add the following:
-    - Tenant URL: The URL of your SCIM-compatible web server, for example: https://yourdomain.modyo.cloud/api/admin/scim
-    - Secret Token: The access token of the account owner or of a Modyo administrative user with the **Full admin** role, assigned directly or through a group. With any other role, Modyo rejects requests on users with a `401` error. Detailed token information can be found in the [Management API] section (https://docs.modyo.com/en/platform/core/api#bearer-token)
-6. In the Settings section, you can customize notification delivery and select the accidental deletion threshold. For more information about these configurations, review the [Azure] documentation (https://learn.microsoft.com/en-us/azure/active-directory/app-provisioning/user-provisioning)
-7. Click **Test Settings** to verify the connection
-8. Once the configuration is confirmed, click on **Save**
-8. If the configuration and saving are correct, under the test connection button you can configure the **Assignments** section
-9. Select an assignment to proceed to the attribute assignment step
+1. Open the application you created in the previous step
+2. In the left panel, select **Provisioning**
+3. Select **+ New configuration**
+4. In the admin credentials, add the following:
+    - **Tenant URL**: The URL of your SCIM-compatible web server, for example: https://yourdomain.modyo.cloud/api/admin/scim
+    - **Secret Token**: The access token of the account owner or of a Modyo administrative user with the **Full admin** role, assigned directly or through a group. With any other role, Modyo rejects requests on users with a `401` error. Detailed token information can be found in the [Management API](https://docs.modyo.com/en/platform/core/api#bearer-token) section
+5. Click **Test Connection** to verify the connection
+6. If the connection succeeds, click **Create** to create the provisioning job
+7. In **Overview** > **Properties**, you can enable notification emails and accidental deletions prevention. For more information about these configurations, review the [Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/app-provisioning/user-provisioning) documentation
+8. In the left panel, select **Attribute Mapping**, which groups the mappings into two sets: **Users** and **Groups**
+9. Select a set to proceed to the attribute assignment step
 
 ### Step 3 Assigning attributes
 #### Groups
-1. Select the **Provision Azure Entra ID Groups** assignment to configure its attributes.
+1. In **Attribute Mapping**, select the **Groups** set to configure its attributes.
 2. Select the actions of the target object: Create, update, and/or delete. Confirm that the mapping is:
 
-| Azure Entra ID Attribute | customApp Attribute |
+| Source Attribute | Target Attribute |
 | ------------------------------- | ------------------ |
 | displayName | displayName |
 | objectId | externalId |
@@ -50,10 +48,10 @@ The synchronization is unidirectional, meaning that data changed in Modyo will n
 3. Click **Save**
 
 #### Users
-1. Select the **Provision Azure Entra ID Users** assignment to configure the attributes of your groups.
+1. In **Attribute Mapping**, select the **Users** set to configure its attributes.
 2. Select only the actions: Create and update. Make sure the mapping is:
 
-| Azure Entra ID Attribute | customApp Attribute |
+| Source Attribute | Target Attribute |
 | ------------------------------- | ------------------ |
 | userPrincipalName | userName |
 | Switch([IsSoftDeleted],, "False", "True", "True", "False") | active |
@@ -76,7 +74,7 @@ For groups, there is no on-demand provisioning, in order to test the group confi
 This task is executed every 40 minutes, so you must wait this time to see the changes reflected in the platform.
 :::
 
-Once properly configured, you can add users to Active Directory. At the same time, your existing groups will also be provisioned.
+Once properly configured, you can add users to Microsoft Entra ID. At the same time, your existing groups will also be provisioned.
 
 :::warning Attention
 Username and email are required fields to generate users. Without them, user provisioning will fail.
@@ -102,5 +100,5 @@ User deprovisioning is not done with `DELETE`. The `DELETE /api/admin/scim/Users
 :::
 
 ### References
-- To build a SCIM API compatible with Entra ID, follow this guide from Microsoft. [Use SCIM to Provision Users and Groups](https://docs.microsoft.com/en-us/azure/active-directory/app-provisioning/use-scim-to-provision-users-and-groups)
+- To build a SCIM API compatible with Entra ID, follow this guide from Microsoft: [Develop a SCIM endpoint for user provisioning to apps from Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/app-provisioning/use-scim-to-provision-users-and-groups)
 - For more information on the APIs that Modyo offers, see [Administration API](https://docs.modyo.com/en/platform/core/api).

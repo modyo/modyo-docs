@@ -290,6 +290,29 @@ To edit an entry, follow these steps:
 1. Click **Publish**. If the entry is undergoing team review, reviewers should update their view to note the changes.
 
 
+### Review Differences and Revert Changes
+
+Each time you publish an entry, Modyo saves the version that was published as a backup. From the edit view, you can compare those versions and recover a previous one:
+
+1. In the side menu, select Content.
+1. Click on your space.
+1. Select Entries.
+1. From the list of entries, click on the entry you want to review.
+1. At the top of the screen, click the **Differences** icon.
+
+The **Differences** window opens and, by default, compares the published version, on the left, with the editable version, on the right. Use the version selectors at the top to compare with any of the backups. Depending on the version you choose on the left, you can:
+
+- **Reset to this version**: copies the chosen version over the editable version and discards the changes you haven't published. Requires the **Edit Entries** permission.
+- **Rollback to this version**: turns the chosen backup into the published version, without modifying the editable version. Requires the **Review Entries** permission.
+
+See [Revert a Change](/en/platform/core/#revert-a-change) for details on each action and [Versioning](/en/platform/core/#versioning) for the version types and the number of backups Modyo keeps.
+
+:::tip Tip
+- The **Differences** icon appears only when the entry has a published version or a backup in the selected language. If the entry has never been published in that language, there's nothing to compare the editable version with.
+- Each language of the entry has its own versions and backups, so the window shows only the ones for the selected language.
+- While the entry is **In review**, **Approved**, or **Archived**, you can still use the selectors to compare versions, but the window doesn't show the title of each version or the reset and rollback actions.
+:::
+
 ### Clone an Entry
 
 **Clone** creates a new entry from the one you are viewing, with the same values in all of its fields, its tags, and its segments, and it also replicates the translations that already exist.

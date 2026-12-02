@@ -13,6 +13,8 @@ Puedes acceder a nuestros cursos directamente, sin necesidad de inscripción. El
 
 Toma los cursos que necesites según tu rol o tómalos todos para convertirte en un auténtico especialista en Modyo.
 
+Si buscas resolver un caso de uso concreto paso a paso, como desarrollar widgets con un agente de IA o integrar un proveedor de identidad, revisa las [Guías](/es/guides/).
+
 ## Learning Paths
 
 ### Nivel básico
