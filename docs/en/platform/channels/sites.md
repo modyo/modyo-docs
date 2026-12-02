@@ -371,7 +371,7 @@ You can configure:
 - **Custom llms.txt file**: Content of the llms.txt when automatic updates are disabled.
 
 :::tip Tip
-There are also sitemap.xml, robots.txt, and llms.txt file configurations at the account level. The account's llms.txt is enabled by default, is generated from the public production sites without a custom domain that you add to its list, and also supports a custom file.
+There are also sitemap.xml, robots.txt, and llms.txt file configurations at the account level. The account's llms.txt is enabled by default, is generated from the public production sites without a custom domain that you add to its list, and also supports a custom file. See [Account SEO](/en/platform/core/configuration.html#account-seo).
 :::
 
 - **Custom meta tags**: Allows you to configure meta tags for all pages and their default values. Click **+ new meta tag** to create a new one.

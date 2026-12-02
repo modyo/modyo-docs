@@ -371,7 +371,7 @@ Puedes configurar:
 - **Archivo llms.txt personalizado**: Contenido del llms.txt cuando la actualización automática está desactivada.
 
 :::tip Tip
-También existen configuraciones de archivos sitemap.xml, robots.txt y llms.txt a nivel de la cuenta. El llms.txt de la cuenta está habilitado por defecto, se genera con los sitios públicos en producción y sin dominio personalizado que agregues a su lista, y también admite un archivo personalizado.
+También existen configuraciones de archivos sitemap.xml, robots.txt y llms.txt a nivel de la cuenta. El llms.txt de la cuenta está habilitado por defecto, se genera con los sitios públicos en producción y sin dominio personalizado que agregues a su lista, y también admite un archivo personalizado. Revisa [SEO de la cuenta](/es/platform/core/configuration.html#seo-de-la-cuenta).
 :::
 
 - **Meta tags personalizados**: Te permite configurar meta tags para todas las páginas y sus valores por defecto. Da click en **nuevo meta tag** para crear uno nuevo.
