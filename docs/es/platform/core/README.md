@@ -62,7 +62,7 @@ Marcar dos veces la misma sección no crea duplicados: si el marcador ya existe,
 
 ## Versionado
 
-Como mecanismo de respaldo, al momento de publicar un elemento, Modyo genera y mantiene automáticamente un número de versiones que posteriormente pueden ser recuperadas en caso de ser necesario. Este sistema está disponible para Widgets, Pages, Navigation, Plantillas y Espacios.
+Como mecanismo de respaldo, al momento de publicar un elemento, Modyo genera y mantiene automáticamente un número de versiones que puedes comparar y, según el elemento, recuperar en caso de ser necesario. Este sistema está disponible para Entradas, Páginas, Navigation, Plantillas, Widgets, Snippets globales y Originaciones. Revisa en [Revertir un cambio](#revertir-un-cambio) qué acciones admite cada uno.
 
 ### Tipos de versión
 
@@ -98,7 +98,8 @@ Cuando se aplica alguna de las acciones, siempre se toma la versión seleccionad
 :::tip Módulos con soporte
 El versionado se puede realizar en los siguientes módulos:
 - En Content: las **Entradas**.
-- En Channels: las **Páginas**, **Navigation**, **Plantillas**, y **Widgets**.
+- En Channels: las **Páginas**, **Navigation**, **Plantillas**, **Widgets** y **Snippets globales**.
+- En Customers: las **Originaciones**, solo para comparar sus versiones en **Diferencias**. Las originaciones no admiten resetear ni hacer rollback.
 :::
 
 ### Resetear
