@@ -334,34 +334,149 @@ La técnica de _code splitting_ te permite dividir el código de tus widgets en 
 Code splitting divide tu widget en múltiples archivos:
 - **Entry point** (`main.js`): Un archivo pequeño (típicamente 4-10 KB) que se carga inmediatamente.
 - **Chunks**: Archivos más grandes que contienen el código principal de la aplicación, cargados asincrónicamente.
-- **Archivos CSS**: Separados en hojas de estilo vendor y personalizadas para mejor caché.
+- **Archivo CSS** (`main.css`): Los estilos propios del widget, que la plataforma publica como el CSS del widget.
 
 El entry point configura el entorno de ejecución y luego importa dinámicamente el código principal de la aplicación, permitiendo que el navegador comience a renderizar más rápido mientras el resto de la aplicación se carga en segundo plano.
+
+### Cuándo usar code splitting
+
+Code splitting agrega configuración al build y al despliegue del widget, por lo que conviene aplicarlo solo cuando el beneficio la compensa. Responde estas preguntas en orden:
+
+1. **¿El widget usa todo su código en la carga inicial?** Si es así, code splitting no reduce lo que el navegador descarga al abrir la página: mantén un único archivo de entrada. Si no, sigue con la pregunta 2.
+2. **¿Las partes que no se usan al inicio tienen un peso relevante?** Por ejemplo, pantallas o pestañas secundarias, modales pesados, funcionalidades opcionales o librerías que solo usa una sección. Si pesan pocos kilobytes, la solicitud adicional y la configuración no compensan. Si tienen un peso relevante, sigue con la pregunta 3.
+3. **¿Puedes cargar el widget como módulo ES en las páginas donde lo instancias?** El build de Vite de esta guía genera módulos ES, que no admiten la [carga síncrona](/es/platform/channels/widgets.html#carga-sincrona). Si el widget necesita carga síncrona, no uses esta configuración. Si puede cargarse de forma asíncrona como módulo ES, sigue con la pregunta 4.
+4. **¿Los sitios donde despliegas el widget fueron creados antes de que existiera code splitting?** Si es así, actualiza su plantilla **custom_widget** antes de desplegar, como se indica en [Requisito de la plantilla en sitios existentes](/es/platform/channels/widgets.html#requisito-de-la-plantilla-en-sitios-existentes). Luego implementa code splitting con los pasos de esta sección.
 
 ### Requisitos para code splitting
 
 Para implementar code splitting en widgets de Modyo, necesitas:
 
-1. **Soporte de herramienta de build**: Webpack 5+ (Vite y otros bundlers también pueden configurarse).
+1. **Herramienta de build con soporte de imports dinámicos**: La plantilla de referencia usa Vite. También puedes usar Webpack 5 o superior.
 2. **Múltiples archivos de salida**: Tu build debe generar un archivo de entrada principal y uno o más chunks.
-3. **Configuración de public path en runtime**: El widget debe poder resolver la ruta CDN correcta para los chunks en tiempo de ejecución.
+3. **Resolución de rutas en tiempo de ejecución**: El widget debe resolver la URL de sus chunks en tiempo de ejecución a partir de la variable que define la plataforma, descrita en [Integración con la plataforma](#integracion-con-la-plataforma).
 4. **Despliegue ZIP**: Todos los archivos deben empaquetarse y desplegarse juntos usando el flag `--zip`.
+5. **Carga como módulo ES (con Vite)**: El `main.js` que genera Vite es un módulo ES, por lo que el widget debe cargarse con la opción **Cargar como Módulo ES (Experimental)** en cada página donde lo instancies.
 
 ### Integración con la plataforma
 
 Modyo proporciona información en tiempo de ejecución sobre dónde están alojados los assets del widget a través de una variable global. Esto permite que tu widget cargue chunks desde la ubicación CDN correcta independientemente del entorno (desarrollo, staging, producción).
 
-La plataforma inyecta la siguiente variable antes de cargar tu widget:
+La plantilla **custom_widget** del sitio define la siguiente variable antes de cargar tu widget. Los sitios creados antes de que existiera code splitting deben agregarla manualmente, como se indica en [Requisito de la plantilla en sitios existentes](/es/platform/channels/widgets.html#requisito-de-la-plantilla-en-sitios-existentes):
 
 ```javascript
 window['resourceBasePath-{​{widget.wid}}'] = "https://site.com/widget_manager/{​{widget.wid}}/{​{widget.version}}/";
 ```
 
-El entry point de tu widget debe leer esta variable y configurar el public path del bundler en consecuencia.
+Tu widget debe usar esta variable para resolver la URL de sus chunks. Con Vite lo hace el plugin `@dynamic-framework/vite-plugin-transform-dynamic-imports` y con Webpack, el archivo `public-path.js` que configura el public path del bundler.
+
+### Implementando code splitting con Vite
+
+La [plantilla de referencia](#implementacion-de-referencia) usa Vite. Para un widget basado en Vite, sigue estos pasos:
+
+#### 1. Instalar el plugin de imports dinámicos
+
+```bash
+npm install --save-dev @dynamic-framework/vite-plugin-transform-dynamic-imports
+```
+
+El plugin reescribe los imports de `main.js` hacia sus chunks para que se resuelvan desde la carpeta del widget en Modyo, a partir de la variable `resourceBasePath` del widget, y no desde la raíz del dominio.
+
+#### 2. Configurar la salida del build
+
+En `vite.config.ts`, agrega el plugin y configura la salida del build:
+
+```typescript
+import react from '@vitejs/plugin-react';
+import transformDynamicImports from '@dynamic-framework/vite-plugin-transform-dynamic-imports';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [
+    react(),
+    transformDynamicImports(),
+  ],
+  build: {
+    cssCodeSplit: false,
+    assetsDir: '',
+    rollupOptions: {
+      output: {
+        format: 'es',
+        entryFileNames: 'main.js',
+        chunkFileNames: '[name].[hash].chunk.js',
+        assetFileNames: (assetInfo) => (
+          assetInfo.name?.endsWith('.css') ? 'main.css' : '[name].[ext]'
+        ),
+        manualChunks(id) {
+          if (id.includes('@dynamic-framework/ui-react')) {
+            return 'dynamic-ui-react';
+          }
+          if (id.includes('/node_modules/') || id.includes('vite/preload-helper')) {
+            return 'vendor';
+          }
+          if (/\/src\/(config|shared|locales)\//.test(id)) {
+            return 'app-shared';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
+});
+```
+
+Cada opción cumple una función:
+
+- `format: 'es'`: El plugin necesita la salida en formato ES para reescribir los imports. Con `iife` no se generan chunks ni `import()`.
+- `entryFileNames` y `assetFileNames`: Generan `main.js` y `main.css`, los archivos de entrada que el CLI usa por defecto en el despliegue ZIP.
+- `cssCodeSplit: false`: Reúne los estilos del widget en un único `main.css`, el archivo que la plataforma publica como el CSS del widget.
+- `chunkFileNames`: Nombra cada chunk con un hash de su contenido y el sufijo `.chunk.js`.
+- `manualChunks`: Saca del archivo de entrada el código compartido, como se explica en el paso siguiente.
+
+#### 3. Separar el código compartido con manualChunks
+
+Ningún chunk debe importar `main.js`. Un `import()` dinámico se puede reescribir en tiempo de ejecución, pero un import estático no. Si un chunk necesita código que quedó en el archivo de entrada, como React, tu librería de componentes o un módulo de configuración que también usa el arranque, el plugin lo apunta a la URL publicada del widget. Fuera de la versión publicada, como en el modo **Vista previa** de una página, esa URL no garantiza un único archivo de entrada y el widget puede terminar con varias copias de React.
+
+La función `manualChunks` del paso anterior agrupa el código compartido en tres chunks:
+
+| Chunk | Contenido |
+| --- | --- |
+| `vendor` | Las dependencias de `node_modules` y el helper de precarga de Vite. |
+| `dynamic-ui-react` | La librería de componentes de Dynamic Framework. Su condición va primero porque su ruta también contiene `/node_modules/`. |
+| `app-shared` | El código transversal del widget (`src/config/`, `src/shared/` y `src/locales/`), que usan tanto el arranque como las secciones que se cargan bajo demanda. |
+
+Ajusta las rutas de `app-shared` a la estructura de tu proyecto: todo módulo que use el código de arranque y también una sección que se carga bajo demanda debe quedar en alguno de estos chunks. No necesitas un chunk por cada dependencia; lo importante es que el archivo de entrada no conserve código compartido.
+
+La condición de `vendor` incluye todas las dependencias de `node_modules`, también las que solo usa una sección que se carga bajo demanda. Como el arranque necesita React desde ese chunk, el navegador descarga `vendor` completo al abrir el widget. Si una librería pesada solo la usa una sección que se carga bajo demanda, dale su propio chunk con una condición antes de la de `vendor`, por ejemplo `if (id.includes('/node_modules/chart.js/')) return 'charts';`. Así, el navegador la descarga recién cuando carga esa sección.
+
+#### 4. Cargar secciones bajo demanda
+
+Usa `import()` para las partes del widget que no se necesitan en la carga inicial. En React, combina `lazy` con `Suspense`:
+
+```tsx
+import { lazy, Suspense } from 'react';
+
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+
+export default function App() {
+  return (
+    <Suspense fallback={<p>Cargando…</p>}>
+      <SettingsPage />
+    </Suspense>
+  );
+}
+```
+
+Cada `import()` genera un chunk propio. Para mostrar un mensaje si la descarga de un chunk falla, revisa [Manejo de errores en la carga de chunks](#manejo-de-errores-en-la-carga-de-chunks).
+
+#### 5. Cargar el widget como módulo ES
+
+En cada página donde instancies el widget, selecciónalo en la vista de edición de la página y marca la opción **Cargar como Módulo ES (Experimental)** en el panel de propiedades, como se describe en [Carga como ES Module](/es/platform/channels/widgets.html#carga-como-es-module). Mantén la carga asíncrona: con **Carga síncrona (Experimental)**, el código del widget queda dentro de una función y no admite la sintaxis de módulos.
+
+Para la vista previa local con el CLI, usa la opción `-m`, descrita en [Previsualizar un widget que se carga como ES Module](#previsualizar-un-widget-que-se-carga-como-es-module).
 
 ### Implementando code splitting con Webpack
 
-Para un widget basado en Webpack, sigue estos pasos:
+Si tu widget usa Webpack, sigue estos pasos:
 
 #### 1. Crear un archivo de configuración de public path
 
@@ -392,6 +507,8 @@ import('./bootstrap')
   .then(() => console.log('App cargada exitosamente'))
   .catch((error) => console.error('Error cargando app:', error));
 ```
+
+Para mostrar un mensaje al usuario en lugar de solo registrar el error en la consola, revisa [Manejo de errores en la carga de chunks](#manejo-de-errores-en-la-carga-de-chunks).
 
 #### 3. Crear un archivo bootstrap
 
@@ -480,17 +597,19 @@ El flag `--zip` (o `MODYO_ZIP=true` en `.env`) es **obligatorio** para widgets c
 
 ### Estructura de salida del build
 
-Después de compilar un widget con code splitting, tu directorio de build debe verse similar a esto:
+Después de compilar un widget con la configuración de Vite de esta guía, el directorio de build (`dist/` por defecto) debe verse similar a esto:
 
 ```
-build/
-├── main.js                        # 4-10 KB - Entry point
-├── main.css                       # Pequeño - Estilos personalizados
-├── app-modules.css                # Grande - CSS vendor
-├── bootstrap.[hash].chunk.js      # Grande - Código principal de la app
-├── [other-chunks].[hash].chunk.js # Chunks adicionales
-└── asset-manifest.json            # Manifiesto de assets
+dist/
+├── main.js                          # Archivo de entrada: monta la app y carga los chunks
+├── main.css                         # Estilos del widget
+├── vendor.[hash].chunk.js           # Dependencias de node_modules
+├── dynamic-ui-react.[hash].chunk.js # Librería de componentes
+├── app-shared.[hash].chunk.js       # Código compartido del widget
+└── [Página].[hash].chunk.js         # Un chunk por cada import()
 ```
+
+Con Webpack, los nombres de los archivos dependen de las opciones `filename` y `chunkFilename` de tu configuración. En ambos casos, el CLI sube como chunks del widget los archivos `js`, `css`, `map` y `wasm` adicionales a los de entrada.
 
 ### Verificando que code splitting funciona
 
@@ -500,26 +619,43 @@ Después de desplegar tu widget, verifica que funciona correctamente:
 2. **Recarga la página** que contiene tu widget.
 3. **Revisa el waterfall**:
    - `main.js` debe cargar primero (archivo pequeño, 4-10 KB).
-   - Los archivos CSS deben cargar inmediatamente después.
-   - Los chunks (ej. `bootstrap.[hash].chunk.js`) deben cargar poco después.
+   - El archivo CSS del widget debe cargar junto con la página.
+   - Los chunks (`*.chunk.js`) deben cargar poco después, todos desde la misma carpeta del widget.
 4. **Revisa la Consola** para cualquier mensaje de error relacionado con la carga de chunks.
 
 ### Problemas comunes y soluciones
 
 #### Los chunks retornan errores 404
 
-**Causa**: El public path en runtime no está configurado correctamente.
+**Causa**: El widget no resuelve la URL de sus chunks en tiempo de ejecución.
 
 **Solución**:
-- Verifica que `public-path.js` se importe **primero** en tu entry point.
-- Verifica que `window['resourceBasePath-{​{widget.wid}}']` esté definida (inspecciona el código HTML fuente).
+- Verifica que la variable `resourceBasePath-<id del widget>` esté definida en el HTML de la página. Si no lo está, actualiza la plantilla del sitio como se indica en [Requisito de la plantilla en sitios existentes](/es/platform/channels/widgets.html#requisito-de-la-plantilla-en-sitios-existentes).
+- Con Vite, verifica que `transformDynamicImports()` esté en los plugins de `vite.config.ts` y que la salida use `format: 'es'`.
+- Con Webpack, verifica que `public-path.js` se importe **primero** en tu entry point.
 - Asegúrate de haber desplegado con el flag `--zip`.
+
+#### El widget no carga y la consola muestra un error de sintaxis
+
+**Causa**: El `main.js` que genera Vite es un módulo ES y la página lo está cargando como un script tradicional o con carga síncrona. La consola muestra errores como `Cannot use import statement outside a module` o `await is only valid in async functions and the top level bodies of modules`.
+
+**Solución**: En cada página donde instancies el widget, marca la opción **Cargar como Módulo ES (Experimental)** y mantén la carga asíncrona. Revisa el paso 5 de [Implementando code splitting con Vite](#implementando-code-splitting-con-vite).
+
+#### El widget funciona publicado pero falla en la vista previa
+
+**Causa**: Un chunk importa `main.js`, por lo que la página puede ejecutar más de una copia del archivo de entrada y de React. La consola muestra errores como `Minified React error #321` o `NotFoundError: Failed to execute 'removeChild' on 'Node'`, y los mensajes que registra el archivo de entrada aparecen más de una vez.
+
+**Solución**: Mueve el código compartido a los chunks de `manualChunks`, como se indica en el paso 3 de [Implementando code splitting con Vite](#implementando-code-splitting-con-vite). Para identificar los chunks que importan el archivo de entrada, revisa la advertencia `chunk(s) import the entry` del plugin al ejecutar el build, o ejecuta este comando, que no debe listar ningún archivo:
+
+```bash
+grep -l widget_manager dist/*.chunk.js
+```
 
 #### Los estilos cargan tarde (FOUC - Flash of Unstyled Content)
 
-**Causa**: CSS está importado en el archivo bootstrap cargado de forma lazy en lugar del entry point.
+**Causa**: Con Webpack, los estilos se importan en `bootstrap.tsx`, que se carga bajo demanda, en lugar del archivo de entrada.
 
-**Solución**: Mueve todas las importaciones de CSS a `index.tsx` (entry point), no a `bootstrap.tsx`.
+**Solución**: Mueve todas las importaciones de CSS a `index.tsx` (entry point), no a `bootstrap.tsx`. Con la configuración de Vite de esta guía no necesitas mover las importaciones: `cssCodeSplit: false` reúne en `main.css` todos los estilos del widget, incluidos los que importan las secciones que se cargan bajo demanda. Si usas Vite y faltan los estilos de esas secciones, comprueba que `cssCodeSplit: false` siga en `vite.config.ts`.
 
 #### El widget falla silenciosamente después del despliegue
 
@@ -529,13 +665,80 @@ Después de desplegar tu widget, verifica que funciona correctamente:
 
 ### Recomendaciones de rendimiento
 
-- **Analizar la composición del bundle**: Usa webpack-bundle-analyzer para identificar dependencias grandes.
+- **Analizar la composición del bundle**: Usa una herramienta como rollup-plugin-visualizer con Vite o webpack-bundle-analyzer con Webpack para identificar dependencias grandes.
 - **Dividir por rutas**: Para widgets multi-página, carga componentes de ruta de forma lazy.
 - **Monitorear métricas**: Rastrea First Contentful Paint (FCP) y Time to Interactive (TTI).
 - **Tamaños objetivo del bundle**:
   - Entry point: < 10 KB
   - CSS total: < 100 KB (gzipped)
   - Chunk principal: < 500 KB (gzipped)
+
+### Manejo de errores en la carga de chunks
+
+La descarga de un chunk puede fallar, por ejemplo, por una conexión inestable, por una extensión del navegador que bloquea contenido o por un despliegue incompleto. Si el widget no maneja ese error, queda vacío o a medio renderizar y el usuario no recibe ningún aviso.
+
+Envuelve las secciones que se cargan bajo demanda en un error boundary que muestre un mensaje y permita recargar la página. La plantilla de referencia usa `DErrorBoundary` de Dynamic UI:
+
+```tsx
+import { DErrorBoundary } from '@dynamic-framework/ui-react';
+import { lazy, Suspense } from 'react';
+
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+
+function ChunkError() {
+  return (
+    <div role="alert">
+      <p>No pudimos cargar esta sección.</p>
+      <button type="button" onClick={() => window.location.reload()}>
+        Recargar
+      </button>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <DErrorBoundary
+      fallback={() => <ChunkError />}
+      onError={(error) => console.error('Error al cargar una sección', error)}
+    >
+      <Suspense fallback={<p>Cargando…</p>}>
+        <SettingsPage />
+      </Suspense>
+    </DErrorBoundary>
+  );
+}
+```
+
+Ten en cuenta estas recomendaciones:
+
+- **Ofrece recargar la página, no reintentar el renderizado**: React conserva el resultado de `lazy`, incluido el error, así que volver a renderizar el mismo componente no descarga el chunk otra vez.
+- **Ubica el error boundary cerca de la sección**: Así, si falla un chunk, el resto del widget sigue funcionando.
+- **Registra el error**: Usa `onError` para enviar el error a tu herramienta de monitoreo y detectar fallas en producción.
+- **No dejes el contenedor vacío si falla el arranque**: Con Webpack, el `import('./bootstrap')` del archivo de entrada también puede fallar. En el `.catch`, muestra un mensaje en el contenedor del widget además de registrar el error:
+
+```typescript
+import('./bootstrap').catch((error) => {
+  console.error('Error cargando app:', error);
+  const container = document.getElementById('widgetName');
+  if (container) {
+    container.textContent = 'No pudimos cargar este contenido. Recarga la página para intentarlo de nuevo.';
+  }
+});
+```
+
+### Pruebas antes de producción
+
+Antes de publicar un widget con code splitting, comprueba que funciona en la plataforma y no solo en tu entorno local:
+
+1. **Revisa el build**: Comprueba que el directorio de build contiene el archivo de entrada, el CSS y los chunks esperados, y que el archivo de entrada se mantiene pequeño. Con Vite, el build no debe mostrar la advertencia `chunk(s) import the entry` y el comando `grep -l widget_manager dist/*.chunk.js` no debe listar ningún archivo.
+2. **Despliega sin publicar**: Ejecuta `modyo-cli push --zip` sin la opción `-p` y abre en [modo vista previa](/es/platform/core/#modos-de-vista-previa) una [página](/es/platform/channels/pages.html) que use el widget. En la barra de la vista previa, abre el menú **Widgets** y cambia el widget de **Publicada** a **Editable** y haz click en **Refrescar** para aplicar la selección: por defecto, la vista previa carga la versión publicada de cada widget y no la que acabas de subir. El widget debe cargar una sola vez y sin errores en la consola.
+3. **Simula una red lenta**: En la pestaña Network de las DevTools del navegador, limita la velocidad de la conexión y recarga la página. Los indicadores de carga de `Suspense` deben mostrarse mientras se descargan los chunks.
+4. **Simula la falla de un chunk**: En las DevTools, bloquea la URL del chunk de una sección que se carga con `lazy` dentro del error boundary y recarga la página. Si esa sección no se muestra al inicio, ábrela para que el navegador intente descargar el chunk. El widget debe mostrar el mensaje de error en lugar de quedar vacío. No bloquees los chunks que necesita el arranque, como `vendor`, `dynamic-ui-react` o `app-shared` en la configuración de Vite de esta guía: sin ellos el widget no alcanza a montarse ni a mostrar el error boundary.
+5. **Prueba con y sin caché**: Recarga la página con la caché desactivada y luego con la caché activa, para revisar la primera visita y las siguientes.
+6. **Compara los tamaños**: Revisa los tamaños del build contra los objetivos de [Recomendaciones de rendimiento](#recomendaciones-de-rendimiento).
+7. **Prueba en los navegadores de tus usuarios**: Incluye los navegadores y dispositivos móviles que soporta tu sitio.
+8. **Verifica después de publicar**: Publica el widget y repite la revisión de [Verificando que code splitting funciona](#verificando-que-code-splitting-funciona) en el sitio publicado.
 
 ### Implementación de referencia
 
@@ -546,23 +749,15 @@ modyo-cli get dynamic-react-vite-base-template@feat/with-chunks my-widget
 ```
 
 Esta plantilla incluye:
-- Configuración de Vite preconfigurada
-- Configuración de public path en runtime
-- Patrón de lazy loading
-- División de CSS optimizada
-- Lista para despliegue en producción
+- Configuración de Vite con `manualChunks` y salida en formato ES
+- Reescritura de imports dinámicos con `@dynamic-framework/vite-plugin-transform-dynamic-imports`
+- Patrón de lazy loading con `Suspense` y error boundary
+- Un único `main.css` para los estilos del widget
+- Pruebas que fallan si algún chunk importa `main.js`
 
 **Repositorio en GitHub**: [dynamic-react-vite-base-template](https://github.com/dynamic-framework/dynamic-react-vite-base-template) (rama: `feat/with-chunks`)
 
-El repositorio incluye documentación completa sobre:
-- Decisiones de arquitectura y contexto técnico
-- Guía de implementación paso a paso
-- Solución de problemas comunes
-- Recomendaciones de optimización de rendimiento
-- Configuraciones de ejemplo para diferentes escenarios
-
-Para más detalles sobre la implementación de code splitting, incluyendo decisiones de arquitectura y configuraciones avanzadas, consulta la documentación de la plantilla.
-
+El archivo `docs/code-splitting.md` del repositorio explica en detalle por qué `manualChunks` es obligatorio y cómo detectar los chunks que importan el archivo de entrada. Si tu widget no necesita code splitting, usa la rama `master` de la plantilla, que genera un único `main.js`.
 
 ## Despliegue
 Una vez terminado widget, puedes prepararlo para su publicación con el comando `build`.
