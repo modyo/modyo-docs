@@ -34,16 +34,16 @@
   "selectors": {
     "es": {
       "lvl0": {
-        "selector": ".VPSidebarItem.level-0.has-active > .item .text",
+        "selector": "p.sidebar-heading.open",
         "global": true,
         "default_value": "Documentation"
       },
-      "lvl1": ".vp-doc h1",
-      "lvl2": ".vp-doc h2",
-      "lvl3": ".vp-doc h3",
-      "lvl4": ".vp-doc h4",
-      "lvl5": ".vp-doc h5",
-      "text": ".vp-doc p, .vp-doc li",
+      "lvl1": ".theme-default-content h1",
+      "lvl2": ".theme-default-content h2",
+      "lvl3": ".theme-default-content h3",
+      "lvl4": ".theme-default-content h4",
+      "lvl5": ".theme-default-content h5",
+      "text": ".theme-default-content p, .theme-default-content li",
       "lang": {
         "selector": "/html/@lang",
         "type": "xpath",
@@ -52,16 +52,16 @@
     },
     "en": {
       "lvl0": {
-        "selector": ".VPSidebarItem.level-0.has-active > .item .text",
+        "selector": ".sidebar-heading.active",
         "global": true,
         "default_value": "Documentation"
       },
-      "lvl1": ".vp-doc h1",
-      "lvl2": ".vp-doc h2",
-      "lvl3": ".vp-doc h3",
-      "lvl4": ".vp-doc h4",
-      "lvl5": ".vp-doc h5",
-      "text": ".vp-doc p, .vp-doc li",
+      "lvl1": ".theme-default-content h1",
+      "lvl2": ".theme-default-content h2",
+      "lvl3": ".theme-default-content h3",
+      "lvl4": ".theme-default-content h4",
+      "lvl5": ".theme-default-content h5",
+      "text": ".theme-default-content p, .theme-default-content li",
       "lang": {
         "selector": "/html/@lang",
         "type": "xpath",

@@ -1,0 +1,29 @@
+.go-to-top {
+  cursor: pointer;
+  position: fixed;
+  bottom: 2rem;
+  right: 2.5rem;
+  width: 2rem;
+  color: #2068d5;
+  z-index: 1;
+}
+
+.go-to-top:hover {
+  color: #5e94e7;
+}
+
+@media (max-width: 959px) {
+  .go-to-top {
+    display: none;
+  }
+}
+
+.go-to-top.fade-enter-active,
+.go-to-top.fade-leave-active {
+  transition: opacity .3s;
+}
+
+.go-to-top.fade-enter-from,
+.go-to-top.fade-leave-to {
+  opacity: 0;
+}

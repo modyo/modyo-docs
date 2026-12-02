@@ -27,7 +27,7 @@ npm test
 - **Inglés (Secundario)**: `/docs/en/` - Las traducciones deben generarse cada vez que cambie un archivo en español (los cambios se sobrescribirán)
 - **Configuración del sitio**: `/docs/.vitepress/config.mts` - Idiomas, búsqueda, sitemap y opciones de markdown
 - **Navegación**: `/docs/.vitepress/navigation.cjs` - Navbar y sidebar de cada idioma
-- **Tema**: `/docs/.vitepress/theme/` - Tema por defecto de VitePress extendido con estilos de Modyo y el layout del home
+- **Tema**: `/docs/.vitepress/theme/` - Tema propio portado del tema de VuePress 1 (mismo DOM, componentes y CSS que el sitio anterior); no extiende el tema por defecto de VitePress y solo reutiliza su componente de Algolia DocSearch
 - **Assets Públicos**: `/docs/public/` - Assets estáticos
 
 ### Áreas Clave de Documentación
@@ -54,12 +54,14 @@ Los archivos siguen la estructura del sistema de archivos más el prefijo de idi
 - Inglés: `/en/platform/foo/`
 
 ### Configuración VitePress
-- Navbar y sidebar se definen en `/docs/.vitepress/navigation.cjs` y se convierten al formato de VitePress durante el build
+- Navbar y sidebar se definen en `/docs/.vitepress/navigation.cjs` en formato VuePress y llegan al tema en `themeConfig.legacy` durante el build
 - Una entrada del sidebar indicada solo con su ruta toma el texto del `title` del frontmatter o del H1 de la página
 - Los archivos `README.md` se publican como índice de su carpeta (`/es/platform/` muestra `docs/es/platform/README.md`)
 - Soporta Algolia DocSearch; los selectores del crawler están en `/algolia.json`
 - Usa Google Tag Manager para analytics
-- El índice de la página muestra los títulos H2 y H3
+- El sidebar lista los títulos H2 de la página actual bajo su enlace (`sidebarDepth: 1`, configurable en el frontmatter)
+- El markdown se genera con las convenciones de VuePress 1: resaltado con Prism, anclas `#` antes del título y `<OutboundLink/>` después de los enlaces externos (`/docs/.vitepress/lib/markdown.ts`)
+- El build genera `service-worker.js` con Workbox, igual que la PWA anterior
 
 ### Reglas de Formato
 - Los títulos H1, H2 y H3 nunca pueden terminar con ":"

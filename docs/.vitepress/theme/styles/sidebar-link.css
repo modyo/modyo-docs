@@ -1,0 +1,40 @@
+.sidebar .sidebar-sub-headers {
+  padding-left: 1rem;
+  font-size: 1em;
+}
+
+a.sidebar-link {
+  font-size: 1em;
+  font-weight: 400;
+  display: inline-block;
+  color: #444c60;
+  border-left: .25rem solid transparent;
+  padding: .35rem 1rem .35rem 1.25rem;
+  line-height: 1.4;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+a.sidebar-link:hover {
+  color: #2068d5;
+}
+
+a.sidebar-link.active {
+  font-weight: 600;
+  color: #2068d5;
+  border-left-color: #2068d5;
+}
+
+.sidebar-group a.sidebar-link {
+  padding-left: 2rem;
+}
+
+.sidebar-sub-headers a.sidebar-link {
+  padding-top: .25rem;
+  padding-bottom: .25rem;
+  border-left: none;
+}
+
+.sidebar-sub-headers a.sidebar-link.active {
+  font-weight: 500;
+}

@@ -1,0 +1,78 @@
+.sidebar-group.is-sub-group .sidebar-group-items a.sidebar-link.active {
+  background-color: transparent;
+  color: #4081e2;
+  border-left-color: #4081e2;
+  font-weight: 600;
+}
+
+.theme-default-content table,
+table {
+  border-collapse: collapse;
+  margin: 1rem 0;
+  display: block;
+  overflow-x: auto;
+}
+
+.theme-default-content tr,
+tr {
+  border-top: 1px solid #dfe2e5 !important;
+}
+
+.theme-default-content tr:nth-child(2n),
+tr:nth-child(2n) {
+  background-color: #f6f8fa;
+}
+
+.theme-default-content td,
+.theme-default-content th,
+td,
+th {
+  border: 1px solid #dfe2e5 !important;
+  padding: .6em 1em;
+}
+
+table.no-border tr {
+  border: none;
+}
+
+table.no-border tr:nth-child(2n) {
+  background-color: #fff;
+}
+
+table.no-border td {
+  border: none;
+}
+
+table.table-dark tr td {
+  border-color: #444c60 !important;
+}
+
+.sidebar-group.depth-1 .sidebar-heading .arrow,
+.sidebar-group.depth-2 .sidebar-heading .arrow {
+  display: none !important;
+}
+
+.sidebar-group.is-sub-group>.sidebar-heading.clickable.active {
+  color: #4081e2 !important;
+  background-color: #f3f8fa !important;
+  font-weight: 600 !important;
+  border-left: .25rem solid #4081e2 !important;
+}
+
+.sidebar-group.depth-1 .sidebar-heading.clickable:hover,
+.sidebar-group.depth-2 .sidebar-heading.clickable:hover {
+  color: #4081e2 !important;
+}
+
+.custom-block.info {
+  background-color: #e3f2fd;
+  border-left: .5rem solid #2196f3;
+  padding: .1rem 1.5rem;
+  margin: 1rem 0;
+}
+
+.custom-block.info .custom-block-title {
+  font-weight: 600;
+  color: #1565c0;
+  margin-bottom: -.4rem;
+}

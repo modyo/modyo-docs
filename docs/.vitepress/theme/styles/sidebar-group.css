@@ -1,0 +1,76 @@
+.sidebar-group .sidebar-group {
+  padding-left: .5em;
+}
+
+.sidebar-group:not(.collapsable) .sidebar-heading:not(.clickable) {
+  cursor: auto;
+  color: inherit;
+}
+
+.sidebar-group.is-sub-group {
+  padding-left: 0;
+}
+
+.sidebar-group.is-sub-group>.sidebar-heading {
+  font-size: 1em;
+  font-weight: 400;
+  padding-left: 2rem;
+  padding-top: .75rem;
+  padding-bottom: .75rem;
+}
+
+.sidebar-group.is-sub-group>.sidebar-group-items {
+  padding-left: 1rem;
+}
+
+.sidebar-group.is-sub-group>.sidebar-group-items>li>.sidebar-link {
+  font-size: 1em;
+  border-left: none;
+}
+
+.sidebar-group.depth-2>.sidebar-heading {
+  border-left: none;
+}
+
+.sidebar-heading {
+  color: #444c60;
+  transition: color .15s ease;
+  cursor: pointer;
+  font-size: 1.1em;
+  font-weight: 700;
+  padding: .35rem 1.5rem .35rem 1.25rem;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  border-left: .25rem solid transparent;
+}
+
+.sidebar-heading.clickable {
+  cursor: pointer;
+}
+
+.sidebar-heading.open,
+.sidebar-heading:hover {
+  color: inherit;
+}
+
+.sidebar-heading .arrow {
+  position: relative;
+  top: -.12em;
+  left: .5em;
+}
+
+.sidebar-heading.clickable.active {
+  font-weight: 600;
+  color: #2068d5;
+}
+
+.sidebar-heading.clickable:hover {
+  color: #2068d5;
+}
+
+.sidebar-group-items {
+  transition: height .1s ease-out;
+  font-size: .95em;
+  overflow: hidden;
+}

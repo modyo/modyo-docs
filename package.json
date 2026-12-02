@@ -13,7 +13,11 @@
     "test": "node --test \"docs/.vitepress/**/*.test.ts\""
   },
   "devDependencies": {
-    "vitepress": "1.6.4"
+    "medium-zoom": "1.1.0",
+    "nprogress": "0.2.0",
+    "prismjs": "1.30.0",
+    "vitepress": "1.6.4",
+    "workbox-build": "7.4.1"
   },
   "dependencies": {
     "yarn": "^1.22.19"

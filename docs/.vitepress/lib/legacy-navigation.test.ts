@@ -6,13 +6,14 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 import {
-  convertLocale,
-  convertSidebar,
-  convertSidebarItem,
+  buildLegacyThemeConfig,
+  collectRoutes,
+  fileToRoute,
   readPageTitle,
+  resolveSidebarTitles,
   resolveSourceFile,
-  stripInlineMarkdown,
   type LegacyNavigation,
+  type LegacySidebarItem,
 } from './legacy-navigation.ts'
 
 let srcDir: string
@@ -24,6 +25,9 @@ before(() => {
   fs.writeFileSync(path.join(srcDir, 'es/platform/README.md'), '---\nsearch: true\n---\n\n# Bienvenido\n')
   fs.writeFileSync(path.join(srcDir, 'es/platform/core/api.md'), '# API de `Administración`\n')
   fs.writeFileSync(path.join(srcDir, 'es/dynamic/index.md'), '---\ntitle: "Dynamic Framework"\n---\n\n# Otro\n')
+  fs.writeFileSync(path.join(srcDir, 'es/dynamic/notes.txt'), 'ignored')
+  fs.mkdirSync(path.join(srcDir, 'en/platform'), { recursive: true })
+  fs.writeFileSync(path.join(srcDir, 'en/platform/README.md'), '# Welcome\n')
 })
 
 after(() => {
@@ -51,15 +55,6 @@ describe('resolveSourceFile', () => {
   })
 })
 
-describe('stripInlineMarkdown', () => {
-  it('removes links, images, code, emphasis and html', () => {
-    assert.equal(
-      stripInlineMarkdown('**Bold** _it_ `code` [link](/x) ![img](/y.png) <Badge text="x"/> end'),
-      'Bold it code link img  end',
-    )
-  })
-})
-
 describe('readPageTitle', () => {
   it('prefers the frontmatter title and removes quotes', () => {
     assert.equal(readPageTitle("---\ntitle: 'Modyo Docs'\n---\n# Heading\n"), 'Modyo Docs')
@@ -68,6 +63,15 @@ describe('readPageTitle', () => {
 
   it('uses the first level one heading', () => {
     assert.equal(readPageTitle('---\nsearch: true\n---\n\nIntro\n\n# Main **title** #\n\n## Sub\n'), 'Main title')
+  })
+
+  it('cleans the frontmatter title like VuePress', () => {
+    assert.equal(readPageTitle("---\ntitle: '**Bold** [link](/x)'\n---\n"), 'Bold link')
+  })
+
+  it('cleans the heading like VuePress', () => {
+    assert.equal(readPageTitle('# Uso de `<div>` y <Badge text="x"/>\n'), 'Uso de <div> y')
+    assert.equal(readPageTitle('# Inicio :rocket:\n'), 'Inicio :rocket:')
   })
 
   it('ignores headings inside fenced code blocks', () => {
@@ -80,86 +84,113 @@ describe('readPageTitle', () => {
   })
 })
 
-describe('convertSidebarItem', () => {
-  it('reads the title of a string item from its page', () => {
-    assert.deepEqual(convertSidebarItem('/es/platform/core/api', srcDir), {
-      text: 'API de Administración',
-      link: '/es/platform/core/api',
-    })
+describe('resolveSidebarTitles', () => {
+  it('turns a string item into a tuple with the page title', () => {
+    assert.deepEqual(resolveSidebarTitles('/es/platform/core/api', srcDir), ['/es/platform/core/api', 'API de Administración'])
   })
 
-  it('falls back to the link when the page has no title', () => {
-    assert.deepEqual(convertSidebarItem('/es/missing', srcDir), { text: '/es/missing', link: '/es/missing' })
+  it('keeps the string when the page has no title', () => {
+    assert.equal(resolveSidebarTitles('/es/missing', srcDir), '/es/missing')
   })
 
-  it('keeps the explicit text of a tuple item', () => {
-    assert.deepEqual(convertSidebarItem(['/es/platform/', 'Inicio'], srcDir), { text: 'Inicio', link: '/es/platform/' })
+  it('keeps tuples unchanged', () => {
+    const tuple: LegacySidebarItem = ['/es/platform/', 'Inicio']
+    assert.equal(resolveSidebarTitles(tuple, srcDir), tuple)
   })
 
-  it('converts collapsable groups with a path', () => {
+  it('resolves the children of groups and keeps their options', () => {
     assert.deepEqual(
-      convertSidebarItem({ title: 'Plataforma', path: '/es/platform/', collapsable: true, children: ['/es/platform/'] }, srcDir),
-      {
-        text: 'Plataforma',
-        link: '/es/platform/',
-        collapsed: true,
-        items: [{ text: 'Bienvenido', link: '/es/platform/' }],
-      },
+      resolveSidebarTitles({ title: 'Plataforma', path: '/es/platform/', collapsable: true, children: ['/es/platform/'] }, srcDir),
+      { title: 'Plataforma', path: '/es/platform/', collapsable: true, children: [['/es/platform/', 'Bienvenido']] },
     )
-  })
-
-  it('converts fixed groups without path or children', () => {
-    assert.deepEqual(convertSidebarItem({ title: 'Recursos' }, srcDir), { text: 'Recursos', items: [] })
+    assert.deepEqual(resolveSidebarTitles({ title: 'Recursos' }, srcDir), { title: 'Recursos' })
   })
 })
 
-describe('convertSidebar', () => {
-  it('converts every sidebar section', () => {
-    assert.deepEqual(convertSidebar({ '/es/platform/': ['/es/platform/core/api'] }, srcDir), {
-      '/es/platform/': [{ text: 'API de Administración', link: '/es/platform/core/api' }],
-    })
+describe('fileToRoute', () => {
+  it('converts markdown files to VuePress page paths', () => {
+    assert.equal(fileToRoute(path.join('es', 'platform', 'README.md')), '/es/platform/')
+    assert.equal(fileToRoute(path.join('es', 'dynamic', 'index.md')), '/es/dynamic/')
+    assert.equal(fileToRoute('README.md'), '/')
+    assert.equal(fileToRoute(path.join('es', 'platform', 'key-index.md')), '/es/platform/key-index.html')
   })
 })
 
-describe('convertLocale', () => {
+describe('collectRoutes', () => {
+  it('lists the sorted page paths of every locale', () => {
+    assert.deepEqual(collectRoutes(srcDir, ['/es/', '/en/', '/fr/']), [
+      '/en/platform/',
+      '/es/dynamic/',
+      '/es/platform/',
+      '/es/platform/core/api.html',
+    ])
+  })
+})
+
+describe('buildLegacyThemeConfig', () => {
   const navigation: LegacyNavigation = {
     locales: {
       '/es/': {
+        selectText: 'Lenguaje',
         label: 'Español',
         nav: [{ text: 'Plataforma', link: '/es/platform/' }],
-        sidebar: { '/es/platform/': [['/es/platform/', 'Inicio']] },
+        sidebar: { '/es/platform/': ['/es/platform/core/api', ['/es/platform/', 'Inicio']] },
+      },
+      '/en/': {
+        selectText: 'Languages',
+        label: 'English',
+        nav: [],
+        sidebar: {},
       },
     },
   }
 
-  it('returns label, nav and converted sidebar', () => {
-    assert.deepEqual(convertLocale(navigation, '/es/', srcDir), {
-      label: 'Español',
-      nav: [{ text: 'Plataforma', link: '/es/platform/' }],
-      sidebar: { '/es/platform/': [{ text: 'Inicio', link: '/es/platform/' }] },
+  it('returns the locales with lang and resolved titles plus the routes', () => {
+    assert.deepEqual(buildLegacyThemeConfig(navigation, srcDir), {
+      locales: {
+        '/es/': {
+          selectText: 'Lenguaje',
+          label: 'Español',
+          lang: 'es',
+          nav: [{ text: 'Plataforma', link: '/es/platform/' }],
+          sidebar: { '/es/platform/': [['/es/platform/core/api', 'API de Administración'], ['/es/platform/', 'Inicio']] },
+        },
+        '/en/': { selectText: 'Languages', label: 'English', lang: 'en', nav: [], sidebar: {} },
+      },
+      routes: ['/en/platform/', '/es/dynamic/', '/es/platform/', '/es/platform/core/api.html'],
     })
-  })
-
-  it('throws when the locale does not exist', () => {
-    assert.throws(() => convertLocale(navigation, '/fr/', srcDir), /Missing navigation for locale \/fr\//)
   })
 })
 
 describe('site navigation', () => {
   const docsDir = fileURLToPath(new URL('../..', import.meta.url))
   const navigation = createRequire(import.meta.url)('../navigation.cjs') as LegacyNavigation
+  const config = buildLegacyThemeConfig(navigation, docsDir)
 
-  function collectLinks(items: ReturnType<typeof convertSidebarItem>[]): { text: string, link?: string }[] {
-    return items.flatMap((item) => [item, ...collectLinks(item.items ?? [])])
+  function collect(items: LegacySidebarItem[]): LegacySidebarItem[] {
+    return items.flatMap((item) => (typeof item === 'object' && !Array.isArray(item) ? collect(item.children ?? []) : [item]))
   }
 
   for (const base of Object.keys(navigation.locales)) {
     it(`resolves a title for every sidebar entry in ${base}`, () => {
-      const { sidebar } = convertLocale(navigation, base, docsDir)
-      const unresolved = Object.values(sidebar)
-        .flatMap((items) => collectLinks(items))
-        .filter((item) => item.link && item.text === item.link)
+      const unresolved = Object.values(config.locales[base].sidebar)
+        .flatMap((items) => collect(items))
+        .filter((item) => typeof item === 'string')
       assert.deepEqual(unresolved, [])
     })
+
+    it(`keeps the labels of ${base}`, () => {
+      assert.equal(config.locales[base].label, navigation.locales[base].label)
+      assert.equal(config.locales[base].selectText, navigation.locales[base].selectText)
+    })
   }
+
+  it('lists a route for every sidebar link', () => {
+    const links = Object.values(config.locales)
+      .flatMap((locale) => Object.values(locale.sidebar))
+      .flatMap((items) => collect(items))
+      .map((item) => (Array.isArray(item) ? item[0] : item as string))
+      .map((link) => (link.endsWith('/') ? link : link + '.html'))
+    assert.deepEqual(links.filter((link) => !config.routes.includes(link)), [])
+  })
 })
