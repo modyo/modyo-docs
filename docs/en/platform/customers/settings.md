@@ -394,9 +394,30 @@ You cannot disable or remove the last enabled phone OTP integration while the re
 
 ### Webhooks
 
-The platform allows the creation of Webhooks for specific events related to realm users.
+In this section you create the realm's webhooks: automatic _POST_ calls to a URL of yours every time an event of the realm's end users occurs, such as a sign-in, a signup, a form submission, or the progress of an origination submission. To manage them you need the **Admin Webhooks** permission.
 
-For more information on which events are available and how to create realm webhooks, please go to [Webhooks](/en/platform/core/webhooks.html).
+To create a realm webhook, follow these steps:
+
+1. Click **+ New Webhook**.
+2. Type the name and the URL you want to call.
+3. In **Trigger (Log types)**, select one or more triggers.
+4. Add the necessary headers for the call.
+5. Click **Save**.
+
+The form has no **Context type** or **Context** selectors: the webhook is always scoped to this realm.
+
+The 24 triggers in **Trigger (Log types)** cover these groups of events:
+
+- **Session**: **Login**, **Login with code**, **Logout**, **Login attempt failed**, and **Login with code attempt failed**.
+- **User account**: **User created**, **User signup**, **User updated**, **User enabled**, **User password reset**, and **User deleted**.
+- **Forms**: **Form response created** and **Form response updated**.
+- **Origination**: the seven origination submission triggers, such as **Origination submission created** or **Origination submission completed**, and the four origination task response ones, which notify you when a task is started, completed, reopened, or assigned.
+
+For example, to notify your CRM every time someone signs up in the realm with the signup form, create a webhook with **User signup** pointing to the CRM's endpoint.
+
+From the account's **Settings** > **Webhooks** you can also create **Realm** context type webhooks. Those offer only five user management triggers, among them **User disabled**, which is not in this section. If you need both groups of events, create one webhook in each place.
+
+See in [Webhooks](/en/platform/core/webhooks.html#create-a-realm-webhook) which action fires each event, the example payloads, and the two shapes a notification can reach you in. The same page explains how to [enable or disable a webhook](/en/platform/core/webhooks.html#enable-or-disable-a-webhook), [test it](/en/platform/core/webhooks.html#test-a-webhook), and check its [delivery log](/en/platform/core/webhooks.html#delivery-log).
 
 ### Stages
 
