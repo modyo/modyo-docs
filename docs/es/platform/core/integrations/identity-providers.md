@@ -38,11 +38,9 @@ Para agregar un proveedor de identidad para los usuarios de equipo, sigue estos 
 
 1. Desde el menú principal, expande **Configuración** y haz click en **Proveedores de identidad**.
 1. Haz click en **Añadir**.
-1. En el dropdown, selecciona la integración que quieres añadir.
-1. Agrega la información necesaria para la integración (Nombre, ID, Secreto, etc).
+1. En el cuadro **Nuevo proveedor de identidades**, elige el tipo de proveedor en **Selecciona una opción**.
+1. Completa los campos del proveedor, que se describen en [SAML](#saml) y en [OpenID Connect](#openid-connect).
 1. Haz click en **Añadir**.
-
-<img src="/assets/img/platform/nuevo-idp.png" alt="Add a new Identity Provider page." width="500px" style="margin-top: 40px; border: 1px solid #EEE;"/>
 
 ### Inicio de sesión directo
 
@@ -164,8 +162,6 @@ La API para obtener access tokens delegados vía `/auth/openidc/access_token` fu
 4. Revisa **Scopes**. El servicio de detección lo llena con todos los scopes que admite el proveedor, así que deja solo los que necesita la aplicación, separados por coma. Usa `openid,email,profile` en caso de que no cuentes con scopes personalizados.
 
 Para guardar la integración, deben tener valor **Nombre**, **ID de cliente**, **Issuer**, **JWKS URI**, **Scopes**, **Endpoint de autorización**, **Endpoint de token** y **Método de autenticación**. **Secreto** también es obligatorio, salvo que elijas **Deshabilitado, client secret no es enviado** en **Método de autenticación**. Además, mientras estén activas, **Habilitar User Info** (activa por defecto) exige **Endpoint de User Info**, **Habilitar revocación de tokens** exige **Endpoint de revocación de tokens** y **Habilitar proof key for code exchange (PKCE)** exige **Método de proof key for code exchange**.
-
-<img src="/assets/img/platform/keycloak-new-idp.png" alt="Modyo's new identity provider page." width="500px" style="margin-top: 40px; border: 1px solid #EEE;" />
 
 #### URLs que debes registrar en el proveedor
 

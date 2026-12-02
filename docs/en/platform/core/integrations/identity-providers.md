@@ -38,11 +38,9 @@ To add an identity provider for team users, follow these steps:
 
 1. From the main menu, expand **Settings** and click **Identity providers**.
 1. Click **Add**.
-1. On the dropdown, select the integration you want to add.
-1. Add the information needed for the integration (Name, ID, Secret, etc.).
+1. In the **New identity provider** dialog, choose the provider type in **Select an option**.
+1. Fill in the provider fields, described in [SAML](#saml) and [OpenID Connect](#openid-connect).
 1. Click **Add**.
-
-<img src="/assets/img/platform/nuevo-idp.png" alt="Add a new Identity Provider page." width="500px" style="margin-top: 40px; border: 1px solid #EEE;"/>
 
 ### Direct login
 
@@ -164,8 +162,6 @@ The API for obtaining delegated access tokens via `/auth/openidc/access_token` w
 4. Check **Scopes**. The discovery service fills it in with every scope the provider supports, so keep only the ones the application needs, separated by commas. Use `openid,email,profile` if you don't have custom scopes.
 
 To save the integration, **Name**, **Client ID**, **Issuer**, **JWKS URI**, **Scopes**, **Authorization endpoint**, **Token endpoint**, and **Authentication Method** must have a value. **Secret** is also required, unless you choose **Disabled, client secret is not sent** in **Authentication Method**. In addition, while they are on, **Enable User Info** (on by default) requires **Userinfo endpoint**, **Enable token revocation** requires **Token revocation endpoint**, and **Enable proof key for code exchange (PKCE)** requires **Proof key for code exchange method**.
-
-<img src="/assets/img/platform/keycloak-new-idp.png" alt="Modyo's new identity provider page." width="500px" style="margin-top: 40px; border: 1px solid #EEE;" />
 
 #### URLs to register on the provider
 
