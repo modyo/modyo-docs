@@ -56,3 +56,25 @@ Además de estos cursos, siempre puedes encontrar información en nuestros sitio
 
 - **[Comunidad de Modyo](https://es.modyo.com/comunidad)**: Esta sección ofrece casos de uso prácticos, preguntas frecuentes y webinars pregrabados para ir más allá de la teoría y encontrar soluciones a problemas cotidianos.
 - **[Webinars](https://es.modyo.com/comunidad/webinars)**: Periódicamente, nuestros usuarios reciben invitaciones a sesiones en vivo con nuestra comunidad, donde pueden hacer preguntas y resolverlas con nuestros especialistas.
+- **[Tutoriales](https://help.modyo.com/es/collections/4032221-tutoriales)**: Guías paso a paso para aprender los conceptos fundamentales de la plataforma. Se recomienda realizarlos en orden, siguiendo todos los pasos.
+- **[Canal de YouTube](https://www.youtube.com/channel/UCfss-k1zmkszMoNKzYRoGew)**: Videos explicativos sobre las funcionalidades de Modyo.
+
+## ¿Cómo pedir ayuda?
+
+Para reportar un problema o hacer una consulta, sigue estos pasos:
+
+1. Ingresa al [Centro de Soporte de Modyo](https://support.modyo.com/hc/es).
+2. Crea una cuenta vinculada a tu correo corporativo.
+3. Selecciona el tipo de caso:
+    - **Incidencia**: Problemas que afectan el funcionamiento del ambiente o del producto desarrollado sobre la plataforma, como caídas o problemas de rendimiento. Indica el nivel de severidad.
+    - **Consulta**: Dudas sobre las funcionalidades de la plataforma o del producto desarrollado sobre ella.
+    - **Requerimiento**: Solicitudes de configuración de ambientes, dominios, VPN, ejecución de scripts o accesos a sistemas, entre otras.
+4. Completa el formulario correspondiente al tipo de caso.
+
+### Información que debes incluir
+
+Para que podamos revisar tu caso, incluye en el campo de descripción del ticket:
+
+- **Contexto**: Ruta de la cuenta o del sitio afectado, navegador, versión de Modyo y tu rol en la plataforma, si aplica.
+- **Descripción**: Los pasos para reproducir el caso.
+- **Archivos (opcional)**: Capturas de pantalla o archivos que no contengan información sensible de clientes, en el caso de sitios transaccionales.
