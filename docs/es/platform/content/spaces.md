@@ -155,7 +155,7 @@ Para más información sobre cómo configurar esta opción, revisa la sección d
 
 ### Miembros del equipo
 
-Los miembros del equipo son los usuarios que tienen acceso a un espacio para escribir, revisar y publicar contenido. El administrador del espacio puede agregar, modificar o eliminar miembros del equipo y asignar los roles predeterminados.
+Los miembros del equipo son los usuarios que tienen acceso a un espacio para escribir, revisar y publicar contenido. El administrador del espacio puede agregar, modificar o eliminar miembros del equipo y asignarles cualquier rol de espacio: uno de los [roles predeterminados](/es/platform/core/roles.html#roles-por-espacio) o un [rol a medida](/es/platform/core/roles.html#roles-a-medida) de scope **Content**.
 
 #### Agregar usuario ####
 Para añadir un usuario al espacio:

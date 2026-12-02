@@ -717,7 +717,7 @@ Once you have enabled team review, you can perform the following actions:
 
 To efficiently organize and manage work in Modyo, you can select the team members who will participate in the development of each site, granting them access to writing, reviewing, and/or publishing tasks.
 
-When creating a site, the administrator can manually assign users and the default roles that enable each of the functions.
+The site administrator can manually assign users and the role that enables each of the functions: one of the default roles or a custom role with the **Channels** scope.
 
 
 #### Add a New Member
@@ -737,13 +737,15 @@ To modify an administrator's role, follow these steps:
 1. In the modal that opens, select the new role.
 1. Press **Update** to confirm the change.
 
-Available roles are listed below. For the details of each one, see [Site-level roles](/en/platform/core/roles.html#site-level-roles):
+The default roles with the **Channels** scope are listed below. For the details of each one, see [Site-level roles](/en/platform/core/roles.html#site-level-roles):
 
 - **Viewer**: This user can view the site's pages, menus, templates, and widgets and the global variables, view differences between versions, and leave comments. They can also access the synchronization view and view pending changes to synchronize. This role is not authorized to perform any action that implies a change in the platform.
 - **Developer**: This user is in charge of the structural resource development. They can create, modify, and submit pages, widgets, menus, and templates for review. All actions performed by a Developer must go through a review process before publication. They can restore a previous version of these resources (_rollback_), but do not have permissions to publish or delete them, nor to modify the site's configuration. There is a variant of this role called Developer CLI, which in addition to the permissions of a Developer, allows updating widgets from external applications, such as the [modyo-cli](/en/platform/channels/cli.html).
 - **Developer CLI**: Can create, modify, and submit pages, widgets, the menu, and templates for review. In addition, they can push widgets from external applications.
 - **Reviewer**: This role allows for the correction, approval, or discarding of the work done by Developers. They can create, modify, submit for review, and approve pages, widgets, menus, and templates. They can also publish when review conditions are met. They cannot edit the site settings.
 - **Admin**: The Site Administrator has the same privileges as the previous roles and has the ability to configure the entire site. This includes the creation, modification, submission for review, and approval of pages, widgets, menus, and templates. In addition, they can publish without requiring team review validation.
+
+When you add a member or modify their role, the list shows the roles with the **Channels** scope that currently exist in the account: the default roles, under their current name if they were renamed, and the [custom roles](/en/platform/core/roles.html#custom-roles) with that scope. A default role that was deleted no longer appears.
 
 #### Delete an Administrator
 To remove an administrator from the site, follow these steps:

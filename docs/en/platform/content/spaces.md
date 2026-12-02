@@ -155,7 +155,7 @@ For more information on how to configure this option, go to [Team Review](/en/pl
 
 ### Team members
 
-Team members are users who have access to a space to write, review, and publish content. The space administrator can add, modify, or remove team members and assign the default roles.
+Team members are users who have access to a space to write, review, and publish content. The space administrator can add, modify, or remove team members and assign them any space role: one of the [default roles](/en/platform/core/roles.html#space-level-roles) or a [custom role](/en/platform/core/roles.html#custom-roles) with the **Content** scope.
 
 #### Add User ####
 To add a user to the space:

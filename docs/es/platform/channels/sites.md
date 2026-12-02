@@ -717,7 +717,7 @@ Una vez que hayas habilitado la revisión en equipo, puedes realizar las siguien
 
 Para organizar y gestionar eficientemente el trabajo en Modyo, puedes seleccionar los miembros del equipo que participarán en la elaboración de cada sitio, dándoles acceso a las tareas de escritura, revisión y/o publicación.
 
-Al crear un sitio, el administrador puede asignar manualmente a los usuarios y los roles predeterminados que habilitan cada una de las funciones.
+El administrador del sitio puede asignar manualmente a los usuarios y el rol que habilita cada una de las funciones: uno de los roles predeterminados o un rol a medida de scope **Channels**.
 
 
 #### Agregar un nuevo miembro
@@ -737,13 +737,15 @@ Para modificar el rol de un administrador, sigue estos pasos:
 1. En el modal que se abre, selecciona el nuevo rol.
 1. Presiona **Actualizar** para confirmar el cambio.
 
-Los roles disponibles son los siguientes. Para ver el detalle de cada uno, revisa [Roles por sitio](/es/platform/core/roles.html#roles-por-sitio):
+Los roles predeterminados de scope **Channels** son los siguientes. Para ver el detalle de cada uno, revisa [Roles por sitio](/es/platform/core/roles.html#roles-por-sitio):
 
 - **Viewer**: Este usuario puede ver las páginas, menús, plantillas y widgets del sitio y las variables globales, ver diferencias entre versiones y dejar comentarios. También puede acceder a la vista de sincronización y ver los cambios pendientes de sincronizar. Este rol no tiene autorización para realizar ninguna acción que implique un cambio en la plataforma.
 - **Developer**: Este usuario está a cargo del desarrollo estructural de los recursos. Puede crear, modificar y enviar a revisión páginas, widgets, menús y plantillas. Todas las acciones realizadas por un Developer deben pasar por un proceso de revisión antes de su publicación. Puede restaurar una versión anterior de estos recursos (_rollback_), pero no tiene permisos para publicarlos ni eliminarlos, ni tampoco para modificar la configuración del sitio. Existe una variante de este rol llamada Developer CLI, que además de los permisos de un Developer, permite actualizar widgets desde aplicaciones externas, como el [modyo-cli](/es/platform/channels/cli.html).
 - **Developer CLI**: Puede crear, modificar y enviar a revisión páginas, widgets, el menú y los templates. Además, puede empujar widgets desde aplicaciones externas.
 - **Reviewer**: Este rol permite corregir, aprobar o desechar el trabajo realizado por los Developers. Puede crear, modificar, enviar a revisión y aprobar páginas, widgets, menús y plantillas. También puede publicar cuando se cumplen las condiciones de revisión. No puede editar la configuración del sitio.
 - **Admin**: El Administrador del sitio posee los mismos privilegios que los roles anteriores y tiene la capacidad de configurar todo el sitio. Esto incluye la creación, modificación, envío a revisión y aprobación de páginas, widgets, menús y plantillas. Además, puede publicar sin requerir la validación de revisión en equipo.
+
+Al agregar un miembro o modificar su rol, la lista muestra los roles de scope **Channels** que existen en la cuenta en ese momento: los roles predeterminados, con su nombre actual si se renombraron, y los [roles a medida](/es/platform/core/roles.html#roles-a-medida) de ese scope. Un rol predeterminado que se eliminó ya no aparece.
 
 #### Eliminar a un administrador
 Para eliminar a un administrador del sitio, sigue estos pasos:
