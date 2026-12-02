@@ -74,6 +74,10 @@ The copy takes the name and host of the original, preceded by **Copy of**. If th
 
 The copy keeps the publication state of the original: what is published in the original is published in the copy, and unpublished changes remain as pending changes. Since the copy starts in **Draft**, it is not visible to the public until you change its status to **Enabled**.
 
+:::warning Origination pages are not copied
+Cloning does not include the origination pages of the original application. If the copy needs them, you must [create them](/en/platform/channels/pages.html#create-a-page) again in the copy. The copy stays connected to the same realm as the original, but each origination can be linked to a single page: when you create the page, you can only choose published originations that do not have an associated page yet, so the ones used by the original application are not listed.
+:::
+
 :::tip Tip
 Cloning takes some time and runs in the background. While it lasts, the window shows the message "This will take some time, the app is being cloned" and the copy does not appear in the applications list yet.
 :::
@@ -578,6 +582,15 @@ The main advantages of having different stages in your web apps are:
 - Flexible customization: Create and use local variables, widgets, and templates to customize the experience or visualize changes.
 - Easy integration: When you finish the changes in one stage, you can integrate them into another.
 
+Each stage is a working version of the same web application, with its own host, its own elements, and its own publication state. The `main` stage is the original application. The other stages are created from `main` or from another stage and start in **Draft** status, so they are not visible to the public.
+
+A typical use of stages is the following:
+
+1. Create a stage from `main`, for example `qa`.
+1. Develop and publish the changes in `qa`, and review them on its host without affecting what the public sees in `main`.
+1. [Synchronize](/en/platform/channels/sites.html#synchronize-a-stage) the changes from `qa` to `main`.
+1. Publish the synchronized changes in `main` so they reach the public.
+
 :::warning Warning
 - A web app can have a maximum of four stages.
 - Changes you make to a stage are only reflected in that stage.
@@ -614,6 +627,21 @@ The stage creation continues in the background, so you can close the window. Whi
 In the summary section of your web application, you can see the details of the current stage. You can also click on the name of your web app to display a list of its stages and navigate between them.
 :::
 
+#### Settings of Each Stage
+
+Each stage has its own settings. When it is created, it copies the settings of its source stage:
+
+- The settings of the [General](/en/platform/channels/sites.html#general) and [PWA](/en/platform/channels/sites.html#pwa) sections, including the linked realm.
+- The [site variables](/en/platform/channels/sites.html#site-variables).
+- Custom meta tags and forced reviewers.
+- Team members with their roles.
+
+It does not copy custom redirects, the custom domain, the alternative domains, or the Google Tag Manager ID.
+
+From then on, the settings of each stage are independent: the changes you make in one stage are not carried over to the others, not even when you synchronize. This way, each stage can have different values in its site variables, for example the URL of a test API in `qa` and the production one in `main`.
+
+Each stage can also be linked to a different realm. To change it, go to the stage you want to modify, open [General](/en/platform/channels/sites.html#general) and, in **Danger zone**, use **Change Realm**. You can choose a realm or one of its [stages](/en/platform/customers/realms.html#stages): for example, link the `qa` stage of your web application to a test stage of the realm, so that test users do not mix with real users.
+
 #### Synchronize a Stage
 
 :::warning Attention
@@ -629,6 +657,23 @@ To synchronize a stage, follow these steps:
 1. In the synchronizations view, select the stage you want to synchronize to. In this view, you can see all the elements with differences between the selected stages. Click on view for more details on the changes.
 1. Check the boxes for the elements you want to synchronize.
 1. Click on **synchronize**
+
+The synchronized elements remain as pending changes in the destination stage. Publish them there to make them visible.
+
+**What is synchronized**:
+
+- Widget, content, and origination pages, as well as the home page.
+- Navigation menus.
+- Widgets.
+- Templates, including snippets.
+
+**What is not synchronized**:
+
+- The stage settings, including the linked realm. See [Settings of Each Stage](/en/platform/channels/sites.html#settings-of-each-stage).
+- Site variables.
+- Team members and their roles.
+- Custom redirects.
+- Content entries: they belong to the account's [spaces](/en/platform/content/spaces.html), not to the web application, so they are not part of any stage.
 
 
 :::warning Attention
