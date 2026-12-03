@@ -382,6 +382,129 @@ The origination task response started and reopened triggers use the same shape, 
 
 **Origination task response assigned** has no compact shape: the assignment is always made by an administrator, so it arrives as a full log, with `trigger_uid` set to `origination_task_response_assigned_log` and the new assignee in `value_3`. The `options` block carries `task_response_id`, `task_response_type`, `target_user_id`, `previous_assignee_id`, `previous_assignee_group_id`, and `title`, along with the origination identifiers.
 
+The session, user, and form triggers carry the same context fields as the origination ones: `account_id`, `realm_id`, `uid` with the end user's identifier, `idsite` with the site where the action happened, when there is one, and `ip` and `ua` with the IP address and browser of the request. Unlike the origination triggers, their compact payload does not carry `realm_uid`. If an administrator performed the action while impersonating the user, the compact payload adds `impersonator_id` and `impersonator_name`.
+
+Some triggers also add fields of their own:
+
+| Field | Triggers | Content |
+| --- | --- | --- |
+| `au_mt` | Login, Login with code, Login attempt failed, and Login with code attempt failed | Authentication method: `direct` for the realm form, `otp` for login with code, and `saml`, `openidc`, `oauth2`, or `google_oauth2` for identity providers. In Login attempt failed it is always `direct`, because a login through an identity provider or with code does not record that trigger. |
+| `au_err` | Login attempt failed | Detail of the authentication error, with the list of error messages in `messages`. |
+| `changes` | User updated | User attributes that changed. Each one carries an array with two values: the previous one and the new one. |
+| `fr_id` and `fr_fid` | Form response created and Form response updated | Identifiers of the response and of the form. |
+
+`au_mt`, `au_err`, `fr_id`, and `fr_fid` are the same fields described in the [accepted parameters](/en/platform/customers/events.html#accepted-parameters) of **Events**, where `au_mt` shows up as `authentication_method` in the [event detail](/en/platform/customers/events.html#event-detail). `changes` has the same shape in **Origination submission task submitted** and **Origination submission task updated**, where it carries the task fields that changed.
+
+The session and form triggers only arrive with the compact payload, because the end user always generates them from the site. These are their payload examples:
+
+- Login
+``` javascript
+{
+   "ip":"172.71.194.146",
+   "ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
+   "e_a":"login_log",
+   "e_c":"user",
+   "uid":2300345,
+   "au_mt":"direct",
+   "idsite":4521,
+   "realm_id":681,
+   "account_id":381
+}
+```
+**Login with code** and **Logout** use the same shape: the first one with `e_a` set to `otp_login_log` and `au_mt` set to `otp`, and the second one with `e_a` set to `logout_log` and no `au_mt`. Logging in with code records both events, **Login with code** and **Login**, so if your webhook has both triggers you receive two notifications.
+
+- Login attempt failed
+``` javascript
+{
+   "ip":"172.71.194.146",
+   "ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
+   "e_a":"login_attempt_failed_log",
+   "e_c":"user",
+   "uid":2300345,
+   "au_mt":"direct",
+   "au_err":{"messages":["Password is not valid"]},
+   "idsite":4521,
+   "realm_id":681,
+   "account_id":381
+}
+```
+This event is only recorded when the password is not valid for a user that exists in the realm: an attempt with a username that does not exist does not generate it. **Login with code attempt failed** uses the same shape, with `e_a` set to `otp_login_attempt_failed_log`, `au_mt` set to `otp`, and no `au_err`. `uid` carries the user the code was sent to.
+
+- Form response created
+``` javascript
+{
+   "ip":"172.71.194.146",
+   "ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
+   "e_a":"created_log",
+   "e_c":"form_response",
+   "uid":2300345,
+   "fr_id":88213,
+   "fr_fid":1542,
+   "idsite":4521,
+   "realm_id":681,
+   "account_id":381
+}
+```
+**Form response updated** uses the same shape, with `e_a` set to `updated_log`. It is recorded when a user answers again a form that has the **Accept multiple responses** option turned off: the new response replaces the previous one, so `fr_id` carries the identifier of the new one.
+
+The user triggers arrive in both shapes: compact when the end user acts from the site, for example when editing their profile, and with the full log when an administrator acts from the admin panel. These are the **User updated** payloads in each shape:
+
+- User updated, compact payload
+``` javascript
+{
+   "ip":"172.71.194.146",
+   "ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
+   "e_a":"updated_log",
+   "e_c":"user",
+   "uid":2300345,
+   "idsite":4521,
+   "changes":{
+      "first_name":["Ana","Ana María"],
+      "updated_at":["2026-11-20T10:12:03.000-03:00","2026-11-30T09:41:27.000-03:00"]
+   },
+   "realm_id":681,
+   "account_id":381
+}
+```
+- User updated, full log payload
+``` javascript
+{
+   "id":35914501,
+   "account_id":381,
+   "automated":false,
+   "site_id":null,
+   "user_id":1177351,
+   "value_1":null,
+   "value_2":null,
+   "value_3":null,
+   "request_ip":"172.71.195.87",
+   "request_user_agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
+   "loggeable_id":2300345,
+   "loggeable_type":"User",
+   "options":{
+      "changes":{
+         "last_name":["Pérez","Soto"],
+         "updated_at":["2026-11-30T09:41:27.000-03:00","2026-11-30T09:52:10.000-03:00"]
+      },
+      "title":"Ana María Soto"
+   },
+   "created_at":"2026-11-30T09:52:10.000-03:00",
+   "space_id":null,
+   "log_type_id":415388,
+   "realm_id":681,
+   "trigger_uid":"user_updated_log",
+   "trigger_name":"User updated log",
+   "trigger_entity":"User",
+   "trigger_entity_id":2300345,
+   "trigger_entry_uuid":null,
+   "trigger_content_uuid":null,
+   "trigger_entry_space_uid":null
+}
+```
+In the full log, `user_id` is the administrator who made the change, `trigger_entity_id` is the end user, and `changes` comes inside the `options` block, along with the user's name in `title`.
+
+The other user triggers use these same shapes, without `changes`: in the compact shape `e_a` changes, taking the value `created_log`, `enabled_log`, `signup_log`, `password_reset_log`, or `deleted_log`, and in the full log shape `trigger_uid` changes. **User signup** only arrives compact, because the end user generates it when signing up on the site, and **User created** is recorded at that same moment. There is one exception to the two-shape rule: when an administrator creates an origination submission for a user that does not exist in the realm yet, that user is created at that moment and **User created** arrives with the compact payload, even though the administrator performed the action. In that payload, `uid` is the newly created user, no field identifies the administrator, `ip` and `ua` belong to the administrator's request, and `idsite` is not included. It also carries `user_info`, with the user's name in `title` and `skip_email`, which tells whether the welcome email was skipped.
+
 ### Enable or disable a webhook
 
 Each webhook has the **Enabled** switch in its form. A disabled webhook stops sending notifications:

@@ -383,6 +383,129 @@ Los disparadores de respuesta a tarea de originación iniciada y reabierta usan 
 
 **Respuesta a tarea de originación asignada** no tiene forma compacta: la asignación la hace siempre un administrador, así que llega como log completo, con `trigger_uid` en `origination_task_response_assigned_log` y el nuevo responsable en `value_3`. El bloque `options` trae `task_response_id`, `task_response_type`, `target_user_id`, `previous_assignee_id`, `previous_assignee_group_id` y `title`, además de los identificadores de originación.
 
+Los disparadores de sesión, de usuario y de formulario llevan los mismos campos de contexto que los de originación: `account_id`, `realm_id`, `uid` con el identificador del usuario final, `idsite` con el sitio en el que ocurrió la acción, cuando lo hay, e `ip` y `ua` con la IP y el navegador de la petición. A diferencia de los de originación, su payload compacto no trae `realm_uid`. Si un administrador hizo la acción mientras impersonaba al usuario, el payload compacto suma `impersonator_id` e `impersonator_name`.
+
+Además, algunos disparadores suman campos propios:
+
+| Campo | Disparadores | Contenido |
+| --- | --- | --- |
+| `au_mt` | Inicio de sesión, Iniciar sesión con código, Error al intentar iniciar sesión y Error al intentar iniciar sesión con código | Método de autenticación: `direct` para el formulario del reino, `otp` para el inicio de sesión con código y `saml`, `openidc`, `oauth2` o `google_oauth2` para los proveedores de identidad. En Error al intentar iniciar sesión siempre vale `direct`, porque un ingreso con un proveedor de identidad o con código no registra ese disparador. |
+| `au_err` | Error al intentar iniciar sesión | Detalle del error de autenticación, con la lista de mensajes de error en `messages`. |
+| `changes` | Usuario actualizado | Atributos del usuario que cambiaron. Cada uno trae un arreglo con dos valores: el anterior y el nuevo. |
+| `fr_id` y `fr_fid` | Respuesta de formulario creada y Respuesta de formulario actualizada | Identificadores de la respuesta y del formulario. |
+
+`au_mt`, `au_err`, `fr_id` y `fr_fid` son los mismos campos que describen los [parámetros aceptados](/es/platform/customers/events.html#parametros-aceptados) de **Eventos**, donde `au_mt` se muestra como `authentication_method` en el [detalle de un evento](/es/platform/customers/events.html#detalle-de-un-evento). `changes` tiene la misma forma en **Tarea de respuesta de originación enviada** y **Tarea de respuesta de originación actualizada**, donde trae los campos de la tarea que cambiaron.
+
+Los disparadores de sesión y de formulario solo llegan con el payload compacto, porque siempre los genera el usuario final desde el sitio. Estos son sus payloads de ejemplo:
+
+- Inicio de sesión
+``` javascript
+{
+   "ip":"172.71.194.146",
+   "ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
+   "e_a":"login_log",
+   "e_c":"user",
+   "uid":2300345,
+   "au_mt":"direct",
+   "idsite":4521,
+   "realm_id":681,
+   "account_id":381
+}
+```
+**Iniciar sesión con código** y **Cerrar sesión** usan la misma estructura: el primero con `e_a` en `otp_login_log` y `au_mt` en `otp`, y el segundo con `e_a` en `logout_log` y sin `au_mt`. Al iniciar sesión con código se registran los dos eventos, **Iniciar sesión con código** e **Inicio de sesión**, así que si tu webhook tiene ambos disparadores recibes dos notificaciones.
+
+- Error al intentar iniciar sesión
+``` javascript
+{
+   "ip":"172.71.194.146",
+   "ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
+   "e_a":"login_attempt_failed_log",
+   "e_c":"user",
+   "uid":2300345,
+   "au_mt":"direct",
+   "au_err":{"messages":["Password is not valid"]},
+   "idsite":4521,
+   "realm_id":681,
+   "account_id":381
+}
+```
+Este evento solo se registra cuando la contraseña no es válida para un usuario que existe en el reino: un intento con un nombre de usuario que no existe no lo genera. **Error al intentar iniciar sesión con código** usa la misma estructura, con `e_a` en `otp_login_attempt_failed_log`, `au_mt` en `otp` y sin `au_err`. En `uid` llega el usuario al que se le envió el código.
+
+- Respuesta de formulario creada
+``` javascript
+{
+   "ip":"172.71.194.146",
+   "ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
+   "e_a":"created_log",
+   "e_c":"form_response",
+   "uid":2300345,
+   "fr_id":88213,
+   "fr_fid":1542,
+   "idsite":4521,
+   "realm_id":681,
+   "account_id":381
+}
+```
+**Respuesta de formulario actualizada** usa la misma estructura, con `e_a` en `updated_log`. Se registra cuando un usuario vuelve a responder un formulario que tiene deshabilitada la opción **Aceptar múltiples respuestas**: la nueva respuesta reemplaza a la anterior, así que `fr_id` trae el identificador de la nueva.
+
+Los disparadores de usuario llegan en las dos formas: compactos cuando el usuario final actúa desde el sitio, por ejemplo al editar su perfil, y con el log completo cuando un administrador actúa desde el panel. Estos son los payloads de **Usuario actualizado** en cada forma:
+
+- Usuario actualizado, payload compacto
+``` javascript
+{
+   "ip":"172.71.194.146",
+   "ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
+   "e_a":"updated_log",
+   "e_c":"user",
+   "uid":2300345,
+   "idsite":4521,
+   "changes":{
+      "first_name":["Ana","Ana María"],
+      "updated_at":["2026-11-20T10:12:03.000-03:00","2026-11-30T09:41:27.000-03:00"]
+   },
+   "realm_id":681,
+   "account_id":381
+}
+```
+- Usuario actualizado, payload de log completo
+``` javascript
+{
+   "id":35914501,
+   "account_id":381,
+   "automated":false,
+   "site_id":null,
+   "user_id":1177351,
+   "value_1":null,
+   "value_2":null,
+   "value_3":null,
+   "request_ip":"172.71.195.87",
+   "request_user_agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
+   "loggeable_id":2300345,
+   "loggeable_type":"User",
+   "options":{
+      "changes":{
+         "last_name":["Pérez","Soto"],
+         "updated_at":["2026-11-30T09:41:27.000-03:00","2026-11-30T09:52:10.000-03:00"]
+      },
+      "title":"Ana María Soto"
+   },
+   "created_at":"2026-11-30T09:52:10.000-03:00",
+   "space_id":null,
+   "log_type_id":415388,
+   "realm_id":681,
+   "trigger_uid":"user_updated_log",
+   "trigger_name":"User updated log",
+   "trigger_entity":"User",
+   "trigger_entity_id":2300345,
+   "trigger_entry_uuid":null,
+   "trigger_content_uuid":null,
+   "trigger_entry_space_uid":null
+}
+```
+En el log completo, `user_id` es el administrador que hizo el cambio, `trigger_entity_id` es el usuario final y `changes` viene dentro del bloque `options`, junto con el nombre del usuario en `title`.
+
+Los demás disparadores de usuario usan estas mismas estructuras, sin `changes`: en la forma compacta cambia `e_a`, que toma el valor `created_log`, `enabled_log`, `signup_log`, `password_reset_log` o `deleted_log`, y en la de log completo cambia `trigger_uid`. **Registro de usuario** solo llega compacto, porque lo genera el usuario final al registrarse en el sitio, y en ese mismo momento se registra también **Usuario creado**. Hay una excepción a la regla de las dos formas: cuando un administrador crea una respuesta de originación para un usuario que todavía no existe en el reino, ese usuario se crea en ese momento y **Usuario creado** llega con el payload compacto, aunque la acción la hizo el administrador. En ese payload, `uid` es el usuario recién creado, ningún campo identifica al administrador, `ip` y `ua` corresponden a la petición del administrador y no viene `idsite`. Además, trae `user_info`, con el nombre del usuario en `title` y `skip_email`, que indica si se omitió el correo de bienvenida.
+
 ### Habilitar o deshabilitar un webhook
 
 Cada webhook tiene el switch **Habilitado** en su formulario. Un webhook deshabilitado deja de enviar notificaciones:
