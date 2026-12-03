@@ -6,6 +6,18 @@ search: true
 
 ## 10.2
 
+### Modyo 10.2.3
+
+:::info Fecha del release
+3 de diciembre de 2026
+:::
+
+| Módulo | Mejoras |
+|--------|---------|
+| **Core** | • Agrega la autenticación con un rol de IAM para S3 y Amazon OpenSearch Service, y el soporte de conexión por TLS a MySQL en Amazon RDS<br>• Mejoras de seguridad |
+| **Channels** | • Agrega el atributo `user.impersonated` en Liquid, que indica si quien navega es el propio usuario o un administrador que lo está impersonando. Vale `true` solo durante una impersonación, no entrega datos de quién impersona y también se incluye en `user \| json`<br>• Corrige el endpoint `push_subscribe` de los sitios, que respondía con un error 500 cuando la petición llegaba sin sesión de usuario o con un body incompleto. Ahora responde con un error de cliente controlado y no crea la suscripción |
+| **Customers** | • Mejora la navegación del agente al completar una tarea de originación desde el administrador. Ahora llega directamente a la siguiente tarea cuando le corresponde a él, a uno de sus grupos o cuando puede asignársela, y al listado de tareas de la respuesta en los demás casos<br>• Agrega la opción "Asignar cada respuesta a quien crea su invitación" en la configuración de la originación, desactivada por defecto:<br>&nbsp;&nbsp;- Con la opción activa, la respuesta creada por una invitación queda asignada a quien la crea, salvo que esa persona elija a otra o la deje sin asignar<br>&nbsp;&nbsp;- Aplica tanto a las invitaciones creadas desde la interfaz como a las creadas por la API administrativa, y no requiere el permiso "Asignar Respuestas"<br>&nbsp;&nbsp;- Tiene prioridad sobre el asignado por defecto de la originación, que se mantiene para las respuestas que se inician sin invitación<br>&nbsp;&nbsp;- La API de creación de respuestas acepta el nuevo parámetro `unassigned` para crear una respuesta sin asignar<br>• Corrige la verificación de identidad con Incode en la modalidad Drop-in, que no iniciaba cuando el ID configurado correspondía a un Workflow de Incode. Ahora la tarea funciona con configuraciones de tipo Flow y de tipo Workflow, sin cambios en su configuración<br>• Corrige "Mis tareas", donde una tarea de agente, una validación o una revisión pendiente seguía apareciendo como pendiente después de completarse si la originación se había publicado mientras la tarea estaba asignada. Ahora la tarea sale de la lista y del contador de todos sus asignados<br>• Corrige los formularios con lógica condicional, donde un campo de fecha obligatorio que volvía a ocultarse seguía impidiendo avanzar a la siguiente tarea |
+
 ### Modyo 10.2.2
 
 :::info Fecha del release
