@@ -38,7 +38,7 @@ To add a new user, click the **New User** button and complete the following fiel
 - **First name**: **[Required]**. The user's legal first name.
 - **Last Name**
 - **Second last name**: Only shows up if the realm has the **Enable second last name** option checked in the **Signup form**, in the [Realm Settings](/en/platform/customers/settings.html#general).
-- **Username**: **[Required]**. Unique identifier on the platform. It can only contain letters A to Z (uppercase or lowercase), numbers, and the symbols `| # @ % . _ - ' + /`; spaces are not allowed. Next to the label, in parentheses, the panel shows how the realm identifies its users: **Email** if it uses the email as the username, which is the default option, or the username label it has configured.
+- **Username**: **[Required]**. Unique identifier on the platform. It can only contain letters A to Z (uppercase or lowercase), numbers, and the symbols `| # @ % . _ - ' + /`; spaces are not allowed. Next to the label, in parentheses, the panel shows how the realm identifies its users: **Email** if it uses the email as the username, which is the default option, or the [username label](/en/platform/customers/settings.html#username-label) it has configured.
 - **Email**: **[Required]**
 - **Password**: **[Required]**. Must meet the realm's [Password Policy](/en/platform/customers/settings.html#password-policy): the minimum length it sets, which is never below 12 characters, a maximum of 128, and the lowercase letters, uppercase letters, and symbols it requires. In a new realm, the policy asks for 16 characters and all three types.
 - **Password confirmation**: **[Required]**
