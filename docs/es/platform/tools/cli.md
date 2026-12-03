@@ -315,6 +315,28 @@ La vista previa se abre dentro de tu sitio, con la barra de la vista previa en e
 
 Un widget local no ofrece las opciones **SDK de contenido** ni **Navegación**, ni el botón **Editar widget**, porque su código vive en tu proyecto y no en la plataforma.
 
+#### Chrome bloquea la carga del widget local
+
+La vista previa se abre en tu sitio, con su dominio HTTPS, y desde ahí carga el archivo de entrada de tu widget en `http://localhost:<puerto>`. Chrome trata esa solicitud como el acceso de un sitio público a otra app de tu equipo, y solo la deja pasar si le das permiso a ese sitio.
+
+Si el sitio no tiene el permiso, la vista previa se abre pero el widget no aparece, y la consola del navegador muestra un error similar a este:
+
+```text
+Access to script at 'http://localhost:8080/main.js' from origin 'https://mi-cuenta.modyo.cloud' has been blocked by CORS policy: Permission was denied for this request to access the `loopback` address space.
+```
+
+Para dar el permiso:
+
+1. Al abrir la vista previa, Chrome puede pedirte que el sitio acceda a otros servicios y apps de tu dispositivo. Acepta esa solicitud.
+1. Si la rechazaste o no aparece, haz click en el icono a la izquierda de la URL (**Ver la información del sitio**). Si el permiso **Apps en el dispositivo** está en la lista, actívalo. Si no está, haz click en **Configuración de sitios** y, en **Apps en el dispositivo**, elige **Permitir**.
+1. Vuelve a cargar la página para que Chrome aplique el cambio.
+
+El permiso se otorga al dominio en el que se abre la vista previa, no a `localhost`. Ya sea que aceptes la solicitud de Chrome o lo permitas desde la configuración del sitio, queda guardado para ese dominio y no tienes que repetirlo en cada vista previa.
+
+:::tip Tip
+Los nombres de estos pasos son los de Chrome en español latinoamericano. Si Chrome está en español de España, busca **Ver información del sitio**, **Ajustes de los sitios web** y **Aplicaciones en el dispositivo**.
+:::
+
 ## Code Splitting
 
 Los [widgets](/es/platform/channels/widgets.html#widgets) te permiten desarrollar funcionalidades complejas en tus aplicaciones web de Modyo, incrementando así la funcionalidad de tus sitios.
