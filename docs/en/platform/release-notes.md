@@ -6,6 +6,18 @@ search: true
 
 ## 10.2
 
+### Modyo 10.2.3
+
+:::info Release date
+December 3, 2026
+:::
+
+| Module | Improvements |
+|--------|---------|
+| **Core** | • Adds IAM role authentication for S3 and Amazon OpenSearch Service, and support for TLS connections to MySQL on Amazon RDS<br>• Security improvements |
+| **Channels** | • Adds the `user.impersonated` attribute in Liquid, which indicates whether the person browsing is the user or an administrator impersonating them. It is `true` only during an impersonation, exposes no data about who is impersonating, and is also included in `user \| json`<br>• Fixes the `push_subscribe` endpoint of sites, which responded with a 500 error when the request arrived without a user session or with an incomplete body. It now responds with a controlled client error and does not create the subscription |
+| **Customers** | • Improves the agent's navigation after completing an origination task from the admin. The agent now lands directly on the next task when it belongs to them, to one of their groups, or when they can assign it to themselves, and on the submission's task list in all other cases<br>• Adds the "Assign each submission to the person who creates its invitation" option in the origination settings, disabled by default:<br>&nbsp;&nbsp;- With the option enabled, the submission created by an invitation is assigned to its creator, unless that person chooses someone else or leaves it unassigned<br>&nbsp;&nbsp;- It applies to invitations created from the interface and through the administrative API, and does not require the "Assign Submissions" permission<br>&nbsp;&nbsp;- It takes priority over the origination's default assignee, which still applies to submissions started without an invitation<br>&nbsp;&nbsp;- The submission creation API accepts the new `unassigned` parameter to create an unassigned submission<br>• Fixes identity verification with Incode in the Drop-in mode, which did not start when the configured ID belonged to an Incode Workflow. The task now works with both Flow and Workflow configurations, with no changes to its settings<br>• Fixes "My tasks", where an agent task, a validation, or a pending review kept showing as pending after being completed if the origination had been published while the task was assigned. The task is now removed from the list and the counter of all its assignees<br>• Fixes forms with conditional logic, where a required date field that was hidden again kept blocking the move to the next task |
+
 ### Modyo 10.2.2
 
 :::info Release date
