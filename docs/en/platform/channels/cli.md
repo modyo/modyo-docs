@@ -33,6 +33,8 @@ The local port, the container ID, and the entry file have default values you can
 The preview doesn't refresh on its own. After each change in your local code, refresh the page to see it.
 :::
 
+If you use Chrome and the preview opens without the widget, see [Chrome blocks the local widget](/en/platform/tools/cli.html#chrome-blocks-the-local-widget).
+
 ## Deploy the widget to the site or stage
 
 1. Build your project.
