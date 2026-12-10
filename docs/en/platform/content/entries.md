@@ -188,7 +188,7 @@ To publish an entry in Modyo, follow these steps:
 1. At the top of the screen, click **Save**.
 1. If you have administrator permissions, the **Save** button changes to **Publish** and you can proceed to publish your entry. Otherwise, another user with Administrator permissions can do so. If team review is active, it will go through that process before it is published.
 
-You can find more information on team review in the [Key Concepts](https://docs.modyo.com/en/platform/core/key-concepts) section of our documentation.
+You can find more information on team review in the [Team Review](/en/platform/core/#team-review) section.
 
 
 ### Unpublish an Entry
@@ -257,7 +257,7 @@ Modyo allows you to see what your entry will look like published on multiple sit
 In addition, you can preview the content as a user without a session or as a user with a Modyo session. We recommend starting or closing the Modyo session on the site before entering preview mode to avoid security errors such as x-frame-options or mixed-content.
 
 :::tip Tip
-You will need to pre-configure the content page in the application to activate the preview option. For more details on how to configure it, see the [content](https://docs.modyo.com/es/platform/content) section of the documentation.
+You will need to pre-configure the content page in the application to activate the preview option. For more details on how to configure it, see the [content](/en/platform/content/) section of the documentation.
 :::
 
 To preview your content:
@@ -289,6 +289,29 @@ To edit an entry, follow these steps:
 1. Click **Save**.
 1. Click **Publish**. If the entry is undergoing team review, reviewers should update their view to note the changes.
 
+
+### Review Differences and Revert Changes
+
+Each time you publish an entry, Modyo saves the version that was published as a backup. From the edit view, you can compare those versions and recover a previous one:
+
+1. In the side menu, select Content.
+1. Click on your space.
+1. Select Entries.
+1. From the list of entries, click on the entry you want to review.
+1. At the top of the screen, click the **Differences** icon.
+
+The **Differences** window opens and, by default, compares the published version, on the left, with the editable version, on the right. Use the version selectors at the top to compare with any of the backups. Depending on the version you choose on the left, you can:
+
+- **Reset to this version**: copies the chosen version over the editable version and discards the changes you haven't published. Requires the **Edit Entries** permission.
+- **Rollback to this version**: turns the chosen backup into the published version, without modifying the editable version. Requires the **Review Entries** permission.
+
+See [Revert a Change](/en/platform/core/#revert-a-change) for details on each action and [Versioning](/en/platform/core/#versioning) for the version types and the number of backups Modyo keeps.
+
+:::tip Tip
+- The **Differences** icon appears only when the entry has a published version or a backup in the selected language. If the entry has never been published in that language, there's nothing to compare the editable version with.
+- Each language of the entry has its own versions and backups, so the window shows only the ones for the selected language.
+- While the entry is **In review**, **Approved**, or **Archived**, you can still use the selectors to compare versions, but the window doesn't show the title of each version or the reset and rollback actions.
+:::
 
 ### Clone an Entry
 
@@ -334,7 +357,7 @@ To create a category:
 1. Click on the **New Category** button.
 1. In the pop-up window, enter the name, path, and, optionally, a parent category.
 
-When you assign an entry to a category, Modyo adds the full path of the category, including its parent categories, between the path of the [content page](/en/platform/channels/pages#content-page) and the identifier of the entry. This only happens if the content page has the **Use categories** option turned on, which is off by default. For example:
+When you assign an entry to a category, Modyo adds the full path of the category, including its parent categories, between the path of the [content page](/en/platform/channels/pages#content-page) and the identifier of the entry. This only happens if the content page has the **Use categories** option turned on, which is off by default (see [URLs with categories](/en/platform/channels/pages.html#urls-with-categories)). For example:
 
 An entry with URL: test.modyo.com/blog/visita-chile and category 'travel' would now be test.modyo.com/blog/travel/visita-chile.
 

@@ -74,7 +74,11 @@ The copy takes the name and host of the original, preceded by **Copy of**. If th
 - The stages of the original application.
 - The status: the copy always starts in **Draft**, even if the original is **Enabled**.
 
-All the content of the copy starts unpublished, so you must publish it before it becomes visible.
+The copy keeps the publication state of the original: what is published in the original is published in the copy, and unpublished changes remain as pending changes. Since the copy starts in **Draft**, it is not visible to the public until you change its status to **Enabled**.
+
+:::warning Origination pages are not copied
+Cloning does not include the origination pages of the original application. If the copy needs them, you must [create them](/en/platform/channels/pages.html#create-a-page) again in the copy. The copy stays connected to the same realm as the original, but each origination can be linked to a single page: when you create the page, you can only choose published originations that do not have an associated page yet, so the ones used by the original application are not listed.
+:::
 
 :::tip Tip
 Cloning takes some time and runs in the background. While it lasts, the window shows the message "This will take some time, the app is being cloned" and the copy does not appear in the applications list yet.
@@ -117,12 +121,12 @@ When the application has [team review](/en/platform/channels/sites.html#team-rev
 
 ### Access to synchronization
 
-The **Stage** block only appears if your role has one of the synchronization permissions, and the button changes depending on which one:
+The **Stage** block only appears if your role has the **Admin Synchronizations**, **View Synchronizations**, or **Manage Channels** permission, and the button changes depending on which one:
 
-- With **Admin Synchronizations** you see **Synchronize** and you can [synchronize the stage](/en/platform/channels/sites.html#synchronize-a-stage).
+- With **Admin Synchronizations** or **Manage Channels** you see **Synchronize** and you can [synchronize the stage](/en/platform/channels/sites.html#synchronize-a-stage). If you are in the `main` stage and the application has no other stages in **Enabled** or **Draft** status, you see **Synchronize (read only)** even if you have these permissions.
 - With **View Synchronizations** you see **Synchronize (read only)**: you enter the synchronization view and review the differences, but you cannot apply them.
 
-If the application has unpublished changes, a warning icon appears next to the stage name with the message "Before sync you have to publish all your changes", and when you click **Synchronize**, Modyo asks for confirmation before continuing.
+If you can synchronize and the application has unpublished changes, a warning icon appears next to the stage name with the message "Before sync you have to publish all your changes", and when you click **Synchronize**, Modyo asks for confirmation before continuing.
 
 ## Review and Joint Publication
 
@@ -159,6 +163,7 @@ To enable or disable the search functionality, follow these steps:
 1. In the privacy section, enable or disable the **enable search** box, as required.
 1. Click **save**.
 
+With **Enable search** unchecked, the web app's `/search` and `/search.json` paths respond with a 404 error.
 
 ### Search template
 
@@ -191,10 +196,12 @@ Customize your queries as follows:
 
 | Parameter | Description |
 |-----------|-------------|
-| **query** | The term you want to search for. The query goes through all published pages of your web app and all public entries in the spaces linked to the web app. The search engine only takes its first 15 characters into account. |
+| **query** | The term you want to search for. The query goes through the published pages of your web app. For [content pages](/en/platform/channels/pages.html#content-page), it goes through the published entries of their content type instead of the page itself, and each result links to the entry within that page. Entries of a content type that has no content page in the web app do not appear. The search engine only takes its first 15 characters into account. |
 | **page** | The results page you want to get. Defaults to 1. |
 | **per_page** | How many results each page carries. Defaults to 15. |
 | **more** | A free value the search engine does not use to filter: it is only made available to the search template as the `params_more` variable. |
+
+If the visitor is not logged in, the search only returns public pages and entries. If they are logged in, it also returns private ones that have no segments assigned or that share at least one segment with them.
 
 Each result carries four fields: `title`, `description`, `url` and `site_name`. The response also includes a `meta` object with `total_entries`, `per_page`, `current_page` and `total_pages`, which comes back empty when the query finds nothing.
 
@@ -259,16 +266,16 @@ To access these snippets:
 
 **For the _head_**:
 
-1. Use this code:
+1. Use this code. The `nonce` attribute lets the browser run the _script_ when the app uses a nonce-based content security policy, such as the one preloaded when you enable [Security Headers](/en/platform/channels/sites.html#security-headers). The code also assigns the nonce to the _script_ that loads `gtm.js`, so the browser accepts it even if your policy does not include `'strict-dynamic'`:
 
 ```liquid
 {% if site.tag_manager_id != '' %}
 
 <!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+<script nonce="{{csp_nonce}}">(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;j.setAttribute('nonce','{{csp_nonce}}');f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','{{site.tag_manager_id}}');</script>
 <!-- End Google Tag Manager -->
 
@@ -353,7 +360,7 @@ You can configure:
 - **Custom llms.txt file**: Content of the llms.txt when automatic updates are disabled.
 
 :::tip Tip
-There are also sitemap.xml, robots.txt, and llms.txt file configurations at the account level. The account's llms.txt is enabled by default, is generated from the public production sites without a custom domain that you add to its list, and also supports a custom file.
+There are also sitemap.xml, robots.txt, and llms.txt file configurations at the account level. The account's llms.txt is enabled by default, is generated from the public production sites without a custom domain that you add to its list, and also supports a custom file. See [Account SEO](/en/platform/core/configuration.html#account-seo).
 :::
 
 - **Custom meta tags**: Allows you to configure meta tags for all pages and their default values. Click **+ new meta tag** to create a new one.
@@ -546,17 +553,29 @@ The main advantages of having different stages in your web apps are:
 - Flexible customization: Create and use local variables, widgets, and templates to customize the experience or visualize changes.
 - Easy integration: When you finish the changes in one stage, you can integrate them into another.
 
+Each stage is a working version of the same web application, with its own host, its own elements, and its own publication state. The `main` stage is the original application. The other stages are created from `main` or from another stage and start in **Draft** status, so they are not visible to the public.
+
+A typical use of stages is the following:
+
+1. Create a stage from `main`, for example `qa`.
+1. Develop and publish the changes in `qa`, and review them on its host without affecting what the public sees in `main`.
+1. [Synchronize](/en/platform/channels/sites.html#synchronize-a-stage) the changes from `qa` to `main`.
+1. Publish the synchronized changes in `main` so they reach the public.
+
 :::warning Warning
 - A web app can have a maximum of four stages.
 - Changes you make to a stage are only reflected in that stage.
 - Realms also have their own stages, independent from web app stages. See [Stages](/en/platform/customers/realms.html#stages) in Realms.
-- Custom PWAs and redirections are disabled in stages. They can only be used in the `main` stage.
+- Custom redirections are disabled in stages. They can only be used in the `main` stage.
+- When it is created, each stage copies the PWA settings of its source stage. You can then change them in each stage separately.
 - The team members section is separate in each `main` stage. Add members to enable team review.
 - You can have the same members with different roles and permissions for each stage.
 - Origination pages are copied to the new stage without their linked origination. Since each origination allows only one page, to use them in the stage you must link a different origination from the same realm.
 :::
 
 #### Add a New Stage
+
+Before you create a stage, publish the pending changes of the source stage. If it has unpublished changes, the window warns you and the **Create** button stays disabled. Publish the changes and open the window again.
 
 To add a new stage to your web app, follow these steps:
 
@@ -566,12 +585,33 @@ To add a new stage to your web app, follow these steps:
 1. Click on stages.
 1. Click on **+ new stage**.
 1. Select the source stage and name your new stage.
-1. Click **create**.
+1. Click **Create**.
+
+The stage creation continues in the background, so you can close the window. While it lasts, the new stage does not appear in the stages list. If you keep the window open, when it finishes you see one of these results:
+
+- If all the elements were cloned, the message "Environment successfully created" appears and the list refreshes.
+- If some elements could not be cloned, the stage is created anyway and the window shows the list of those elements and the reason for each one, along with the message "The stage was created, but some elements could not be cloned. The details are in the stage creation log."
+- If the creation could not be completed, the window shows the message "The stage creation could not be completed".
 
 
 :::tip Tip
 In the summary section of your web application, you can see the details of the current stage. You can also click on the name of your web app to display a list of its stages and navigate between them.
 :::
+
+#### Settings of Each Stage
+
+Each stage has its own settings. When it is created, it copies the settings of its source stage:
+
+- The settings of the [General](/en/platform/channels/sites.html#general) and [PWA](/en/platform/channels/sites.html#pwa) sections, including the linked realm.
+- The [site variables](/en/platform/channels/sites.html#site-variables).
+- Custom meta tags and forced reviewers.
+- Team members with their roles.
+
+It does not copy custom redirects, the custom domain, the alternative domains, or the Google Tag Manager ID.
+
+From then on, the settings of each stage are independent: the changes you make in one stage are not carried over to the others, not even when you synchronize. This way, each stage can have different values in its site variables, for example the URL of a test API in `qa` and the production one in `main`.
+
+Each stage can also be linked to a different realm. To change it, go to the stage you want to modify, open [General](/en/platform/channels/sites.html#general) and, in **Danger zone**, use **Change Realm**. You can choose a realm or one of its [stages](/en/platform/customers/realms.html#stages): for example, link the `qa` stage of your web application to a test stage of the realm, so that test users do not mix with real users.
 
 #### Synchronize a Stage
 
@@ -589,9 +629,26 @@ To synchronize a stage, follow these steps:
 1. Check the boxes for the elements you want to synchronize.
 1. Click on **synchronize**
 
+The synchronized elements remain as pending changes in the destination stage. Publish them there to make them visible.
+
+**What is synchronized**:
+
+- Widget, content, and origination pages, as well as the home page.
+- Navigation menus.
+- Widgets.
+- Templates, including snippets.
+
+**What is not synchronized**:
+
+- The stage settings, including the linked realm. See [Settings of Each Stage](/en/platform/channels/sites.html#settings-of-each-stage).
+- Site variables.
+- Team members and their roles.
+- Custom redirects.
+- Content entries: they belong to the account's [spaces](/en/platform/content/spaces.html), not to the web application, so they are not part of any stage.
+
 
 :::warning Attention
-- Elements of a stage associated with a segment are not synchronized. You must repeat the process manually in the new stage, once the synchronization is complete.
+- Pages and menu items associated with segments are also synchronized. If the element already exists in the destination stage with assigned segments, it keeps those segments and does not take the ones from the source stage; if it has none, it receives the ones from the source.
 - The origination linked to an origination page is not synchronized either: each stage keeps its own, and that difference does not appear in the list of elements to synchronize.
 :::
 
@@ -603,7 +660,7 @@ To delete a stage, follow these steps:
 1. Click on application settings.
 1. Click on General.
 1. In the danger zone section, click **delete stage**.
-1. Enter the name of your stage.
+1. In **App name**, enter the full name of the stage exactly as it appears in the **App Name** field of the General section (for example, `qa My site`, not just `qa`).
 1. Click **delete**.
 
 
@@ -635,7 +692,7 @@ When you check or uncheck **Enable team review** and save, every item in the app
 
 To efficiently organize and manage work in Modyo, you can select the team members who will participate in the development of each site, granting them access to writing, reviewing, and/or publishing tasks.
 
-When creating a site, the administrator can manually assign users and the default roles that enable each of the functions.
+The site administrator can manually assign users and the role that enables each of the functions: one of the default roles or a custom role with the **Channels** scope.
 
 
 #### Add a New Member
@@ -655,13 +712,15 @@ To modify an administrator's role, follow these steps:
 1. In the modal that opens, select the new role.
 1. Press **Update** to confirm the change.
 
-Available roles are:
+The default roles with the **Channels** scope are listed below. For the details of each one, see [Site-level roles](/en/platform/core/roles.html#site-level-roles):
 
-- **Viewer**: This user can view entries, view differences between versions, and leave comments. They can also access the synchronization view and view pending changes to synchronize. This role is not authorized to perform any action that implies a change in the platform.
-- **Developer**: This user is in charge of the structural resource development. They can create, modify, and submit pages, widgets, menus, and templates for review. All actions performed by a Developer must go through a review process before publication. This role does not have permissions to publish, delete, or _rollback_ to previous versions of the resources, nor to modify the site's configuration. There is a variant of this role called Developer CLI, which in addition to the permissions of a Developer, allows updating widgets from external applications, such as the [modyo-cli](/en/platform/channels/cli.html).
+- **Viewer**: This user can view the site's pages, menus, templates, and widgets and the global variables, view differences between versions, and leave comments. They can also access the synchronization view and view pending changes to synchronize. This role is not authorized to perform any action that implies a change in the platform.
+- **Developer**: This user is in charge of the structural resource development. They can create, modify, and submit pages, widgets, menus, and templates for review. All actions performed by a Developer must go through a review process before publication. They can restore a previous version of these resources (_rollback_), but do not have permissions to publish or delete them, nor to modify the site's configuration. There is a variant of this role called Developer CLI, which in addition to the permissions of a Developer, allows updating widgets from external applications, such as the [modyo-cli](/en/platform/channels/cli.html).
 - **Developer CLI**: Can create, modify, and submit pages, widgets, the menu, and templates for review. In addition, they can push widgets from external applications.
 - **Reviewer**: This role allows for the correction, approval, or discarding of the work done by Developers. They can create, modify, submit for review, and approve pages, widgets, menus, and templates. They can also publish when review conditions are met. They cannot edit the site settings.
 - **Admin**: The Site Administrator has the same privileges as the previous roles and has the ability to configure the entire site. This includes the creation, modification, submission for review, and approval of pages, widgets, menus, and templates. In addition, they can publish without requiring team review validation.
+
+When you add a member or modify their role, the list shows the roles with the **Channels** scope that currently exist in the account: the default roles, under their current name if they were renamed, and the [custom roles](/en/platform/core/roles.html#custom-roles) with that scope. A default role that was deleted no longer appears.
 
 #### Delete an Administrator
 To remove an administrator from the site, follow these steps:
@@ -719,10 +778,21 @@ Starting in version 10.1, redirections to sites outside the Modyo account are po
 
 Enable this module for your site to configure HTTP security headers. Please note that this action cannot be undone. Once enabled, you will have full control over the headers you want to use.
 
+When you click **Enable security headers for this app**, the app settings replace the platform's global security headers configuration and Modyo loads these initial values:
+
+- **Enable Strict-Transport-Security (HSTS)** on, with a **Duration (max age)** of 1 year and **Include subdomains** checked.
+- **Enable Referrer-Policy** on, with the `strict-origin-when-cross-origin` directive, unless the platform's global configuration defines another one.
+- **Enable X-Frame-Options** on, with the `DENY` directive, unless the platform's global configuration defines another one.
+- The Content-Security-Policy and Content-Security-Policy-Report-Only text areas prefilled with a [strict policy](/en/platform/channels/sites.html#content-security-policy-csp).
+- **Enable Content-Security-Policy**, **Enable Content-Security-Policy-Report-Only**, **Enable X-Content-Type-Options** and **Enable Permissions-Policy** on only if the platform defines a default value for sites for those _headers_.
+- **Enable Cross-Origin-Embedder-Policy**, **Enable Cross-Origin-Opener-Policy** and **Enable Cross-Origin-Resource-Policy** off.
+
+Review these values before you publish the site. [Recommended values](/en/platform/channels/sites.html#recommended-values) lists a suggested baseline for each _header_.
+
 #### HTTP Strict Transport Security (HSTS)
 
 Indicates to the browser that it can only access the site via HTTPS.
-- **Duration**: Sets the time the browser accesses the site only via HTTPS.
+- **Duration (max age)**: Sets the time the browser accesses the site only via HTTPS. You can choose **6 months**, **1 year**, or **2 years**.
 - **Preload**: Includes the preload directive. For more information, see [HSTS Preload List Submission](https://hstspreload.org/).
 - **Include subdomains**: Applies the HSTS rule to all subdomains on the site.
 
@@ -763,21 +833,33 @@ Then reference the destination name from your policy, for example `report-to csp
 
 #### Content-Security-Policy (CSP)
 
-Controls which resources the browser can load on the site to mitigate data injection attacks and _cross-site scripting_. The default value *allows loading resources from anywhere*, so it is important to design a content security policy appropriate for your site.
+Controls which resources the browser can load on the site to mitigate data injection attacks and _cross-site scripting_. While **Enable Content-Security-Policy** is off, the app does not send this _header_ and the browser loads resources from anywhere.
+
+When you enable the module, the text area is prefilled with a strict policy: it starts from `default-src 'none'` and requires the page nonce, interpolated with the `csp_nonce` variable, on `script` and `style` _tags_. If the CSP is on with that value and you do not adapt it, the browser blocks the _scripts_ in your templates that do not carry the `nonce` attribute, even if they load from the site itself, as well as resources from origins the policy does not list, so it is important to design a policy appropriate for your site.
 
 Freely specify your content security policy in the text area. For a complete guide on how to write your policy, see [Content Security Policy (CSP) from Mozilla Developer Network.](https://developer.mozilla.org/es/docs/Web/HTTP/CSP)
 
 :::warning Attention
-A very strict value can interfere with some features like [Google Tag Manager](/en/platform/channels/sites.html#general), [PWA](/en/platform/channels/sites#pwa), [Widgets](/en/platform/channels/widgets), [Asset Manager](/en/platform/content/asset-manager), and the [Incode Drop-in modality](/en/platform/customers/origination.html#drop-in-requirements).
+A very strict value can interfere with some features like [Google Tag Manager](/en/platform/channels/sites.html#general), [PWA](/en/platform/channels/sites#pwa), [Widgets](/en/platform/channels/widgets), [Asset Manager](/en/platform/content/asset-manager), the [Incode Drop-in modality](/en/platform/customers/origination.html#drop-in-requirements), and [identity verification](/en/platform/customers/origination.html#identity-verification) with Amazon Rekognition, including the [selfie with liveness check](/en/platform/customers/origination.html#selfie), or with NAAT.TECH. These integrations load resources from each provider that you must add to your policy.
 :::
 
-A production-ready policy must ensure that all resources, such as images and stylesheets, are loaded from trusted sources and requires that all scripts are secure and reliable for the application. For example, a strict policy for the _minimal template_ would look like this:
+A production-ready policy must ensure that all resources, such as images and stylesheets, are loaded from trusted sources and requires that all scripts are secure and reliable for the application. For example, a strict policy for the _minimal template_, using the page nonce like the policy Modyo prefills, would look like this:
 
 ```bash
-default-src 'self'; img-src 'self' https://cloud.modyocdn.com; font-src 'self' https://cloud.modyocdn.com http://cdn.materialdesignicons.com; style-src 'self' http://cdn.materialdesignicons.com; script-src 'self'
+default-src 'none'; script-src 'nonce-{{csp_nonce}}' 'strict-dynamic'; style-src 'self' 'nonce-{{csp_nonce}}' https://cdn.materialdesignicons.com; img-src 'self' https://cloud.modyocdn.com data:; font-src 'self' https://cloud.modyocdn.com https://cdn.materialdesignicons.com; connect-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'
 ```
 
-The policy must include a `default-src 'self'` directive, which serves as a _fallback_ for any other type of resource. It must also include `script-src` and `style-src` directives to avoid evaluating _inline_ `style` and `script` tags.
+In this policy:
+
+- `default-src 'none'` serves as a _fallback_ for any type of resource that has no directive of its own and blocks it, so only what you explicitly allow is loaded.
+- `script-src` only runs the _scripts_ that carry the page nonce. With `'strict-dynamic'`, the _scripts_ loaded by those _scripts_ also run, and compatible browsers ignore any origin or `'self'` you add to the directive, so every _script_ in your templates needs the `nonce` attribute, even if it loads from the site itself or from the CDN.
+- `style-src` allows the stylesheets from the site and from the listed origins, and _inline_ `style` _tags_ only if they carry the nonce. It also blocks the `style` attributes of elements; if your templates use them, add `style-src-attr 'unsafe-inline'`, as the policy Modyo prefills does.
+- `base-uri 'self'` prevents an injected `base` _tag_ from pointing to another origin. It only allows a base URL from the site itself, so it doesn't prevent changing the base path within the same origin.
+- `object-src 'none'` blocks browser _plugins_, such as `object` and `embed` _tags_.
+- `frame-ancestors 'self'` sets which pages can display the site in a _frame_: `'self'` is equivalent to `SAMEORIGIN` in [X-Frame-Options](/en/platform/channels/sites.html#x-frame-options), and `'none'` to `DENY`.
+- `form-action 'self'` limits where the site forms can send data.
+
+Always use `https://` origins and add those of the external services your site uses in the matching directive, for example payment gateways in `form-action`.
 
 The current way to work with a nonce is to interpolate the <code v-pre>{{csp_nonce}}</code> variable directly in your policy. Modyo generates a new nonce on every _request_ and replaces the variable both in the _header_ and in the site templates:
 
@@ -812,11 +894,25 @@ The text area accepts the same syntax as the CSP, including the <code v-pre>{{cs
 
 Allows or denies the use of browser features and APIs for the site; for example, you can restrict privacy-sensitive APIs such as the camera or microphone and automatic video playback.
 
-For a complete list of browser-compatible features, see the [MDN Feature Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Feature_Policy).
+In the text area, write a comma-separated list of features in the form `feature=(origins)`. An empty list `()` blocks the feature, `self` allows it for the site itself, and a quoted origin delegates it to an _iframe_ from that origin. For example, to block the camera, microphone, and geolocation:
+
+```bash
+camera=(), microphone=(), geolocation=()
+```
+
+If the site uses [identity verification](/en/platform/customers/origination.html#identity-verification) or the [Identity document](/en/platform/customers/origination.html#identity-document) or [Selfie](/en/platform/customers/origination.html#selfie) fields of an origination, the user needs the camera. In those fields, with Amazon Rekognition, and with the Incode Drop-in modality, the capture takes place on the site page, so allow the camera for the site itself with `camera=(self)`. With NAAT.TECH, part of the capture takes place in the provider's _iframes_, such as the one loaded from the integration's **iFrame URL**, so you also have to delegate the permission to those origins, for example `camera=(self "https://verification.example.com")`, and do the same with any other feature you restrict that the provider needs.
+
+For a complete list of browser-compatible features, see the [MDN Permissions-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy).
 
 #### Cross Origin Embedder Policy (COEP)
 
 Configures the embedding of cross-origin resources into the document. For example, if your document has a COEP header with a value of require-corp or credentialless, you can only access certain functions, such as SharedArrayBuffer or Performance.now(), with unrestricted timers.
+
+In **Directive** you can choose:
+
+- **unsafe-none**: The document loads cross-origin resources even if they do not allow it. This is the browser's default behavior.
+- **require-corp**: The document only loads cross-origin resources that explicitly allow it through CORS or the `Cross-Origin-Resource-Policy` _header_.
+- **credentialless**: The document loads cross-origin resources without their permission, but requests without CORS are sent without credentials, such as _cookies_.
 
 For more information, see the [MDN Cross-Origin-Embedder-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cross-Origin-Embedder-Policy).
 
@@ -826,11 +922,23 @@ Allows you to ensure that a top-level document does not share a browsing context
 
 COOP isolates the processing of your document, so potential attackers will not be able to access your global object if they open it in a popup, preventing a set of cross-origin attacks.
 
+In **Directive** you can choose:
+
+- **unsafe-none**: The document can share its browsing context group with cross-origin documents, such as the _popups_ it opens. This is the browser's default behavior.
+- **same-origin-allow-popups**: Isolates the document from cross-origin documents, but keeps the reference to the _popups_ it opens if they do not set COOP or use `unsafe-none`.
+- **same-origin**: The document only shares its browsing context group with same-origin documents that also use `same-origin`.
+
 For more information, review the [MDN Cross-Origin-Opener-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cross-Origin-Opener-Policy).
 
 #### Cross Origin Resource Policy
 
 Conveys the desire to block cross-origin/cross-site requests without CORS to the specified resource by the browser.
+
+In **Directive** you can choose:
+
+- **same-site**: Only requests from the same site, that is, the same scheme and registrable domain, including its subdomains, can load the resource.
+- **same-origin**: Only requests from the same origin, that is, the same scheme, host and port, can load the resource.
+- **cross-origin**: Requests from any origin can load the resource.
 
 For more information, see the [MDN Cross-Origin-Resource-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cross-Origin-Resource-Policy).
 
@@ -842,8 +950,32 @@ Widens the maximum _scope_ a _service worker_ can register. By default a _servic
 - **Directive**: The path you want to authorize as the scope, for example `/`.
 
 :::tip Sites without a custom domain
-On sites that do not have custom domains enabled, Modyo already sends the `Service-Worker-Allowed` _header_ pointing to the site path when it serves the [PWA](/en/platform/channels/sites.html#pwa) _service worker_, so you do not need to configure it for that case.
+On sites that do not have custom domains enabled, Modyo sends the `Service-Worker-Allowed` _header_ pointing to the site path when it serves the [PWA](/en/platform/channels/sites.html#pwa) _service worker_, but only while the security headers module is disabled. Once you enable the module, that automatic _header_ is no longer sent: if your PWA needs it, turn on **Enable Service-Worker-Allowed** and enter the site path in **Directive**, for example `/mySite`.
 :::
+
+#### Recommended values
+
+This is a suggested baseline for a production site. Adjust it to the external services your site uses and test it before you enforce it.
+
+| _Header_ | Suggested value | Why |
+|----------|-----------------|-----|
+| Strict-Transport-Security (HSTS) | **Duration (max age)** of **1 year** or **2 years**, with **Include subdomains** checked. | Forces HTTPS on the site and its subdomains for that whole period. Check **Preload** only if every subdomain of the domain serves HTTPS: the preload list requires a duration of at least 1 year and including subdomains, so **6 months** does not qualify for preload, and getting removed from the list takes months. |
+| Referrer-Policy | `strict-origin-when-cross-origin` | Sends the full URL only within the same origin. To other sites it sends only the origin, without paths or parameters, and it sends nothing when going from HTTPS to HTTP. |
+| X-Frame-Options | `DENY` if the site is not displayed in _frames_, or `SAMEORIGIN` if you embed it in pages of your own domain. | Prevents other sites from displaying it inside a _frame_ to trick the user (_clickjacking_). Set the same in the CSP `frame-ancestors` directive, because browsers that support it give it priority over this _header_. |
+| X-Content-Type-Options | On (`nosniff`) | Prevents the browser from interpreting a file as a type other than the one the server declares, for example an uploaded file as if it were a _script_. |
+| Content-Security-Policy (CSP) | A policy with a nonce and `'strict-dynamic'` that includes `base-uri`, `object-src 'none'`, and `frame-ancestors`, like the [strict policy example](/en/platform/channels/sites.html#content-security-policy-csp). | It is the browser's main defense against _script_ injection (_cross-site scripting_). |
+| Content-Security-Policy-Report-Only and Reporting-Endpoints | The policy you want to enforce, with a `report-to` directive pointing to a destination of your own. | Lets you see what the policy would block before enforcing it. |
+| Permissions-Policy | Block the features the site does not use, for example `camera=(), microphone=(), geolocation=()`. | Reduces what a third-party _script_ or an embedded _iframe_ can do. If you use identity verification with the camera, review the exceptions in [Permissions-Policy](/en/platform/channels/sites.html#permissions-policy). |
+| Cross-Origin-Opener-Policy (COOP) | `same-origin-allow-popups`, or `same-origin` if the site does not open windows from other origins, such as payment gateways or external logins. | Isolates the site window from windows of other origins. With `same-origin`, popups from other origins lose their reference to the site, which can break those flows. |
+| Cross-Origin-Resource-Policy (CORP) | `same-site` | Prevents sites on other domains from loading the site resources, but allows your subdomains to do so. |
+| Cross-Origin-Embedder-Policy (COEP) | Off, unless you need cross-origin isolation, for example to use `SharedArrayBuffer`. | With `require-corp`, the browser blocks any resource from another origin that does not explicitly allow it, such as images from a CDN, analytics _tags_, or external _widgets_. Full isolation also requires COOP `same-origin`. |
+
+To turn on the CSP without breaking the site, roll it out gradually. Keep in mind that Report-Only doesn't turn off the enforced CSP: what the **Enable Content-Security-Policy** policy blocks stays blocked during the test. Before you start, check whether that _header_ was left active with the preloaded policy when you enabled the module. If you already have an enforced and validated policy in production, keep it while you test the new one.
+
+1. Turn on **Enable Reporting-Endpoints** and declare a destination that receives the reports, for example `csp-endpoint="https://example.com/csp"`.
+1. Turn on **Enable Content-Security-Policy-Report-Only** with the policy you want to enforce, which can start from the one Modyo prefills, and add `report-to csp-endpoint` to it.
+1. Browse the site, including the pages with _widgets_, forms, and originations, and review the reports. Adjust the policy until the reports only show resources you actually want to block.
+1. Copy the policy into the Content-Security-Policy text area and turn on **Enable Content-Security-Policy**. You can leave **Enable Content-Security-Policy-Report-Only** on to test future changes before enforcing them.
 
 ### Site Variables
 

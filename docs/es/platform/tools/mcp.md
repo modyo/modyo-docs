@@ -6,9 +6,9 @@ search: true
 
 ## Qué es
 
-El [Model Context Protocol (MCP)](https://modelcontextprotocol.io) es un estándar abierto para conectar asistentes de inteligencia artificial con herramientas y fuentes de datos. El **Modyo MCP Server** conecta un asistente de IA con la API de administración de Modyo, para gestionar la plataforma (contenido, sitios, widgets, customers y administración) y para construir widgets con Dynamic Framework, conversando en lenguaje natural.
+El [Model Context Protocol (MCP)](https://modelcontextprotocol.io) es un estándar abierto para conectar asistentes de inteligencia artificial con herramientas y fuentes de datos. El **Modyo MCP Server** conecta un asistente de IA con la [API de administración](/es/platform/core/api.html) de Modyo, para gestionar la plataforma (contenido, sitios, widgets, customers y administración) y para construir widgets con Dynamic Framework, conversando en lenguaje natural.
 
-Se distribuye como el paquete npm [`@modyo/mcp`](https://www.npmjs.com/package/@modyo/mcp) y corre como un proceso local que el cliente de IA lanza por stdio. Esta página describe la versión 0.5.11.
+Se distribuye como el paquete npm [`@modyo/mcp`](https://www.npmjs.com/package/@modyo/mcp) y corre como un proceso local que el cliente de IA lanza por stdio. Esta página describe la versión 0.6.3.
 
 Para construir un widget de punta a punta con el MCP, ve [Desarrollar widgets con el MCP](/es/platform/tools/mcp-widgets.html).
 
@@ -228,7 +228,7 @@ Sirve para auditar o explorar un sitio en producción sin riesgo de modificarlo.
 Funciona en dos capas:
 
 1. Las tools que solo escriben o eliminan no se registran: el cliente no las ve.
-2. Las tools que agrupan varias acciones (por ejemplo, las `*-manage`) siguen disponibles, pero solo ejecutan las acciones de lectura: `list`, `get`, `search`, `find` y `status`. La acción `manage` sin campos que cambien algo actúa como una lectura.
+2. Las tools que agrupan varias acciones (por ejemplo, las `*-manage`) siguen disponibles, pero solo ejecutan las acciones de lectura: `list`, `get`, `search`, `find` y `status`. La acción `manage` sin campos que cambien algo actúa como una lectura. En algunas tools, un parámetro que en otras solo identifica se trata como escritura, porque esa tool lo escribe: `slug` en `channels-menus-manage` y en `content-categories-manage`, y `realm_id` en `channels-sites-manage` y en `content-spaces-manage`. Para leer un menú en modo de solo lectura se usa `identifier`.
 
 Una excepción: `channels-locks-manage` acepta `release` con `lockId`, para liberar un bloqueo del usuario del token, como el que queda al leer un template. `take_over`, `acquire` y `release` por `lockable_type` + `lockable_id` se rechazan.
 
@@ -272,7 +272,7 @@ Las dos variables se combinan. Para auditar un sitio sin riesgo de modificarlo, 
 }
 ```
 
-Tools que lista el cliente según la configuración, en la versión 0.5.11:
+Tools que lista el cliente según la configuración, en la versión 0.6.3:
 
 | Configuración | Tools |
 |---|---|
@@ -313,13 +313,15 @@ Archivar una definición de widget también pide confirmación, porque elimina s
 
 ### Bloqueos de edición
 
-Leer el código de un template hace que la plataforma tome un bloqueo de edición a nombre del usuario del token. Las tools que leen templates (`channels-templates-search`, `channels-templates-replace`, `channels-templates-manage`, `channels-templates-copy` y `channels-download`) liberan ese bloqueo antes de responder, y nunca tocan uno de otro usuario. Si no pueden liberarlo, lo informan en `lockReleaseErrors`, con el id del bloqueo, el template y el paso que falló. Se libera con `channels-locks-manage`, acción `release` y el `lockId`, también en modo de solo lectura.
+Leer el código de un template hace que la plataforma tome un bloqueo de edición a nombre del usuario del token, y guardarlo también. Las tools que leen o escriben templates (`channels-templates-search`, `channels-templates-replace`, `channels-templates-manage`, `channels-templates-copy`, `channels-templates-upsert`, `channels-account-templates-manage` y `channels-download`) liberan ese bloqueo antes de responder, y nunca tocan uno de otro usuario. Las que guardan templates (`channels-templates-manage` al crear o actualizar, `channels-templates-upsert` y `channels-account-templates-manage`) lo conservan si se les pide con `keepLock`. Si no pueden liberarlo, lo informan en `lockReleaseErrors`, con el id del bloqueo, el template y el paso que falló. Se libera con `channels-locks-manage`, acción `release` y el `lockId`, también en modo de solo lectura.
 
 ## Qué puede hacer
 
 El server expone tres tipos de capacidades: **tools** (acciones que el agente ejecuta), **resources** (información que el agente consulta por URI) y **prompts** (flujos guiados que la persona invoca). El cliente lista el detalle de cada una: cada tool trae su descripción y su `inputSchema`, que el agente lee antes de usarla.
 
 Las tools siguen la convención `{módulo}-{recurso}-{acción}`, por ejemplo `content-spaces-list` o `channels-pages-create`.
+
+Las tools de Core, Content, Channels y Customers operan sobre la [API de administración](/es/platform/core/api.html) con el `MODYO_TOKEN` como Bearer token. Para ver las llamadas equivalentes a las de las tools, o para integrar la plataforma sin pasar por el MCP, ve [Ejemplos por módulo](/es/platform/core/api.html#ejemplos-por-modulo).
 
 ### Core
 
@@ -328,9 +330,9 @@ Administración de la cuenta: usuarios administradores, grupos, roles, membresí
 - `core-groups-manage`: crea, actualiza, elimina y lista grupos de administradores, y agrega o quita usuarios de un grupo.
 - `core-groups-upsert`: crea o actualiza un grupo por su nombre, con su lista completa de usuarios.
 - `core-members-manage`: asigna, cambia o quita usuarios y grupos en sitios, spaces y realms, y lista los miembros con su rol.
-- `core-roles-create`: crea un rol, con grupos de permisos opcionales.
+- `core-roles-create`: crea un rol, con grupos de permisos opcionales. Los grupos se guardan con el rol y la plataforma los aplica cuando el rol se guarda una vez desde el Admin de Modyo. La excepción: desde Modyo 10.2.0, los grupos `manage_channels`, `manage_content` y `manage_customers` de un rol de cuenta se aplican de inmediato.
 - `core-roles-manage`: lista los roles por contexto: cuenta, sitio, space o realm.
-- `core-settings-manage`: actualiza la configuración de la plataforma: nombre, host, idioma, CORS, logo, favicon, sitio por defecto, archivos SEO y colores del administrador.
+- `core-settings-manage`: actualiza la configuración de la plataforma: nombre, host, idioma, CORS, logo, favicon, sitio por defecto, archivos SEO y colores del administrador. En Modyo 10.1.x, la plataforma ignora los colores del tema del administrador.
 - `core-users-bulk`: activa o desactiva administradores en lote.
 - `core-users-manage`: crea, actualiza y lista administradores, consulta sus sesiones y muestra el usuario del token.
 - `core-users-upsert`: crea o actualiza un administrador, que se busca por email o nombre de usuario.
@@ -371,11 +373,11 @@ Sitios, páginas, templates, definiciones de widget, menús, variables y publica
 - `channels-site-assets-manage`: sube uno o varios assets a un sitio.
 - `channels-pages-create`: crea una página de widgets, de contenido o de originación.
 - `channels-pages-copy`: copia una página en el mismo sitio o a otro.
-- `channels-pages-manage`: consulta, actualiza, archiva, restaura, despublica, elimina y lista páginas.
+- `channels-pages-manage`: consulta, actualiza, archiva, restaura, despublica, elimina y lista páginas, y edita las plantillas y las opciones de visualización de las páginas de originación.
 - `channels-pages-content`: gestiona páginas de contenido y sus templates Liquid.
 - `channels-pages-widget`: crea o ubica una página de widgets y reemplaza su composición completa de widgets.
-- `channels-pages-widget-instance`: agrega, consulta, actualiza o quita un solo widget de una página.
-- `channels-pages-widget-variables`: lista, consulta, asigna y quita las variables de un widget personalizado en una página.
+- `channels-pages-widget-instance`: agrega, consulta, actualiza o quita un solo widget de una página. Requiere Modyo 10.2.0 o posterior; en versiones anteriores, las instancias se cambian con `channels-pages-widget`.
+- `channels-pages-widget-variables`: lista, consulta, asigna y quita las variables de un widget personalizado en una página. Requiere Modyo 10.2.0 o posterior; en versiones anteriores, las variables se cambian con `channels-pages-widget`.
 - `channels-templates-find`: busca un template por nombre y categoría.
 - `channels-templates-search`: busca expresiones regulares en el código de los templates.
 - `channels-templates-manage`: gestiona los templates de un sitio: layouts, CSS, JavaScript y snippets.
@@ -435,7 +437,7 @@ Para estas tareas, usa el Modyo Admin. El server también se lo indica al agente
 - **Core:** quitar el segundo factor de otro administrador; seguridad de la cuenta (segundo factor obligatorio, política de contraseñas, expiración de sesión); proveedores de identidad (SSO) y SCIM; aplicaciones de acceso a la API y sus tokens; webhooks y assets de la cuenta; registros de actividad y reportes; ver los permisos de un rol, editar roles y eliminarlos.
 - **Content:** revisión en equipo de entradas; programar la publicación o despublicación; historial de versiones, diferencias y restauración; vista previa de una entrada; edición y creación masiva; reindexar un tipo de contenido.
 - **Channels:** revisión en equipo (con revisión en equipo activa, `channels-publish` solo publica lo aprobado); historial de versiones, diferencias y rollback; programar la publicación de un release; redirecciones; actividad y comentarios de páginas; listar, editar y eliminar assets del sitio (`channels-site-assets-manage` solo los sube); publicar snippets globales (`channels-account-templates-manage` los guarda sin publicar); sincronizar stages; descargar una definición de widget como ZIP; cambiar el host de un sitio y su configuración de `llms.txt`; dueños de definiciones de widget.
-- **Customers:** dominios y headers de seguridad del realm; restringir miembros del equipo a segmentos; eliminar usuarios, ver o revocar sus sesiones, notas de usuario e impersonación; campos personalizados de usuario; respuestas y estadísticas de formularios; programar la publicación de una originación; historial de versiones, diferencias y rollback de originaciones; stages del realm y su sincronización; eliminar solicitudes o respuestas de tareas e invitaciones de solicitudes; campañas de mensajería y sus plantillas de correo; integraciones del realm (proveedores de identidad, clientes OAuth) y webhooks; pagos y órdenes.
+- **Customers:** dominios y headers de seguridad del realm; restringir miembros del equipo a segmentos; eliminar usuarios, ver o revocar sus sesiones, notas de usuario e impersonación; campos personalizados de usuario; respuestas y estadísticas de formularios; programar la publicación de una originación; historial de versiones y diferencias de originaciones; stages del realm y su sincronización; eliminar solicitudes o respuestas de tareas e invitaciones de solicitudes; campañas de mensajería y sus plantillas de correo; integraciones del realm (proveedores de identidad, clientes OAuth) y webhooks; pagos y órdenes.
 
 ### Resources
 
@@ -558,7 +560,7 @@ El server corre con `MODYO_READ_ONLY=true` y la acción pedida escribe en la pla
 
 En clientes sin confirmación interactiva, un borrado sin `confirmed: true` no se ejecuta: la respuesta trae en `control.aborted` lo que se habría borrado. Revisa la lista y pide al agente que repita la operación con la confirmación.
 
-### Un template quedó bloqueado después de que el agente lo leyó
+### Un template quedó bloqueado después de que el agente lo leyó o lo guardó
 
 Revisa `lockReleaseErrors` en la respuesta de la tool: trae el `lockId` y el paso que falló. Pide al agente que libere el bloqueo con `channels-locks-manage` (`release` y el `lockId`); funciona también en modo de solo lectura. También puedes liberarlo desde Modyo Admin.
 

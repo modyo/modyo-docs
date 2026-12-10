@@ -13,6 +13,8 @@ You can access our new courses independently and without the need for registrati
 
 Take as many courses as you need according to your role, or take them all to become a true Modyo specialist.
 
+If you want to solve a specific use case step by step, such as developing widgets with an AI agent or integrating an identity provider, check out the [Guides](/en/guides/).
+
 ## Learning Paths
 
 ### Basic level

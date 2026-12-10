@@ -228,7 +228,26 @@ Once the Apex Class configuration and Custom Metadata Types are ready, you need 
 
 In order to generate an authenticator, from the Modyo platform, within **Configuration**, click on <b> Access to the API </b>. Generate a new API access in the button on the right above and fill in the fields as follows, where the Callback URL is our Salesforce URL by adding <b> services/AuthCallback/Modyo </b> 
 
-<img src="/assets/img/tutorials/salesforce/api-access.png" style="border: 1px solid rgb(238, 238, 238);max-width: 500px;margin: auto 0;" alt="Image with New Application for API Access in Modyo Platform"/> 
+<table>
+ <tr>
+  <td style="font-weight: bold;">
+   Name
+  </td>
+  <td>
+   SF Dynamic
+  </td>
+ </tr>
+ <tr>
+  <td style="font-weight: bold;">
+   Description
+  </td>
+  <td>
+   Optional
+  </td>
+ </tr>
+</table>
+
+Click **Create**.
 
 Then, in **Settings**, <b>Team</b>, click your username. In the section of <b>API access</b> click <b>+ New Access Token</b> and create one with the one we already configured <b>SF Dynamic</b> to have an Access Token for your user.
 
@@ -736,7 +755,7 @@ Within <b>Setup</b>, click on <b> Contact </b> to create the fields we'll need.
 
 Mark everything in <b>Visible</b> and save.
 
-Then in Modyo Platform, select <b>Customers</b> and click **Realms**. Select your Realm and in <b>Realm Settings</b> click <b>Custom Fields</b>. Click <b>New Custom Field</b> and fill in the following fields:
+Then go to your Modyo account. In **Customers** > **Realms**, select your realm and, in **Realm settings**, click **Custom fields**. Click **New Custom Field** and fill in the following fields:
 
 <table>
  <tr>
@@ -757,11 +776,7 @@ Then in Modyo Platform, select <b>Customers</b> and click **Realms**. Select you
  </tr>
 </table>
 
-<img src="/assets/img/tutorials/salesforce/custom_field.png" style="border: 1px solid rgb(238, 238, 238);max-width: 650px;margin: auto 0;" alt="Image adding a New Custom Field in Modyo."/>
-
-Click on <b>Create</b>, activate it in the 3 points and save.
-
-<img src="/assets/img/tutorials/salesforce/activate.png" style="border: 1px solid rgb(238, 238, 238);max-width: 650px;margin: auto 0;" alt="Image activating the custom field in Modyo."/>
+Click **Create**. Modyo opens the field's edit page, and the field is created deactivated. Open the three-dot menu next to **Save**, click **Activate**, and confirm. To learn about the rest of the field options, see [Custom fields](/en/platform/customers/settings.html#custom-fields).
 
 ## Step 8 Creating flow
 

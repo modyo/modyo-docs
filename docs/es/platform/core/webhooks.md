@@ -4,17 +4,17 @@ search: true
 
 # WebHooks
 
-La plataforma también permite el uso de Webhooks para ciertos eventos específicos dentro de tu cuenta. Para ello, se deben habilitar y configurar desde la sección Webhooks en la configuración de la cuenta.
+La plataforma también permite el uso de Webhooks para ciertos eventos específicos dentro de tu cuenta. Para ello, configúralos desde la sección **Webhooks** de la configuración de la cuenta.
 
 Un webhook es una acción _POST_ automática a una URL determinada con información determinada.
 
-Para habilitarlos, debes checkear la parte superior de la página y después proceder a crear todos los webhooks que quieras.
+No hay una opción general para activar los webhooks: cada uno tiene su propio switch **Habilitado**, que viene activo al crearlo. Revisa [Habilitar o deshabilitar un webhook](#habilitar-o-deshabilitar-un-webhook).
 
 Los webhooks se pueden crear a partir de acciones de aplicaciones, espacios o reinos. El **Tipo de contexto** que elijas define qué disparadores te ofrece el selector **Tipo de log**: cada contexto tiene su propio catálogo y ningún disparador está en todos.
 
 Al crear un webhook, debes tener la URL a la que quieres enviar la información, elegir el **Tipo de contexto**, acotar el **Contexto** a una aplicación, un espacio o un reino en particular, o dejar **Todos** para escuchar a todos los de ese tipo, seleccionar en **Tipo de log** uno o más disparadores, porque el selector es múltiple, y luego guardar los cambios.
 
-Luego de esto, podrás ver en la lista todos los webhooks que estén activos.
+Luego de esto, verás el webhook en el listado, que muestra todos los webhooks, estén habilitados o no.
 
 :::warning Attention
 En la versión 10.1.0 se agregan los Webhooks de reinos para los eventos de usuarios finales. Esos Webhooks tienen que volver a ser creados en el reino en caso de ser usados desde versiones anteriores.
@@ -41,77 +41,84 @@ Para crear un webhook, sigue estos pasos:
 El valor de la columna `trigger_uid` es el que viaja en el campo `trigger_uid` del payload, así que es el dato con el que tu endpoint distingue un disparador de otro.
 :::
 
+Por ejemplo, para que un sistema externo actualice su copia de los contenidos cada vez que se publica una entrada de un espacio, crea un webhook con **Espacio** en **Tipo de contexto**, ese espacio en **Contexto** y **Entrada publicada** en **Tipo de log**. Cada notificación trae en `value_1` el UUID de la entrada, en `value_2` el UID de su tipo y en `value_3` el UID del espacio.
+
 Los disparadores del tipo de contexto **Aplicación** son:
 
-| Disparador | `trigger_uid` |
-| --- | --- |
-| Página creada | `layout_page_created_log` |
-| Página eliminada | `layout_page_deleted_log` |
-| Página publicada | `layout_page_published_log` |
-| Page despublicada | `layout_page_unpublished_log` |
-| Página actualizada | `layout_page_updated_log` |
-| Menú aprobado | `menu_approved_log` |
-| Navegación publicada | `menu_published_log` |
-| Navigation enviado a revisión | `menu_sent_to_review_log` |
-| Menú de navegación actualizado | `menu_updated_log` |
-| Aplicación creada | `site_created_log` |
-| Aplicación borrada | `site_deleted_log` |
-| Aplicación deshabilitada | `site_disabled_log` |
-| Aplicación habilitada | `site_enabled_log` |
-| Aplicación en estado editable | `site_draft_log` |
-| Aplicación actualizada | `site_updated_log` |
-| Plantilla aprobada | `site_template_approved_log` |
-| Plantilla enviada a revisión | `site_template_sent_to_review_log` |
-| Plantilla actualizada | `site_template_updated_log` |
-| Plantilla publicada | `site_template_published_log` |
-| Widget aprobado | `widget_definition_approved_log` |
-| Widget clonado | `widget_definition_cloned_log` |
-| Widget creado | `widget_definition_created_log` |
-| Widget publicado | `widget_definition_published_log` |
-| Widget restaurado | `widget_definition_restored_log` |
-| Widget enviado a revisión | `widget_definition_sent_to_review_log` |
-| Widget despublicado | `widget_definition_unpublished_log` |
-| Widget actualizado | `widget_definition_updated_log` |
+| Disparador | `trigger_uid` | Se dispara cuando |
+| --- | --- | --- |
+| Página creada | `layout_page_created_log` | Se crea una página. |
+| Página eliminada | `layout_page_deleted_log` | Se elimina una página. |
+| Página publicada | `layout_page_published_log` | Se publica una página, también cuando se cumple su publicación programada. |
+| Page despublicada | `layout_page_unpublished_log` | Se despublica una página. |
+| Página actualizada | `layout_page_updated_log` | Se guardan cambios en una página, incluidos los de sus widgets y variables. |
+| Menú aprobado | `menu_approved_log` | Se aprueba un menú en la revisión en equipo, también al forzar su aprobación. |
+| Navegación publicada | `menu_published_log` | — |
+| Navigation enviado a revisión | `menu_sent_to_review_log` | Se envía un menú a revisión. |
+| Menú de navegación actualizado | `menu_updated_log` | Se guardan cambios en un menú. |
+| Aplicación creada | `site_created_log` | — |
+| Aplicación borrada | `site_deleted_log` | Termina el borrado de una aplicación. |
+| Aplicación deshabilitada | `site_disabled_log` | — |
+| Aplicación habilitada | `site_enabled_log` | — |
+| Aplicación en estado editable | `site_draft_log` | — |
+| Aplicación actualizada | `site_updated_log` | Se guardan cambios en la aplicación, como su configuración o su estado. |
+| Plantilla aprobada | `site_template_approved_log` | Se aprueba una plantilla en la revisión en equipo, también al forzar su aprobación. |
+| Plantilla enviada a revisión | `site_template_sent_to_review_log` | Se envía una plantilla a revisión. |
+| Plantilla actualizada | `site_template_updated_log` | Se guardan cambios en una plantilla. |
+| Plantilla publicada | `site_template_published_log` | Se publica una plantilla, también cuando se cumple su publicación programada. |
+| Widget aprobado | `widget_definition_approved_log` | Se aprueba un widget en la revisión en equipo, también al forzar su aprobación. |
+| Widget clonado | `widget_definition_cloned_log` | Se clona un widget. |
+| Widget creado | `widget_definition_created_log` | Se crea un widget. |
+| Widget publicado | `widget_definition_published_log` | Se publica un widget, también cuando se cumple su publicación programada. |
+| Widget restaurado | `widget_definition_restored_log` | — |
+| Widget enviado a revisión | `widget_definition_sent_to_review_log` | Se envía un widget a revisión. |
+| Widget despublicado | `widget_definition_unpublished_log` | Se despublica un widget. |
+| Widget actualizado | `widget_definition_updated_log` | Se guardan cambios en un widget. |
+
+Los disparadores con «—» en «Se dispara cuando» aparecen en el selector **Tipo de log**, pero hoy ninguna acción de la plataforma los registra, así que un webhook que escuche solo esos disparadores no recibe notificaciones. Para enterarte de que una aplicación se habilita o se deshabilita, usa **Aplicación actualizada**.
 
 El inicio de sesión, el cierre de sesión y la actualización de perfil quedan registrados en la actividad, pero no son disparadores de este contexto. Si necesitas los eventos de sesión de tus usuarios finales, crea el webhook desde el reino.
 
 Los disparadores del tipo de contexto **Espacio** son:
 
-| Disparador | `trigger_uid` |
-| --- | --- |
-| Categoría creada | `category_created_log` |
-| Categoría borrada | `category_deleted_log` |
-| Categoría actualizada | `category_updated_log` |
-| Entrada aprobada | `entry_approved_log` |
-| Entrada creada | `entry_created_log` |
-| Entrada publicada | `entry_published_log` |
-| Entrada enviada a revisión | `entry_sent_to_review_log` |
-| Entrada despublicada | `entry_unpublished_log` |
-| Entrada actualizada | `entry_updated_log` |
-| Espacio creado | `space_created_log` |
-| Espacio modificado | `space_updated_log` |
-| Tipo creado | `type_created_log` |
-| Tipo eliminado | `type_deleted_log` |
-| Tipo modificado | `type_updated_log` |
-| Tipo enviado para reindexar | `type_reindex_log` |
-| Se canceló la reindexación del tipo | `type_cancel_reindex_log` |
-| Archivo creado | `asset_created_log` |
-| Archivo actualizado | `asset_updated_log` |
+| Disparador | `trigger_uid` | Se dispara cuando |
+| --- | --- | --- |
+| Categoría creada | `category_created_log` | Se crea una categoría. |
+| Categoría borrada | `category_deleted_log` | Se borra una categoría. |
+| Categoría actualizada | `category_updated_log` | Se guardan cambios en una categoría. |
+| Entrada aprobada | `entry_approved_log` | Se aprueba una entrada en la revisión en equipo, también al forzar su aprobación. |
+| Entrada creada | `entry_created_log` | Se crea una entrada. |
+| Entrada publicada | `entry_published_log` | Se publica una entrada, también cuando se cumple su publicación programada. |
+| Entrada enviada a revisión | `entry_sent_to_review_log` | Se envía una entrada a revisión. |
+| Entrada despublicada | `entry_unpublished_log` | Se despublica una entrada. |
+| Entrada actualizada | `entry_updated_log` | Se guardan cambios en una entrada. |
+| Espacio creado | `space_created_log` | Se crea un espacio. Solo lo recibe un webhook con **Todos** en **Contexto**, porque el espacio nuevo todavía no se puede elegir. |
+| Espacio modificado | `space_updated_log` | Se guardan cambios en la configuración del espacio. |
+| Tipo creado | `type_created_log` | Se crea un tipo. |
+| Tipo eliminado | `type_deleted_log` | Se elimina un tipo. |
+| Tipo modificado | `type_updated_log` | Se guardan cambios en un tipo. |
+| Tipo enviado para reindexar | `type_reindex_log` | Se solicita reindexar un tipo. |
+| Se canceló la reindexación del tipo | `type_cancel_reindex_log` | Se cancela la reindexación en curso de un tipo. |
+| Archivo creado | `asset_created_log` | Se sube un archivo. |
+| Archivo actualizado | `asset_updated_log` | Se guardan cambios en un archivo. |
 
+**Archivo creado** y **Archivo actualizado** se registran en todos los lugares de la cuenta donde se suben o editan archivos. Si en **Contexto** eliges un espacio, el webhook solo recibe los de ese espacio; con **Todos**, recibe los de toda la cuenta.
 
 Los disparadores del tipo de contexto **Reino** son:
 
-| Disparador | `trigger_uid` |
-| --- | --- |
-| Usuario creado | `user_created_log` |
-| Usuario actualizado | `user_updated_log` |
-| Usuario habilitado | `user_enabled_log` |
-| Usuario deshabilitado | `user_disabled_log` |
-| Usuario borrado | `user_deleted_log` |
+| Disparador | `trigger_uid` | Se dispara cuando |
+| --- | --- | --- |
+| Usuario creado | `user_created_log` | Se crea un usuario del reino desde el panel, se crea un usuario nuevo al invitarlo a una originación con el botón **Invitar**, o un usuario final se registra o ingresa por primera vez con un proveedor de identidad. |
+| Usuario actualizado | `user_updated_log` | Se actualizan los datos de un usuario del reino desde el panel, o el usuario final edita su perfil. |
+| Usuario habilitado | `user_enabled_log` | Se habilita un usuario del reino de forma individual desde el panel, o el usuario final activa su cuenta con el enlace de activación. |
+| Usuario deshabilitado | `user_disabled_log` | Se deshabilita un usuario del reino de forma individual desde el panel. |
+| Usuario borrado | `user_deleted_log` | Se borra un usuario del reino desde el panel, o el usuario final elimina su cuenta. |
 
 :::warning Atención
-Estos cinco disparadores son los únicos que ofrece el tipo de contexto **Reino** desde **Configuración** > **Webhooks**, y cubren la gestión de usuarios que hace tu equipo. No son los mismos que ves en **Configuración del reino** > **Webhooks**, que escucha los eventos de los usuarios finales del reino y no incluye **Usuario deshabilitado**. Si necesitas los dos grupos de eventos, crea un webhook en cada lugar.
+Estos cinco disparadores son los únicos que ofrece el tipo de contexto **Reino** desde **Configuración** > **Webhooks**. No son los mismos que ves en **Configuración del reino** > **Webhooks**, que escucha los eventos de los usuarios finales del reino y no incluye **Usuario deshabilitado**. Si necesitas los dos grupos de eventos, crea un webhook en cada lugar.
 :::
+
+Cuando la acción la hace el propio usuario final desde el sitio, como registrarse o editar su perfil, la notificación llega con el payload compacto que se describe en [Crear un Webhook de Reino](#crear-un-webhook-de-reino), y no con el log completo del [Ejemplo de Payload](#ejemplo-de-payload). Lo mismo pasa con **Usuario creado** cuando el usuario nuevo se crea al invitarlo a una originación con el botón [**Invitar**](/es/platform/customers/origination.html#invitar-usuarios), aunque esa acción la haga tu equipo desde el panel.
 
 ### Ejemplo de Payload
 
@@ -119,9 +126,9 @@ Estos cinco disparadores son los únicos que ofrece el tipo de contexto **Reino*
 {
    "id":1552,
    "account_id":2,
+   "automated":false,
    "site_id":null,
    "user_id":2,
-   "type":null,
    "value_1":"6111a767-71dc-485c-bea3-80229edf7450",
    "value_2":"the-new-type",
    "value_3":"space-test",
@@ -133,7 +140,6 @@ Estos cinco disparadores son los únicos que ofrece el tipo de contexto **Reino*
       "title":"test entries (6111a767-71dc-485c-bea3-80229edf7450)"
    },
    "created_at":"2021-08-13T17:08:46.000Z",
-   "user_type":"AdminUser",
    "space_id":1,
    "log_type_id":262,
    "realm_id":null,
@@ -194,7 +200,7 @@ Este formulario no tiene selectores de **Tipo de contexto** ni de **Contexto**: 
 :::
 
 :::tip Tip
-Un mismo disparador puede llegarte en dos formas. Si la acción la hace el usuario final desde el sitio, el payload es compacto y trae el evento en `e_c` y `e_a`. Si la hace un administrador desde el panel, o si la plataforma la hace sola, el payload trae el log completo, con `trigger_uid`, `trigger_entity` y el detalle del evento dentro del bloque `options`. Deja tu endpoint preparado para las dos.
+Un mismo disparador puede llegarte en dos formas. Si la acción la hace el usuario final desde el sitio, el payload es compacto y trae el evento en `e_c` y `e_a`. Si la hace un administrador desde el panel, o si la plataforma la hace sola, el payload trae el log completo, con `trigger_uid`, `trigger_entity` y el detalle del evento dentro del bloque `options`. La excepción es **Usuario creado** cuando el usuario nuevo se crea al invitarlo a una originación con el botón **Invitar**: aunque lo haga un administrador, llega con el payload compacto. Deja tu endpoint preparado para las dos.
 :::
 
 :::tip Identificadores de originación en el payload
@@ -391,12 +397,16 @@ En la columna **Estado** del listado de webhooks ves si cada uno está **Activo*
 
 ### Probar un webhook
 
-En las acciones del webhook, en el listado, haz click en **Enviar notificación de prueba**. La plataforma envía un único POST a la URL del webhook con datos ficticios del primer disparador configurado y con los mismos headers que una entrega real, y te muestra el resultado:
+En las acciones del webhook, en el listado, haz click en **Enviar notificación de prueba**. La plataforma envía un único POST a la URL del webhook con datos ficticios del primer disparador configurado que siga disponible y con los mismos headers que una entrega real, y te muestra el resultado:
 
 - Si tu endpoint responde con un código 2xx, ves **Notificación de prueba enviada**.
 - Si responde con otro código, ves **El endpoint respondió con el estado HTTP** seguido del código, y si la comunicación falla, el motivo, por ejemplo **El endpoint no respondió a tiempo**.
 
 La notificación de prueba no queda en el [registro de entregas](#registro-de-entregas), lleva un `webhook-id` distinto en cada prueba y se envía aunque el webhook esté deshabilitado.
+
+La prueba siempre llega con la forma de log completo del [ejemplo de payload](#ejemplo-de-payload) y con valores ficticios, por ejemplo `id`, `account_id` y `user_id` en `0`, y `value_1`, `value_2` y `value_3` con esos mismos textos. Esto incluye los disparadores de eventos de usuario final, que en las entregas reales pueden llegar con el payload compacto, así que la prueba no sirve para validar cómo tu endpoint procesa esa forma.
+
+Si ninguno de los disparadores del webhook sigue disponible, la prueba no se envía y ves **Ninguno de los gatilladores del webhook sigue disponible, así que no se envió la notificación de prueba**.
 
 ### Entrega de las notificaciones
 
@@ -466,10 +476,10 @@ Para ver las entregas necesitas permiso para ver los webhooks, y para re-dispara
 
 - **Pendiente**: La entrega espera su envío.
 - **En curso**: Modyo está enviando la notificación.
-- **Programada**: Un intento falló y la entrega espera su siguiente reintento. La columna **Próximo intento** indica cuándo.
+- **Programada**: Un intento falló y la entrega espera su siguiente reintento. La columna **Próximo intento** indica cuándo. Si un intento se corta antes de terminar, la entrega también vuelve a este estado, con el motivo **El intento se interrumpió antes de terminar**.
 - **Entregada**: Tu endpoint respondió con un código 2xx.
 - **Fallida**: Tu endpoint respondió con un error que no se reintenta, o la URL o un header del webhook no son válidos.
-- **Agotada**: Se hicieron todos los intentos sin éxito.
+- **Agotada**: Se hicieron todos los intentos sin éxito, o su siguiente intento quedó atrasado más de unas 18 horas, por defecto, sin llegar a hacerse. En ese caso, **Último resultado** muestra **La entrega expiró antes de poder enviarse** y esa entrega no cuenta para que el webhook quede [**Degradado**](#webhooks-degradados).
 - **Irrecuperable**: El evento o su payload ya no existen, así que la entrega no se puede re-disparar.
 - **Cancelada**: El webhook se deshabilitó o se eliminó antes de completar la entrega.
 

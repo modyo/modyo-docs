@@ -188,7 +188,7 @@ Para publicar una entrada en Modyo, sigue estos pasos:
 1. En la parte superior de la pantalla, haz click en **Guardar**.
 1. Si tienes permisos de administrador, el botón de **Guardar** cambia a **Publicar** y puedes proceder a publicar tu entrada. De lo contrario, otro usuario con permisos de Administrador puede hacerlo. Si está activa la revisión en equipo, pasará por ese proceso antes de publicarse.
 
-Puedes encontrar más información de revisión en equipo en la sección de [Conceptos Clave](https://docs.modyo.com/es/platform/core/key-concepts) de nuestra documentación.
+Puedes encontrar más información de revisión en equipo en la sección [Revisión en Equipo](/es/platform/core/#revision-en-equipo).
 
 
 ### Despublicar una entrada
@@ -290,6 +290,29 @@ Para editar una entrada, sigue estos pasos:
 1. Da click en **Publicar**.  Si la entrada está en proceso de revisión en equipo, los revisores deberán actualizar su vista para notar los cambios.
 
 
+### Revisar diferencias y revertir cambios
+
+Cada vez que publicas una entrada, Modyo guarda la versión que estaba publicada como un respaldo. Desde la vista de edición puedes comparar esas versiones y recuperar una anterior:
+
+1. En el menú lateral, selecciona Content.
+1. Haz click en tu espacio.
+1. Selecciona Entradas.
+1. Del listado de entradas, da click en la entrada que quieres revisar.
+1. En la parte superior de la pantalla, haz click en el ícono **Diferencias**.
+
+Se abre la ventana **Diferencias**, que por defecto compara la versión publicada, a la izquierda, con la versión editable, a la derecha. Usa los selectores de versiones de la parte superior para comparar con cualquiera de los respaldos. Según la versión que elijas a la izquierda, puedes:
+
+- **Resetear a esta versión**: copia la versión elegida sobre la versión editable y descarta los cambios que no hayas publicado. Requiere el permiso **Editar Entradas**.
+- **Rollback a esta versión**: convierte el respaldo elegido en la versión publicada, sin modificar la versión editable. Requiere el permiso **Revisar Entradas**.
+
+Revisa [Revertir un cambio](/es/platform/core/#revertir-un-cambio) para el detalle de cada acción y [Versionado](/es/platform/core/#versionado) para los tipos de versión y la cantidad de respaldos que conserva Modyo.
+
+:::tip Tip
+- El ícono **Diferencias** aparece solo cuando la entrada tiene una versión publicada o algún respaldo en el idioma seleccionado. Si la entrada nunca se ha publicado en ese idioma, no hay nada con qué comparar la versión editable.
+- Cada idioma de la entrada tiene sus propias versiones y respaldos, así que la ventana muestra solo los del idioma seleccionado.
+- Mientras la entrada está **En revisión**, **Aprobado** o **Archivado**, puedes seguir usando los selectores para comparar versiones, pero la ventana no muestra el título de cada versión ni las acciones para resetear o hacer rollback.
+:::
+
 ### Clonar una entrada
 
 **Clonar** crea una entrada nueva a partir de la que estás viendo, con los mismos valores en todos sus campos, sus tags y sus segmentos, y replica también las traducciones que ya existan.
@@ -334,7 +357,7 @@ Para crear una categoría:
 1. Haz click en el botón **Nueva categoría**.
 1. En la ventana emergente, ingresa el nombre, la ruta y, opcionalmente, una categoría padre.
 
-Cuando asignas una entrada a una categoría, Modyo agrega la ruta completa de la categoría, incluidas sus categorías padre, entre la ruta de la [página de contenido](/es/platform/channels/pages#pagina-de-contenido) y el identificador de la entrada. Esto solo ocurre si la página de contenido tiene activa la opción **Usar categorías**, que viene desactivada. Por ejemplo:
+Cuando asignas una entrada a una categoría, Modyo agrega la ruta completa de la categoría, incluidas sus categorías padre, entre la ruta de la [página de contenido](/es/platform/channels/pages#pagina-de-contenido) y el identificador de la entrada. Esto solo ocurre si la página de contenido tiene activa la opción **Usar categorías**, que viene desactivada (revisa [URLs con categorías](/es/platform/channels/pages.html#urls-con-categorias)). Por ejemplo:
 
 Una entrada con URL: test.modyo.com/blog/visita-chile y categoría ‘travel’, ahora sería test.modyo.com/blog/travel/visita-chile.
 

@@ -4,17 +4,17 @@ search: true
 
 # WebHooks
 
-The platform also allows the use of Webhooks for certain specific events within your account. To do this, they must be enabled and configured from the Webhooks section in the account settings.
+The platform also allows the use of Webhooks for certain specific events within your account. To do this, configure them from the **Webhooks** section of the account settings.
 
 A webhook is an automatic _POST_ action to a given URL with certain information.
 
-To enable them, you must check the top of the page and then proceed to create all the webhooks you want.
+There's no general option to turn webhooks on: each one has its own **Enabled** switch, which is on when you create it. See [Enable or disable a webhook](#enable-or-disable-a-webhook).
 
 Webhooks can be created from actions of apps, spaces, or realms. The **Context type** you pick defines which triggers the **Trigger (Log types)** selector offers you: every context has its own catalog and no trigger is available in all of them.
 
 When creating a webhook, you must have the URL to which you want to send the information, pick the **Context type**, narrow the **Context** down to one app, space, or realm, or leave **All** to listen to every one of that type, select one or more triggers in **Trigger (Log types)**, since the selector accepts several, and then save the changes.
 
-After this, you will be able to see all active webhooks in the list.
+After this, you will see the webhook in the list, which shows all webhooks, whether they're enabled or not.
 
 :::warning Warning 
 In the version 10.1.0, realm webhooks are added for end-user events. If you were using these in previous versions, these Webhooks must be recreated within the realm.
@@ -40,77 +40,84 @@ To create a webhook, follow these steps:
 The value in the `trigger_uid` column is what travels in the payload's `trigger_uid` field, so it is the data your endpoint uses to tell one trigger from another.
 :::
 
+For example, to have an external system update its copy of the content every time an entry of a space is published, create a webhook with **Space** in **Context type**, that space in **Context**, and **Entry published** in **Trigger (Log types)**. Each notification carries the entry's UUID in `value_1`, its type's UID in `value_2`, and the space's UID in `value_3`.
+
 The triggers of the **App** context type are:
 
-| Trigger | `trigger_uid` |
-| --- | --- |
-| Page created | `layout_page_created_log` |
-| Page deleted | `layout_page_deleted_log` |
-| Page published | `layout_page_published_log` |
-| Page unpublished | `layout_page_unpublished_log` |
-| Page updated | `layout_page_updated_log` |
-| Menu approved | `menu_approved_log` |
-| Menu published | `menu_published_log` |
-| Menu sent to review | `menu_sent_to_review_log` |
-| Menu updated | `menu_updated_log` |
-| App created | `site_created_log` |
-| App deleted | `site_deleted_log` |
-| App disabled | `site_disabled_log` |
-| App enabled | `site_enabled_log` |
-| App draft | `site_draft_log` |
-| App updated | `site_updated_log` |
-| Template approved | `site_template_approved_log` |
-| Templates sent to review | `site_template_sent_to_review_log` |
-| Template updated | `site_template_updated_log` |
-| Template published | `site_template_published_log` |
-| Widget approved | `widget_definition_approved_log` |
-| Widget Cloned | `widget_definition_cloned_log` |
-| Widget Created | `widget_definition_created_log` |
-| Widget Published | `widget_definition_published_log` |
-| Widget Restored | `widget_definition_restored_log` |
-| Widget sent to review | `widget_definition_sent_to_review_log` |
-| Widget unpublished | `widget_definition_unpublished_log` |
-| Widget Updated | `widget_definition_updated_log` |
+| Trigger | `trigger_uid` | Fires when |
+| --- | --- | --- |
+| Page created | `layout_page_created_log` | A page is created. |
+| Page deleted | `layout_page_deleted_log` | A page is deleted. |
+| Page published | `layout_page_published_log` | A page is published, including when its scheduled publication takes effect. |
+| Page unpublished | `layout_page_unpublished_log` | A page is unpublished. |
+| Page updated | `layout_page_updated_log` | Changes to a page are saved, including changes to its widgets and variables. |
+| Menu approved | `menu_approved_log` | A menu is approved in team review, including when its approval is forced. |
+| Menu published | `menu_published_log` | — |
+| Menu sent to review | `menu_sent_to_review_log` | A menu is sent to review. |
+| Menu updated | `menu_updated_log` | Changes to a menu are saved. |
+| App created | `site_created_log` | — |
+| App deleted | `site_deleted_log` | The deletion of an app finishes. |
+| App disabled | `site_disabled_log` | — |
+| App enabled | `site_enabled_log` | — |
+| App draft | `site_draft_log` | — |
+| App updated | `site_updated_log` | Changes to the app are saved, such as its settings or its status. |
+| Template approved | `site_template_approved_log` | A template is approved in team review, including when its approval is forced. |
+| Templates sent to review | `site_template_sent_to_review_log` | A template is sent to review. |
+| Template updated | `site_template_updated_log` | Changes to a template are saved. |
+| Template published | `site_template_published_log` | A template is published, including when its scheduled publication takes effect. |
+| Widget approved | `widget_definition_approved_log` | A widget is approved in team review, including when its approval is forced. |
+| Widget Cloned | `widget_definition_cloned_log` | A widget is cloned. |
+| Widget Created | `widget_definition_created_log` | A widget is created. |
+| Widget Published | `widget_definition_published_log` | A widget is published, including when its scheduled publication takes effect. |
+| Widget Restored | `widget_definition_restored_log` | — |
+| Widget sent to review | `widget_definition_sent_to_review_log` | A widget is sent to review. |
+| Widget unpublished | `widget_definition_unpublished_log` | A widget is unpublished. |
+| Widget Updated | `widget_definition_updated_log` | Changes to a widget are saved. |
+
+The triggers with "—" in "Fires when" appear in the **Trigger (Log types)** selector, but no platform action records them today, so a webhook that listens only to those triggers receives no notifications. To find out when an app is enabled or disabled, use **App updated**.
 
 Signing in, signing out, and profile updates are recorded in the activity, but they are not triggers of this context. If you need your end users' session events, create the webhook from the realm.
 
 The triggers of the **Space** context type are:
 
-| Trigger | `trigger_uid` |
-| --- | --- |
-| Category created | `category_created_log` |
-| Category deleted | `category_deleted_log` |
-| Category updated | `category_updated_log` |
-| Entry approved | `entry_approved_log` |
-| Entry created | `entry_created_log` |
-| Entry published | `entry_published_log` |
-| Entry sent to review | `entry_sent_to_review_log` |
-| Entry unpublished | `entry_unpublished_log` |
-| Entry updated | `entry_updated_log` |
-| Space created | `space_created_log` |
-| Space updated | `space_updated_log` |
-| Type created | `type_created_log` |
-| Type deleted | `type_deleted_log` |
-| Type updated | `type_updated_log` |
-| Type sent to reindex | `type_reindex_log` |
-| Reindex of type canceled | `type_cancel_reindex_log` |
-| Asset created | `asset_created_log` |
-| Asset updated | `asset_updated_log` |
+| Trigger | `trigger_uid` | Fires when |
+| --- | --- | --- |
+| Category created | `category_created_log` | A category is created. |
+| Category deleted | `category_deleted_log` | A category is deleted. |
+| Category updated | `category_updated_log` | Changes to a category are saved. |
+| Entry approved | `entry_approved_log` | An entry is approved in team review, including when its approval is forced. |
+| Entry created | `entry_created_log` | An entry is created. |
+| Entry published | `entry_published_log` | An entry is published, including when its scheduled publication takes effect. |
+| Entry sent to review | `entry_sent_to_review_log` | An entry is sent to review. |
+| Entry unpublished | `entry_unpublished_log` | An entry is unpublished. |
+| Entry updated | `entry_updated_log` | Changes to an entry are saved. |
+| Space created | `space_created_log` | A space is created. Only a webhook with **All** in **Context** receives it, because the new space cannot be picked yet. |
+| Space updated | `space_updated_log` | Changes to the space settings are saved. |
+| Type created | `type_created_log` | A type is created. |
+| Type deleted | `type_deleted_log` | A type is deleted. |
+| Type updated | `type_updated_log` | Changes to a type are saved. |
+| Type sent to reindex | `type_reindex_log` | A reindex of a type is requested. |
+| Reindex of type canceled | `type_cancel_reindex_log` | The ongoing reindex of a type is canceled. |
+| Asset created | `asset_created_log` | An asset is uploaded. |
+| Asset updated | `asset_updated_log` | Changes to an asset are saved. |
 
+**Asset created** and **Asset updated** are recorded everywhere in the account where assets are uploaded or edited. If you pick a space in **Context**, the webhook only receives the ones from that space; with **All**, it receives the ones from the whole account.
 
 The triggers of the **Realm** context type are:
 
-| Trigger | `trigger_uid` |
-| --- | --- |
-| User created | `user_created_log` |
-| User updated | `user_updated_log` |
-| User enabled | `user_enabled_log` |
-| User disabled | `user_disabled_log` |
-| User deleted | `user_deleted_log` |
+| Trigger | `trigger_uid` | Fires when |
+| --- | --- | --- |
+| User created | `user_created_log` | A realm user is created from the admin panel, a new user is created when invited to an origination with the **Invite** button, or an end user signs up or signs in for the first time with an identity provider. |
+| User updated | `user_updated_log` | A realm user's data is updated from the admin panel, or the end user edits their profile. |
+| User enabled | `user_enabled_log` | A realm user is enabled individually from the admin panel, or the end user activates their account with the activation link. |
+| User disabled | `user_disabled_log` | A realm user is disabled individually from the admin panel. |
+| User deleted | `user_deleted_log` | A realm user is deleted from the admin panel, or the end user deletes their account. |
 
 :::warning Attention
-These five triggers are the only ones the **Realm** context type offers from **Settings** > **Webhooks**, and they cover the user management your team does. They are not the same ones you see in **Realm Settings** > **Webhooks**, which listens to the realm's end-user events and does not include **User disabled**. If you need both groups of events, create one webhook in each place.
+These five triggers are the only ones the **Realm** context type offers from **Settings** > **Webhooks**. They are not the same ones you see in **Realm Settings** > **Webhooks**, which listens to the realm's end-user events and does not include **User disabled**. If you need both groups of events, create one webhook in each place.
 :::
+
+When the end user performs the action from the site, such as signing up or editing their profile, the notification arrives with the compact payload described in [Create a Realm Webhook](#create-a-realm-webhook), not with the full log of the [Payload example](#payload-example). The same happens with **User created** when the new user is created by inviting them to an origination with the [**Invite**](/en/platform/customers/origination.html#invite-users) button, even though your team performs that action from the admin panel.
 
 ### Payload example
 
@@ -118,9 +125,9 @@ These five triggers are the only ones the **Realm** context type offers from **S
 {
    "id":1552,
    "account_id":2,
+   "automated":false,
    "site_id":null,
    "user_id":2,
-   "type":null,
    "value_1":"6111a767-71dc-485c-bea3-80229edf7450",
    "value_2":"the-new-type",
    "value_3":"space-test",
@@ -132,7 +139,6 @@ These five triggers are the only ones the **Realm** context type offers from **S
       "title":"test entries (6111a767-71dc-485c-bea3-80229edf7450)"
    },
    "created_at":"2021-08-13T17:08:46.000Z",
-   "user_type":"AdminUser",
    "space_id":1,
    "log_type_id":262,
    "realm_id":null,
@@ -193,7 +199,7 @@ This form has no **Context type** or **Context** selectors: the webhook is alway
 :::
 
 :::tip Tip
-The same trigger can reach you in two shapes. When the end user performs the action from the site, the payload is compact and carries the event in `e_c` and `e_a`. When an administrator performs it from the admin panel, or the platform performs it on its own, the payload carries the full log, with `trigger_uid`, `trigger_entity`, and the event detail inside the `options` block. Keep your endpoint ready for both.
+The same trigger can reach you in two shapes. When the end user performs the action from the site, the payload is compact and carries the event in `e_c` and `e_a`. When an administrator performs it from the admin panel, or the platform performs it on its own, the payload carries the full log, with `trigger_uid`, `trigger_entity`, and the event detail inside the `options` block. The exception is **User created** when the new user is created by inviting them to an origination with the **Invite** button: even though an administrator does it, it arrives with the compact payload. Keep your endpoint ready for both.
 :::
 
 :::tip Origination identifiers in the payload
@@ -390,12 +396,16 @@ The **Status** column of the webhook list shows whether each one is **Active**, 
 
 ### Test a webhook
 
-In the webhook actions, in the list, click **Send test notification**. The platform sends a single POST to the webhook URL with dummy data of the first configured trigger and with the same headers as a real delivery, and shows you the result:
+In the webhook actions, in the list, click **Send test notification**. The platform sends a single POST to the webhook URL with dummy data of the first configured trigger that's still available and with the same headers as a real delivery, and shows you the result:
 
 - If your endpoint answers with a 2xx code, you see **Test notification sent**.
 - If it answers with another code, you see **The endpoint answered with HTTP status** followed by the code, and if the communication fails, the reason, for example **The endpoint did not answer in time**.
 
 The test notification isn't recorded in the [delivery log](#delivery-log), carries a different `webhook-id` on each test, and is sent even if the webhook is disabled.
+
+The test always arrives with the full log shape of the [payload example](#payload-example) and with dummy values, for example `id`, `account_id`, and `user_id` set to `0`, and `value_1`, `value_2`, and `value_3` holding those same texts. This includes end-user event triggers, which can arrive with the compact payload in real deliveries, so the test doesn't help you validate how your endpoint processes that shape.
+
+If none of the webhook triggers is still available, the test isn't sent and you see **None of the webhook triggers is available anymore, so no test notification was sent**.
 
 ### Notification delivery
 
@@ -465,10 +475,10 @@ To see deliveries you need permission to view webhooks, and to redeliver them, t
 
 - **Pending**: The delivery is waiting to be sent.
 - **In flight**: Modyo is sending the notification.
-- **Scheduled**: An attempt failed and the delivery is waiting for its next retry. The **Next attempt** column shows when.
+- **Scheduled**: An attempt failed and the delivery is waiting for its next retry. The **Next attempt** column shows when. If an attempt is cut off before it finishes, the delivery also goes back to this status, with the reason **The attempt was interrupted before it finished**.
 - **Delivered**: Your endpoint answered with a 2xx code.
 - **Failed**: Your endpoint answered with an error that isn't retried, or the webhook URL or one of its headers isn't valid.
-- **Exhausted**: All attempts were made without success.
+- **Exhausted**: All attempts were made without success, or its next attempt fell more than about 18 hours behind schedule, by default, without being made. In that case, **Last result** shows **The delivery expired before it could be sent** and that delivery doesn't count toward the webhook becoming [**Degraded**](#degraded-webhooks).
 - **Unrecoverable**: The event or its payload no longer exists, so the delivery can't be redelivered.
 - **Canceled**: The webhook was disabled or deleted before the delivery was completed.
 
