@@ -179,7 +179,7 @@ Antes de desplegar tu aplicación Dynamic Framework a producción, usa este chec
 
 ### Específico de Modyo
 
-- [ ] **Nombre del widget** y metadata correctamente configurados en `.modyo/config.json`
+- [ ] **Nombre del widget** y metadata correctamente configurados en `MODYO_WIDGET_NAME` del archivo `.modyo` y en `widget.manifest.json`
 - [ ] **Variables Liquid** probadas con valores de producción
 - [ ] **Paths de assets** resuelven correctamente en contexto de Modyo
 - [ ] **Preview probado** en Modyo antes de publicar
