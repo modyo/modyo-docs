@@ -86,14 +86,19 @@ Este límite se define para toda la instalación de Modyo y aplica a todas sus c
 
 Dentro del versionado hay dos acciones que te permiten interactuar con los respaldos: resetear y rollback. Por defecto, el modal de diferencias muestra la versión publicada a la izquierda, y la versión editable a la derecha. Puedes cambiar qué versiones comparar, cambiando los valores en los selectores de versiones en la parte superior del modal.
 
-Sigue estos pasos para revertir a una versión publicada en una Entrada:
+Sigue estos pasos para hacer rollback a un respaldo en una Entrada:
 
 1. Desde Modyo Platform, expande Content y selecciona Espacios.
 1. Selecciona tu Espacio y después haz click en la Entrada que quieres versionar.
 1. Haz click en **Diferencias**.
-1. En el modal que aparece, selecciona la versión que quieras hacer rollback y después haz click en **Rollback a esta versión**.
+1. En el modal que aparece, elige en el selector de la izquierda el respaldo al que quieres volver y después haz click en **Rollback a esta versión**.
 
-Cuando se aplica alguna de las acciones, siempre se toma la versión seleccionada a la izquierda, de tal forma que si se resetea, se llevará la versión de la izquierda a la versión editable, y si se hace rollback, se llevará la versión de la izquierda a la versión publicada.
+Cuando se aplica alguna de las acciones, siempre se toma la versión seleccionada a la izquierda, de tal forma que si se resetea, se llevará la versión de la izquierda a la versión editable, y si se hace rollback, se llevará la versión de la izquierda a la versión publicada. Antes de aplicar cualquiera de las dos, Modyo te pide confirmar.
+
+Las acciones que aparecen dependen de la versión que elijas a la izquierda:
+
+- **Resetear a esta versión** aparece para cualquier versión que no sea la editable, por ejemplo la versión publicada o un respaldo. Los [widgets CLI](/es/platform/channels/widgets.html#widgets-cli) son la excepción: no puedes usar **Resetear a esta versión** para devolverlos a una versión anterior, y para recuperar una versión anterior del código tienes que volver a desplegarla desde tu repositorio.
+- **Rollback a esta versión** aparece solo cuando la versión de la izquierda es un respaldo. En el selector, los respaldos se identifican por una fecha y hora, mientras que las otras versiones aparecen como **Versión actualmente publicada** y **Versión editable**. En una Entrada con una publicación programada, el selector de la izquierda también muestra **Versión programada**, sobre la que puedes usar **Resetear a esta versión**.
 
 :::tip Módulos con soporte
 El versionado se puede realizar en los siguientes módulos:
@@ -104,22 +109,24 @@ El versionado se puede realizar en los siguientes módulos:
 
 ### Resetear
 
-El reset es una forma para restaurar el área de trabajo.
-La acción de Reset toma la versión seleccionada en el panel izquierdo y la copia sobre la Versión Editable.
-Resultado: Se descartan todos los cambios actuales en los que estés trabajando y tu área de trabajo se sincroniza con la versión de referencia.
-Uso: Ideal cuando deseas "limpiar" tu borrador y comenzar de nuevo basándote en un estado anterior.
+El reset es una forma de restaurar tu área de trabajo. Toma la versión seleccionada a la izquierda y la copia sobre la versión editable.
+
+- **Resultado**: se descartan los cambios en los que estabas trabajando y la versión editable queda igual a la versión elegida. La versión publicada y los respaldos no cambian, por lo que el sitio no se ve afectado.
+- **Uso**: ideal cuando deseas "limpiar" tu borrador y comenzar de nuevo desde un estado anterior. Para que ese contenido llegue al sitio, publica la versión editable como cualquier otro cambio.
 
 ### Rollback
 
-El rollback sirve para restaurar la versión publicada.
-La acción de Rollback toma la versión seleccionada en el panel izquierdo y la envía directamente a la Versión Publicada, sin modificar tu área de trabajo actual.
-Resultado: El contenido que ven los usuarios finales cambia instantáneamente. Tu versión editable permanece intacta, permitiéndote seguir trabajando en ella sin interrupciones.
-Uso: Ideal para correcciones de emergencia en el sitio en vivo sin perder el progreso de tus ediciones actuales.
+El rollback sirve para restaurar la versión publicada. Toma el respaldo seleccionado a la izquierda y lo convierte directamente en la versión publicada, sin modificar tu área de trabajo.
 
-| Acción | ¿Qué se sobreescribe? | Impacto en el sitio publicado | Caso de uso |
-|--------------|--------------|--------------|--------------|
-| Reset | La Versión Editable | Ninguno | Solo afecta tu área de trabajo | Descartar cambios locales para volver a la última versión estable |
-| Rollback |La Versión Publicada | Inmediato | El sitio web se actualiza | Revertir un error en producción usando una versión previa |
+- **Resultado**: el contenido que ven los usuarios finales cambia de inmediato. La versión que estaba publicada pasa a ser el respaldo más reciente y tu versión editable permanece intacta, por lo que puedes seguir trabajando en ella sin interrupciones.
+- **Uso**: ideal para correcciones de emergencia en el sitio en vivo sin perder el progreso de tus ediciones actuales.
+
+### Diferencias entre Reset y Rollback
+
+| Acción | Disponible sobre | ¿Qué se sobreescribe? | Impacto en el sitio publicado | Caso de uso |
+|--------|------------------|-----------------------|-------------------------------|-------------|
+| Reset | Cualquier versión distinta de la editable | La versión editable | Ninguno: solo afecta tu área de trabajo | Descartar cambios locales para volver a una versión anterior |
+| Rollback | Solo respaldos | La versión publicada | Inmediato: el sitio web se actualiza | Revertir un error en producción usando una versión previa |
 
 
 :::tip Permisos
@@ -127,6 +134,24 @@ Uso: Ideal para correcciones de emergencia en el sitio en vivo sin perder el pro
 - Para hacer rollback, en Channels necesitas el permiso de edición o de revisión del tipo de elemento (**Editar Páginas** o **Revisar Páginas**, **Editar Menús** o **Revisar Menús**, **Editar Widgets** o **Revisar Widgets**, **Editar Plantillas** o **Revisar Plantillas**). En Content necesitas **Revisar Entradas**.
 - En la pantalla de [Revisión y publicación conjunta](/es/platform/channels/sites#revision-y-publicacion-conjunta) de una aplicación web, el rollback solo está disponible con **Administrar Sincronizaciones** o **Gestionar Canales**.
 - En los snippets globales, resetear y hacer rollback requieren **Administrar Snippets Globales** o **Gestionar Canales**.
+:::
+
+#### Ejemplo
+
+Imagina una página que publicaste tres veces, con los contenidos A, B y C, en ese orden. Después de la última publicación seguiste editándola, y tus cambios en curso, D, aún no están publicados. La tabla muestra qué contiene cada versión en ese punto de partida y después de aplicar cada acción sobre el respaldo B:
+
+| Versión | Estado inicial | Tras resetear al respaldo B | Tras hacer rollback al respaldo B |
+|---------|----------------|-----------------------------|-----------------------------------|
+| Editable | D, tus cambios en curso | B, una copia del respaldo; D se descarta | D, sin cambios |
+| Publicada | C | C; el sitio no cambia | B; el sitio muestra B de inmediato |
+| Respaldos | B y A | B y A | C y A |
+
+- **Reset al respaldo B**: la versión editable pasa a contener una copia de B y tus cambios D se pierden. El sitio sigue mostrando C y los respaldos no cambian. Para que B vuelva al sitio, publica la versión editable: C pasa a los respaldos y B queda como versión publicada.
+- **Rollback al respaldo B**: B pasa a ser la versión publicada y el sitio la muestra de inmediato. C, que estaba publicada, pasa a ser el respaldo más reciente, y B deja de aparecer entre los respaldos porque ahora es la versión publicada. Tus cambios D siguen en la versión editable.
+- **Reset a la versión publicada**: si solo quieres descartar tus cambios D, elige **Versión actualmente publicada** a la izquierda y haz clic en **Resetear a esta versión**. La versión editable vuelve a contener C.
+
+:::warning Publicar después de un rollback
+El rollback no modifica la versión editable. Si después publicas la versión editable, su contenido reemplaza en el sitio al respaldo que restauraste con el rollback.
 :::
 
 ### Locks
