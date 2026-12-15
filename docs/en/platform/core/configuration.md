@@ -20,6 +20,8 @@ The general options for a Modyo Platform account are:
 
 :::tip Time Zone
 If the time zone you choose is subject to time changes, these will be automatically reflected when the time changes in the selected zone or country.
+
+The values of entry [Date](/en/platform/content/types.html#date) fields can have different offsets if they fall on either side of a time change.
 :::
 
 To save these options, click **Save**.

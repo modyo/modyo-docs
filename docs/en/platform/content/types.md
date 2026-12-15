@@ -237,6 +237,12 @@ Use this field to add a date and time picker. The value is stored with both, so 
 - **From**: Set the earliest date you can choose.
 - **Till**: Set the latest date you can choose.
 
+The API, the SDKs, and Liquid deliver the value in ISO 8601 format, with a UTC offset. The offset doesn't change the moment the date represents, but it can differ between dates in the same entry or across items of the same [Group](#group). For example, if the [account's time zone](/en/platform/core/configuration.html#general-configuration) observes daylight saving time, like the Santiago, Chile time zone, dates on either side of the change can be delivered with the offset in effect on their day: a March date as `2026-03-20T10:00:00.000-03:00` and a May date as `2026-05-20T10:00:00.000-04:00`.
+
+:::tip Different offsets in the same entry
+Two dates with different offsets aren't an error. To compare them, sort them, or display them in another time zone, use the full value, including its offset, instead of reading only the date and time. Don't use the offset to work out the account's time zone either.
+:::
+
 ### Location
 
 Use this field to select one or more geographical addresses, based on the fields in Google Maps. A single Location field stores an ordered list of locations: add as many as you need and use **Delete location** to remove one from the list. The order you leave them in is the order delivered by the API and the SDKs.

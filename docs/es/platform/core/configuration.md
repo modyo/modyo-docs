@@ -20,6 +20,8 @@ Las opciones generales de una cuenta en Modyo Platform son:
 
 :::tip Zona Horaria
 Si la zona horaria que eliges está sujeta a cambios de horarios, estos se reflejarán automáticamente cuando cambie el horario en la zona o el país seleccionado.
+
+Los valores de los campos [Fecha](/es/platform/content/types.html#fecha) de las entradas pueden tener desfases distintos si quedan a cada lado de un cambio de horario.
 :::
 
 Para guardar estas opciones, haz click en **Guardar**.
