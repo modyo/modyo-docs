@@ -6,11 +6,11 @@ search: true
 
 The Modyo Command Line Interface (CLI) lets you develop your site's [widgets](/en/platform/channels/widgets.html) in your local environment, preview them inside the site, and deploy them to the site or stage you choose, without writing the code in the panel.
 
-This page describes that flow from Channels. CLI installation, `.env` file configuration, and the full command and option reference are in [Modyo CLI](/en/platform/tools/cli.html).
+This page describes that flow from Channels. CLI installation, `.modyo` file configuration, and the full command and option reference are in [Modyo CLI](/en/platform/tools/cli.html).
 
 ## Before you start
 
-- Install the CLI and prepare your project's `.env` file following [Environment Configuration](/en/platform/tools/cli.html#environment-configuration).
+- Install the CLI and prepare your project's `.modyo` file following [Environment Configuration](/en/platform/tools/cli.html#environment-configuration).
 - Identify the target site or stage: its ID or host are the values you use in `MODYO_SITE_ID` or `MODYO_SITE_HOST`.
 - Use the access token of a user who is a member of that site with a role that includes the **Create Widgets CLI** permission, such as **Site Developer CLI**. If the role doesn't include that permission, the platform rejects the push even if the token is valid.
 

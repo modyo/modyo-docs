@@ -179,7 +179,7 @@ Before deploying your Dynamic Framework application to production, use this chec
 
 ### Modyo-Specific
 
-- [ ] **Widget name** and metadata correctly configured in `.modyo/config.json`
+- [ ] **Widget name** and metadata correctly configured in `MODYO_WIDGET_NAME` of the `.modyo` file and in `widget.manifest.json`
 - [ ] **Liquid variables** tested with production values
 - [ ] **Asset paths** resolve correctly in Modyo context
 - [ ] **Preview tested** in Modyo before publishing

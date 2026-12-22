@@ -48,7 +48,8 @@ mi-primera-app/
 │   └── styles/              # Estilos personalizados
 ├── public/
 │   └── index.html           # HTML template
-├── .env                     # Variables de entorno
+├── .env                     # Variables de entorno de Vite
+├── .modyo                   # Configuración de Modyo CLI
 └── package.json             # Configuración
 ```
 
@@ -489,12 +490,13 @@ npm run dev
 
 ### 1. Configurar Entorno
 
-Crea un archivo `.env` con tus credenciales de Modyo:
+Crea un archivo `.modyo` en la raíz del proyecto con tus credenciales de Modyo:
 
 ```bash
-# .env
+# .modyo
 MODYO_ACCOUNT_URL=https://tu-cuenta.modyo.cloud
 MODYO_TOKEN=tu-api-token
+MODYO_WIDGET_NAME=nombre-de-tu-widget
 # Usa MODYO_SITE_HOST o MODYO_SITE_ID (no ambos)
 MODYO_SITE_HOST=tu-site-host
 # MODYO_SITE_ID=123  # Preferido: funciona con stages del sitio
