@@ -121,7 +121,7 @@ If you have problems with keyboard codes when editing the CSS, click on the keyb
 
 Modyo allows you to configure the sending address and the appearance of the emails you send to users in the realm.
 
-To modify the address of the sender who sends your email, enter the address in the **"Default Email"** field and click the **Save** button.
+To modify the address of the sender who sends your email, enter the address in the **Default email sender** field and click the **Save** button. The automated emails described in this section, such as the activation, welcome, or password recovery emails, come from that address, with the site name or, if there is no associated site, the account name as the sender name. [Mailing campaigns](/en/platform/customers/messaging.html#mailing-campaigns) also use this address when their **Reply to email** field is left blank. If you want to send from an address on your own domain, see [Use your own domain in the default email sender](#use-your-own-domain-in-the-default-email-sender).
 
 Here you can also enable, disable and customize the sending of automated emails in response to specific actions taken by users. To enable or disable sending an email, click the Enabled/Disabled button next to each function and click the Save button.
 
@@ -139,6 +139,22 @@ Here you can also enable, disable and customize the sending of automated emails 
 **Custom footer**: Allows you to customize the footer of all the emails mentioned above.
 
 To enable or disable sending an email, click the Enabled/Disabled button next to each function and click the **Save** button.
+
+#### Use your own domain in the default email sender
+
+When you create a realm, the **Default email sender** field comes with the Modyo platform's sending address. You can replace it with an address on your own domain, for example `notifications@yourcompany.com`, so users receive the automated emails in this section and mailing campaigns from your brand.
+
+Sending domains require prior validation at the DNS level, as described in [Mailing/SMS](/en/connect/infrastructure/email-sms.html). The Modyo team coordinates that validation, so follow these steps:
+
+1. Create a ticket in the [Modyo Support Center](https://support.modyo.com) stating the domain you want to use as the sender and the realm where you'll configure it.
+2. Complete the domain validation with the Modyo team.
+3. Once the domain is validated, enter the address in the **Default email sender** field and click the **Save** button.
+
+::: warning Warning
+When you save, Modyo only checks that the value has a valid email format. It doesn't verify that the domain is validated for sending, so it accepts the address and starts using it right away as the sender of the automated emails and mailing campaigns. Validate the domain before you change the address.
+:::
+
+In trial accounts, the **Default email sender** field isn't editable.
 
 #### Personalize emails
 
