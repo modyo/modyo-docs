@@ -51,7 +51,7 @@ After a division, you will be able to see the options to modify the redirect aft
 - **Enable segmentation**: If the form is private (only registered users can answer it), you can select a set of users who can answer the form using segments. To learn more, go to [Segments](/en/platform/customers/segments)
 
 :::warning Attention
-In case of a public form, users who do not have an active session in Modyo, will see three required fields at the top of the form: First Name, Last Name, and Email. If the realm doesn't use the email as the username, they will also see a fourth required field for the username, with the label the realm has configured. While any of these fields is empty or the email is not valid, the submit button stays disabled. Once they submit the form, a user will be created with those values, and then the response will be associated with that user.
+In case of a public form, users who do not have an active session in Modyo, will see three required fields at the top of the form: First Name, Last Name, and Email. If the realm doesn't use the email as the username, they will also see a fourth required field for the username, with the [label](/en/platform/customers/settings.html#username-label) the realm has configured. While any of these fields is empty or the email is not valid, the submit button stays disabled. Once they submit the form, a user will be created with those values, and then the response will be associated with that user.
 :::
 
 :::warning Attention

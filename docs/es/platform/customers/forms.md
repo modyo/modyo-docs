@@ -51,7 +51,7 @@ Luego de una división podrás ver las opciones para modificar la redirección l
 - **Habilitar segmentación**: Si el formulario es privado (solo usuarios registrados lo pueden contestar), podrás seleccionar un conjunto de usuarios que puedan contestar el formulario haciendo uso de los segmentos. Para aprender más dirígete a [Segmentos](/es/platform/customers/segments)
 
 :::warning Atención
-En caso de ser un formulario público, los usuarios que no tienen una sesión activa en Modyo verán tres campos obligatorios en la parte superior del formulario: Nombre, Apellido y Correo. Si el reino no usa el correo electrónico como nombre de usuario, verán además un cuarto campo obligatorio para el nombre de usuario, con la etiqueta que el reino tenga configurada. Mientras alguno de estos campos esté vacío o el correo no sea válido, el botón de envío queda deshabilitado. Una vez que envíen el formulario, se creará un usuario con esos valores y luego la respuesta será asociada a ese usuario.
+En caso de ser un formulario público, los usuarios que no tienen una sesión activa en Modyo verán tres campos obligatorios en la parte superior del formulario: Nombre, Apellido y Correo. Si el reino no usa el correo electrónico como nombre de usuario, verán además un cuarto campo obligatorio para el nombre de usuario, con la [etiqueta](/es/platform/customers/settings.html#etiqueta-de-nombre-de-usuario) que el reino tenga configurada. Mientras alguno de estos campos esté vacío o el correo no sea válido, el botón de envío queda deshabilitado. Una vez que envíen el formulario, se creará un usuario con esos valores y luego la respuesta será asociada a ese usuario.
 :::
 
 :::warning Atención

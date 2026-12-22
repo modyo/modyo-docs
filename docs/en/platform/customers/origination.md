@@ -1278,7 +1278,7 @@ You can invite users to enter information in an origination with the **Invite** 
 - **Name**: The first name of the user who will use the origination.
 - **Last Name**: The last name of the user.
 - **Email**: The user's email address, where they will receive the invitation to access the origination.
-- The fields that depend on the realm's sign-up settings: **Second last name**, **Phone number**, **Birthday**, and **Gender**, when the realm has them enabled, and the username, with the label the realm defines, when the realm doesn't use the email as the username. The username is always mandatory; the others, when the realm requires them at sign-up.
+- The fields that depend on the realm's sign-up settings: **Second last name**, **Phone number**, **Birthday**, and **Gender**, when the realm has them enabled, and the username, with the [label the realm defines](/en/platform/customers/settings.html#username-label), when the realm doesn't use the email as the username. The username is always mandatory; the others, when the realm requires them at sign-up.
 - The user's active [custom fields](/en/platform/customers/settings.html#custom-fields). The required ones are mandatory.
 - **Assign submission to**: The administrator, the whole group of administrators, or the administrator within a group who will manage this submission. If you leave it empty, the origination's **Default submission assignee** applies and, if it has none, the submission remains unassigned. If the origination has the **Assign each submission to the person who creates its invitation** option enabled, the field behaves differently: see [Assign the submission to the inviter](#assign-the-submission-to-the-inviter).
 

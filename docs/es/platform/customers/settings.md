@@ -34,6 +34,7 @@ Antes de habilitar la opción de deshabilitar las credenciales de Modyo en el re
 - **Imagen de Avatar por defecto**: Imagen que se muestra en el avatar de los usuarios que no tienen una imagen personalizada.
 - **Soft login**: Habilita el ingreso con un código de un solo uso (OTP) en lugar de contraseña, y define su validez, el tiempo de espera para reenviarlo y los canales por los que se envía. Revisa el detalle en [Soft login](#soft-login).
 - **Formulario de registro**: Aquí puedes habilitar o deshabilitar diferentes atributos en el formulario de registro, como el segundo apellido, confirmación de correo electrónico, avatar de usuario, fecha de nacimiento, género y número de teléfono.
+- **Etiqueta de nombre de usuario**: Define con qué dato se identifican los usuarios al registrarse e iniciar sesión en el reino: su correo electrónico, que es la opción por defecto, o un nombre de usuario con la etiqueta que elijas. Revisa el detalle en [Etiqueta de nombre de usuario](#etiqueta-de-nombre-de-usuario).
 - **Eliminar reino**: Elimina el reino y todos sus stages. El reino desaparece del listado al confirmar y el borrado de sus datos continúa en segundo plano. Para confirmar la eliminación, debes ingresar el nombre completo del reino. Solo aparece si tienes el permiso **Administración General**, y no puedes usarlo mientras alguna aplicación web o espacio tenga seleccionado el reino o alguno de sus stages. En un stage, el botón se llama **Eliminar stage** y pide el **Nombre** completo del stage, por ejemplo **qa Clientes**. Revisa el detalle en [Eliminar un Reino](/es/platform/customers/realms.html#eliminar-un-reino) y [Eliminar un stage](/es/platform/customers/realms.html#eliminar-un-stage).
 
 
@@ -58,6 +59,25 @@ El usuario tiene 5 intentos para ingresar el código. Al superarlos, el código 
 
 :::warning Atención
 Si desactivas **Habilitar Soft login** mientras **Activación de la cuenta** está en **Activación por OTP**, al guardar el reino vuelve a **E-mail de activación** sin avisarte.
+:::
+
+
+### Etiqueta de nombre de usuario
+
+La etiqueta de nombre de usuario define con qué dato se identifican los usuarios del reino al registrarse e iniciar sesión. En la sección **Zona peligrosa** de **General** ves la etiqueta actual junto a **Etiqueta de nombre de usuario**. Para cambiarla, haz clic en **Cambiar la etiqueta del nombre de usuario** y elige una de estas opciones:
+
+- **Usar "Email"**: Es la opción por defecto. Los usuarios que se registran por su cuenta, desde un formulario público o con una invitación a una originación quedan con su correo electrónico como nombre de usuario, y las vistas de inicio de sesión y de ingreso con código piden el **Email**. El formulario de registro no pide un nombre de usuario aparte. Los usuarios que añades desde el panel quedan con el **Nombre de usuario** que escribas al crearlos, aunque no sea su correo electrónico.
+- **Usar otro**: Escribe en el campo de texto la etiqueta que quieres mostrar, por ejemplo **RUT** o **Número de cliente**, de hasta 255 caracteres. La etiqueta es obligatoria: si la dejas vacía, el cambio no se guarda. Con esta opción, el formulario de registro pide el nombre de usuario con esa etiqueta, además del correo electrónico, y las vistas de inicio de sesión y de ingreso con código piden el dato con esa etiqueta. En su perfil, el usuario ve su nombre de usuario con esa etiqueta, pero no lo puede editar.
+
+Para guardar, haz clic en **Cambiar la etiqueta del nombre de usuario** dentro de la ventana.
+
+Con **Usar otro**, los [formularios públicos](/es/platform/customers/forms.html#crear-formulario) y las [invitaciones a una originación](/es/platform/customers/origination.html#invitar-usuarios) también piden el nombre de usuario con esa etiqueta. Al [añadir un usuario](/es/platform/customers/users.html#anadir-un-usuario) desde el panel, el campo **Nombre de usuario** muestra entre paréntesis la etiqueta actual del reino.
+
+:::warning Atención
+Cambiar la etiqueta no modifica el nombre de usuario de los usuarios que ya existen, y puede afectar su inicio de sesión:
+
+- Si pasas de **Usar "Email"** a **Usar otro**, los usuarios que quedaron con su correo electrónico como nombre de usuario tienen que seguir ingresándolo aunque la vista de inicio de sesión pida el dato con la nueva etiqueta.
+- Si pasas de **Usar otro** a **Usar "Email"**, los usuarios cuyo nombre de usuario no es un correo electrónico tienen que seguir ingresándolo aunque la vista pida el **Email**, y no pueden pedir el código del [Soft login](#soft-login), porque el ingreso con código exige un correo electrónico válido.
 :::
 
 
