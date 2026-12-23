@@ -966,6 +966,44 @@ Las respuestas que creas en la vista previa son de prueba y quedan aparte de las
 Las respuestas de prueba se eliminan sin aviso en dos casos: al publicar la originación y, una vez por semana, las que llevan más de 7 días sin cambios.
 :::
 
+### Publicar cambios con respuestas en curso
+
+Puedes publicar una nueva versión del flujo aunque haya usuarios respondiéndolo. La publicación, inmediata o programada, no los interrumpe: siguen avanzando y guardando mientras se publica.
+
+La versión que usa cada respuesta depende de su [estado](#ciclo-de-vida-de-una-respuesta):
+
+- **No Iniciada** y **Pendiente**: usan siempre la última versión publicada, así que el usuario ve los cambios la próxima vez que carga una página del flujo.
+- **Completada** y **Cancelada**: conservan la versión con la que se cerraron, y los cambios que publiques después no las modifican.
+
+En las respuestas en curso, lo que el usuario ya respondió se conserva. Esto es lo que pasa según el cambio que publiques:
+
+| Cambio | Qué pasa en las respuestas en curso |
+|---|---|
+| Agregas una tarea | Queda pendiente y el progreso se recalcula. Al retomar el flujo, el usuario llega a la primera tarea que le falta, aunque la nueva esté antes de la tarea en la que iba. |
+| Agregas una pregunta a una tarea | La pregunta aparece vacía. Si el usuario ya había completado la tarea, sigue completada, aunque la pregunta nueva sea obligatoria. |
+| Mueves una tarea a otro paso | La tarea conserva sus respuestas y su estado. |
+| Eliminas una tarea o una pregunta | Lo que el usuario respondió en ella deja de mostrarse en el flujo, en el detalle de la respuesta, en las API y en Liquid, y la tarea eliminada deja de contar en el progreso. La plataforma no borra esos datos. Si más adelante vuelves a crear la tarea o la pregunta, es una nueva y empieza vacía. |
+| Eliminas una alternativa y la vuelves a crear con el mismo texto | Sigue seleccionada para quienes la habían elegido. |
+| Eliminas una tarea de [invitación](#invitacion) | Sus invitaciones dejan de ser válidas y los invitados pierden el acceso a la respuesta, aunque ya hubieran completado sus tareas. |
+
+Las revisiones de las tareas de [validación](#validacion) y las invitaciones de las tareas que siguen en el flujo se mantienen: el agente no tiene que volver a revisar lo que ya aprobó, y las invitaciones que ya enviaste siguen funcionando.
+
+Si un usuario tenía abierto el formulario de una tarea cuando publicaste, puede guardarlo igual, y se conserva lo que respondió en las preguntas que siguen en el flujo.
+
+:::tip Pedir un dato nuevo a todos los usuarios
+Para que también respondan los usuarios que ya completaron una tarea, agrega la pregunta en una tarea nueva. Si la agregas en la tarea que ya completaron, la plataforma no les pide volver a ella.
+:::
+
+:::warning Despublicar cancela las respuestas en curso
+Para cambiar un flujo no necesitas despublicarlo. Al despublicar una originación, la plataforma cancela en segundo plano todas sus respuestas **No Iniciada** y **Pendiente**, y volver a publicarla no las recupera. Al presionar **Despublicar**, te pide confirmar con el mensaje **Esta acción cancelará todas las respuestas en curso**. Si programas la despublicación, las respuestas se cancelan cuando se ejecuta.
+:::
+
+Si alguien publica o programa la originación mientras editas el flujo en otra ventana, tus cambios no se guardan y la plataforma muestra el mensaje **Esta versión ya no se puede editar porque se publicó o se programó. Recarga la página para editar la nueva versión.**
+
+:::tip Versiones anteriores a 10.2.4
+Hasta la versión 10.2.3, los usuarios no podían guardar sus respuestas mientras se publicaba la originación, no se podía volver a publicar hasta que terminara, y las respuestas de las preguntas eliminadas se borraban.
+:::
+
 ### Editar configuración de la originación
 
 Al seleccionar la opción **Editar** en el menú contextual de tu originación puedes editar sus propiedades.

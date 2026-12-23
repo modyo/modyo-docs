@@ -966,6 +966,44 @@ The submissions you create in the preview are test submissions and are kept apar
 Test submissions are deleted without notice in two cases: when you publish the origination and, once a week, those that have gone more than 7 days without changes.
 :::
 
+### Publish changes with submissions in progress
+
+You can publish a new version of the flow even if users are answering it. Publishing, whether immediate or scheduled, doesn't interrupt them: they keep moving forward and saving while it happens.
+
+The version each submission uses depends on its [status](#submission-lifecycle):
+
+- **Not started** and **Pending**: they always use the latest published version, so the user sees the changes the next time they load a page of the flow.
+- **Completed** and **Canceled**: they keep the version they were closed with, and the changes you publish later don't modify them.
+
+In submissions in progress, what the user already answered is kept. This is what happens depending on the change you publish:
+
+| Change | What happens to submissions in progress |
+|---|---|
+| You add a task | It is left pending and the progress is recalculated. When resuming the flow, the user lands on the first task they have left, even if the new one comes before the task they were on. |
+| You add a question to a task | The question appears empty. If the user had already completed the task, it stays completed, even if the new question is required. |
+| You move a task to another step | The task keeps its answers and its status. |
+| You delete a task or a question | What the user answered in it is no longer shown in the flow, in the submission details, in the APIs, or in Liquid, and the deleted task no longer counts toward the progress. The platform doesn't delete that data. If you create the task or the question again later, it is a new one and starts empty. |
+| You delete an alternative and create it again with the same text | It stays selected for those who had chosen it. |
+| You delete an [invitation](#invitation) task | Its invitations are no longer valid and the invited users lose access to the submission, even if they had already completed their tasks. |
+
+The reviews of [validation](#validation) tasks and the invitations of the tasks that remain in the flow are kept: the agent doesn't have to review again what they already approved, and the invitations you already sent keep working.
+
+If a user had the form of a task open when you published, they can still save it, and what they answered in the questions that remain in the flow is kept.
+
+:::tip Ask all users for new information
+To also get an answer from the users who already completed a task, add the question in a new task. If you add it to the task they already completed, the platform doesn't ask them to go back to it.
+:::
+
+:::warning Unpublishing cancels submissions in progress
+You don't need to unpublish a flow to change it. When you unpublish an origination, the platform cancels all of its **Not started** and **Pending** submissions in the background, and publishing it again doesn't recover them. When you press **Unpublish**, it asks you to confirm with the message **This action will cancel all submissions in course**. If you schedule the unpublish, the submissions are canceled when it runs.
+:::
+
+If someone publishes or schedules the origination while you are editing the flow in another window, your changes are not saved and the platform shows the message **This version can no longer be edited because it was published or scheduled. Reload the page to edit the new version.**
+
+:::tip Versions earlier than 10.2.4
+Up to version 10.2.3, users couldn't save their answers while the origination was being published, it couldn't be published again until it finished, and the answers to deleted questions were erased.
+:::
+
 ### Edit Origination Settings
 
 By selecting the **Edit** option in the context menu of your origination, you can edit its properties.

@@ -77,7 +77,7 @@ Como mecanismo de respaldo, al momento de publicar un elemento, Modyo genera y m
 Si deseas revisar una versión específica de un elemento, puedes acceder a las "Diferencias entre versiones" para ver los cambios realizados y revertirlos si es necesario.
 
 :::tip Versiones
-Por defecto, Modyo conserva hasta 20 respaldos de cada elemento, además de la versión publicada. Cuando un elemento ya tiene 20 respaldos, cada nueva publicación borra el más antiguo: por ejemplo, al hacer la publicación número 22 se borra el respaldo de la primera publicación del elemento.
+Por defecto, Modyo conserva hasta 20 respaldos de cada elemento, además de la versión publicada. Cuando un elemento ya tiene 20 respaldos, cada nueva publicación borra el más antiguo: por ejemplo, al hacer la publicación número 22 se borra el respaldo de la primera publicación del elemento. Las originaciones son la excepción: conservan todos sus respaldos.
 
 Este límite se define para toda la instalación de Modyo y aplica a todas sus cuentas.
 :::
