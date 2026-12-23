@@ -966,6 +966,44 @@ Las respuestas que creas en la vista previa son de prueba y quedan aparte de las
 Las respuestas de prueba se eliminan sin aviso en dos casos: al publicar la originación y, una vez por semana, las que llevan más de 7 días sin cambios.
 :::
 
+### Publicar cambios con respuestas en curso
+
+Puedes publicar una nueva versión del flujo aunque haya usuarios respondiéndolo. La publicación, inmediata o programada, no los interrumpe: siguen avanzando y guardando mientras se publica. La excepción son los cambios de vencimiento: si la cancelación automática está activa, publicarlos puede cancelar las respuestas que queden vencidas. Revisa [Configurar el vencimiento](#configurar-el-vencimiento).
+
+La versión que usa cada respuesta depende de su [estado](#ciclo-de-vida-de-una-respuesta):
+
+- **No Iniciada** y **Pendiente**: usan siempre la última versión publicada, así que el usuario ve los cambios la próxima vez que carga una página del flujo.
+- **Completada** y **Cancelada**: conservan la versión con la que se cerraron, y los cambios que publiques después no las modifican.
+
+En las respuestas en curso, lo que el usuario ya respondió se conserva. Esto es lo que pasa según el cambio que publiques:
+
+| Cambio | Qué pasa en las respuestas en curso |
+|---|---|
+| Agregas una tarea | Queda pendiente y el progreso se recalcula. Con **Pasos ordenados**, al retomar el flujo el usuario llega a la primera tarea que le falta, aunque la nueva esté antes de la tarea en la que iba. Con **Pasos no ordenados**, primero sigue con las tareas pendientes que le quedan más adelante en el paso en el que iba. |
+| Agregas una pregunta a una tarea | La pregunta aparece vacía. Si el usuario ya había completado la tarea, sigue completada, aunque la pregunta nueva sea obligatoria. |
+| Mueves una tarea a otro paso | La tarea conserva sus respuestas y su estado. Si además cambias su **Identificador** en el mismo guardado, la plataforma la trata como una tarea nueva. |
+| Eliminas una tarea o una pregunta | Lo que el usuario respondió en ella deja de mostrarse en el flujo, en las pestañas **Tareas**, **Campos** y **Documentos** de la respuesta, en las respuestas que entregan las API y en Liquid, y la tarea eliminada deja de contar en el progreso. Publicar no borra esos datos, y la pestaña **Actividad** conserva el registro de lo que el usuario envió. Si más adelante vuelves a crear la tarea o la pregunta, es una nueva y empieza vacía. |
+| Eliminas una alternativa y la vuelves a crear con el mismo texto | Sigue seleccionada para quienes la habían elegido. |
+| Eliminas una tarea de [invitación](#invitacion) | Sus invitaciones dejan de ser válidas y los invitados pierden el acceso que les daban, aunque ya hubieran completado sus tareas. Si un invitado tiene otra invitación vigente en la misma respuesta, conserva el acceso a las tareas de esa invitación. Las tareas que estaban reservadas para los invitados pasan a mostrarse al usuario principal. |
+
+Las revisiones de las tareas de [validación](#validacion) y las invitaciones de las tareas que siguen en el flujo se mantienen: el agente no tiene que volver a revisar lo que ya aprobó, y las invitaciones que ya enviaste siguen funcionando.
+
+Si un usuario tenía abierto el formulario de una tarea cuando publicaste, puede guardarlo igual si la tarea sigue en el flujo, y se conserva lo que respondió en las preguntas que no eliminaste. Si agregaste una pregunta obligatoria, tiene que responderla para completar la tarea.
+
+:::tip Pedir un dato nuevo a quienes ya completaron una tarea
+Agrega la pregunta en una tarea nueva. Si la agregas en la tarea que ya completaron, la plataforma no les pide volver a ella. La tarea nueva no llega a las respuestas **Completada** o **Cancelada**, ni a los invitados que ya terminaron sus tareas.
+:::
+
+:::warning Despublicar cancela las respuestas en curso
+Para cambiar un flujo no necesitas despublicarlo. Al despublicar una originación, la plataforma cancela en segundo plano todas sus respuestas **No Iniciada** y **Pendiente**, y volver a publicarla no las recupera. Al presionar **Despublicar**, te pide confirmar con el mensaje **Esta acción cancelará todas las respuestas en curso**. Si programas la despublicación, las respuestas se cancelan cuando se ejecuta.
+:::
+
+Si alguien publica o programa la originación mientras editas el flujo en otra ventana, al guardar aparece el aviso **Desafortunadamente, este elemento fue modificado por otro usuario desde que lo abriste.** y tus cambios no se guardan. Presiona **Cancelar** para volver y respaldar tus cambios, y después recarga la página para editar la nueva versión.
+
+:::tip Versiones anteriores a 10.2.4
+Hasta la versión 10.2.3, los usuarios no podían guardar sus respuestas mientras se publicaba la originación.
+:::
+
 ### Editar configuración de la originación
 
 Al seleccionar la opción **Editar** en el menú contextual de tu originación puedes editar sus propiedades.
@@ -1053,7 +1091,7 @@ Las transiciones entre estados son las siguientes:
 |---|---|
 | No Iniciada → Pendiente | Al guardarse la primera respuesta a una de sus tareas. En ese momento se registra la fecha de inicio en **Comenzó el**. |
 | Pendiente → Completada | De forma automática, cuando ya no quedan tareas visibles por responder, o de forma manual con el botón **Completar** cuando las **Reglas de completado** de la originación piden completado manual. |
-| No Iniciada, Pendiente o Completada → Cancelada | Al [cancelar la respuesta](/es/platform/customers/origination.html#cancelar-respuesta) o al cancelarse automáticamente por vencimiento. |
+| No Iniciada, Pendiente o Completada → Cancelada | Al [cancelar la respuesta](/es/platform/customers/origination.html#cancelar-respuesta) o al cancelarse automáticamente por vencimiento. Las respuestas **No Iniciada** y **Pendiente** también se cancelan al [despublicar la originación](#publicar-cambios-con-respuestas-en-curso). |
 
 **Cancelada** es un estado final y no tiene vuelta atrás. **Completada** tampoco regresa a **Pendiente**, ni siquiera al [reabrir una de sus tareas](/es/platform/customers/origination.html#reabrir-tareas-de-una-respuesta): mientras la respuesta esté **Completada** o **Cancelada**, la plataforma rechaza cualquier cambio sobre sus tareas y sus invitaciones.
 
