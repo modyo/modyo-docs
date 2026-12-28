@@ -110,7 +110,7 @@ Modyo 10 enhances user management by completely separating frontend users (site 
 
 ### PWA Support
 
-Modyo has native support for Progressive Web Applications, which allow you to improve your users' experience by providing digital channels that pre-cache key resources. This makes it possible to instantly load reliable experiences, regardless of intermittent or poor network connections, and they can be installed by the user without the need for an app store. To learn more, see [PWA](/en/platform/channels/sites.html#pwa).
+Modyo has native support for Progressive Web Applications, which allow you to improve your users' experience with digital channels that they can install without the need for an app store. You can also customize the service worker to define how your application responds on intermittent or poor network connections. To learn more, see [PWA](/en/platform/channels/sites.html#pwa).
 
 ### New Rich Text Editor
 

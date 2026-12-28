@@ -110,7 +110,7 @@ Modyo 10 mejora la gestión de usuarios separando completamente a los usuarios d
 
 ### Soporte para PWA
 
-Modyo tiene soporte nativo para Aplicaciones Web Progresivas, que permiten mejorar la experiencia de tus usuarios al proveer canales digitales que precachean recursos clave. Esto posibilita cargar instantáneamente experiencias confiables, sin importar conexiones de red intermitentes o malas, y pueden ser instaladas por el usuario sin necesidad de una tienda de aplicaciones. Para conocer más, revisa [PWA](/es/platform/channels/sites.html#pwa).
+Modyo tiene soporte nativo para Aplicaciones Web Progresivas, que permiten mejorar la experiencia de tus usuarios con canales digitales que pueden instalar sin necesidad de una tienda de aplicaciones. También puedes personalizar el service worker para definir cómo responde tu aplicación con conexiones de red intermitentes o malas. Para conocer más, revisa [PWA](/es/platform/channels/sites.html#pwa).
 
 ### Nuevo editor de texto enriquecido
 

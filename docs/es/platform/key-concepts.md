@@ -100,7 +100,7 @@ A continuación, algunos términos clave en Modyo y sus definiciones:
 - [**Meta tags**:](/es/platform/channels/pages#meta-tags) Personaliza tus meta etiquetas para mejorar la indexación en motores de búsqueda.
 - [**Navegación**:](/es/platform/channels/navigation) Te permite modificar el menú principal de tu sitio a través de una interfaz sencilla.
 - [**Página**:](/es/platform/channels/pages) Te permiten crear una estructura para tu sitio. Puedes añadir contenido no estructurado y personalizar las rutas donde se muestra el contenido.
-- [**PWA**:](/es/platform/channels/sites#pwa) Configura el _serviceworker_ y manifiesto de tu sitio para su uso fuera de línea.
+- [**PWA**:](/es/platform/channels/sites#pwa) Configura el _service worker_ y el manifiesto de tu sitio para que tus usuarios puedan instalarlo y recibir notificaciones push.
 - [**SEO**:](/es/platform/channels/sites#seo) Configura como se ve tu sitio ante robots de indexación.
 - [**Templates**:](/es/platform/channels/templates) Son la base de tu sitio y definen la estructura básica de las páginas.
 - [**Widget**:](/es/platform/channels/widgets) Paquete de funcionalidad reutilizable con HTML, JavaScript y CSS que puedes usar en distintas páginas.
