@@ -1139,6 +1139,8 @@ This structure provides you with a comprehensive and detailed view of each submi
 
 In multi-user submissions, the **Tasks**, **Fields**, and **Validations** tabs include a selector, **Viewing tasks for** in the first two and **Viewing validations for** in the last one, which allows you to switch between the **Main User** and each invited user to review the individual progress of their tasks.
 
+In the **Activity** tab, the listed events that sent a notification to a webhook have an icon to review their deliveries and redeliver them. See [Webhook deliveries of a submission](/en/platform/customers/origination.html#webhook-deliveries-of-a-submission).
+
 :::tip Tip
 From the submission view in the actions menu (identified with ...), you can [impersonate](/en/platform/customers/users) the user to help them answer the origination. This depends on the user's roles.
 :::
@@ -1270,6 +1272,44 @@ Consider the following:
 - These operations are only available while the submission is in **Not started** or **Pending** status.
 - All operations are recorded in the platform activity.
 - If the reopened task had an approved validation, the approval is kept. The user can change their answers, but when the task is completed again it is validated and locked for editing once more, without a new review by the agent. For the corrected data to be reviewed again, the user must use **Modify data** in the task, an option available when the origination's **Validation rules** allow modifying previously validated responses.
+
+#### Webhook deliveries of a submission
+
+If your flow depends on a [webhook](/en/platform/core/webhooks.html) to move forward, for example to let an external system know that the submission was completed, you can check whether the notification arrived and send it again from the submission itself, without going to the webhook settings.
+
+In the **Activity** tab of the submission, in both the **Admin** and **User** views, each listed event with recorded deliveries shows the **View webhook deliveries** icon. Pressing it opens the **Webhook deliveries** modal, with one delivery for each webhook that received the event, whether it belongs to the realm or to the account, and the **Status**, **Webhook**, **Attempts**, **Last result**, **Created**, and **Next attempt** columns. The [statuses](/en/platform/core/webhooks.html#delivery-statuses) are the same as in the webhook delivery log.
+
+In the actions menu of each delivery you have these options:
+
+- **Delivery detail**: Shows the same data as the [delivery log](/en/platform/core/webhooks.html#delivery-log), including the payload and the response of the destination system.
+- **Redeliver**: Sends the delivery again to the current URL of the webhook, after asking you to confirm. It only appears on **Delivered**, **Failed**, **Exhausted**, or **Canceled** deliveries whose webhook is enabled.
+
+After you redeliver, the delivery shows its new status in the modal. If it's waiting to be sent or retried, press **Refresh** to see the result. From here, deliveries are redelivered one at a time; to redeliver several, use the [bulk redelivery](/en/platform/core/webhooks.html#redeliver-deliveries) of the webhook.
+
+An event doesn't show the icon in these cases:
+
+- No enabled webhook was listening to it at the time it happened.
+- Its deliveries were already deleted: finished deliveries are kept for 30 days by default.
+- It happened before the platform was upgraded to version 10.2.2, from which deliveries are recorded.
+
+The **User** view doesn't list every event of the submission. It doesn't include **Origination task response started**, **completed**, or **reopened** when the end user generates them, or the events of invited users. To view or redeliver those deliveries, use the [delivery log](/en/platform/core/webhooks.html#delivery-log) of the webhook.
+
+:::warning Redelivering can repeat actions
+If the destination system already processed the notification, receiving it again can make it repeat the action. The delivery keeps the same `webhook-id`, so the destination system can use it to [discard repeated notifications](/en/platform/core/webhooks.html#process-each-delivery-only-once).
+:::
+
+Access depends on two Customers permissions, separate from the **Admin Webhooks** permission:
+
+- **View Submission Webhook Deliveries**: shows the icon, the modal, and the detail of each delivery. It includes [**View Full Submission**](/en/platform/customers/origination.html#submission-visibility-permissions).
+- **Redeliver Submission Webhook Deliveries**: adds the **Redeliver** option. It includes **View Submission Webhook Deliveries**.
+
+Neither of them gives access to the webhook settings. Assign the view permission only to people who can know the data sent in the payload.
+
+:::tip Existing roles
+These permissions are available from version 10.2.4. The **Realm Admin** role already includes them, and the **Realm Admin** roles you had get them when you upgrade if they keep access to the **Activity** tab. Add them to the other roles that need them.
+:::
+
+The same operations are available in the [administration API](/en/platform/core/api.html), under `/api/admin/customers/{realm_uid}/originations/{origination_id}/submissions/{submission_id}/webhook_deliveries`.
 
 #### Invite users
 

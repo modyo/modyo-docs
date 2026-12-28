@@ -587,13 +587,15 @@ Modyo no garantiza el orden de las notificaciones: un reintento puede llegar des
 
 ### Registro de entregas
 
-Cada vez que un evento dispara un webhook habilitado, se registra una entrega. En el listado de webhooks, haz click en **Ver entregas** en las acciones del webhook para abrir la página **Entregas**, con las columnas **Estado**, **Evento**, **Intentos**, **Último resultado**, **Creada** y **Próximo intento**. Puedes filtrar por **Estado** y por la fecha de creación, que por defecto muestra la última semana.
+Cada vez que un evento dispara un webhook habilitado, se registra una entrega. En el listado de webhooks, haz click en **Ver entregas** en las acciones del webhook para abrir la página **Entregas**, con las columnas **Estado**, **Evento**, **Intentos**, **Último resultado**, **Creada** y **Próximo intento**. Puedes filtrar por **Estado** y por la fecha de creación; mientras no elijas un rango, se muestran las entregas de cualquier fecha.
 
 Con **Detalle de la entrega** ves el `webhook-id`, con un botón para copiarlo, el evento, los intentos, el último estado HTTP, el último error, la duración del intento, el cuerpo de la respuesta de tu endpoint y el payload enviado.
 
 Las entregas terminadas se conservan por defecto 30 días desde su último cambio, y el cuerpo de la respuesta de tu endpoint, 7 días.
 
 Para ver las entregas necesitas permiso para ver los webhooks, y para re-dispararlas, el permiso agrupado **Administrar Webhooks**. Las entregas también están disponibles en la [API de administración](/es/platform/core/api.html), bajo `/api/admin/webhooks/{webhook_id}/deliveries` para los webhooks de la cuenta y `/api/admin/customers/{realm_uid}/webhooks/{webhook_id}/deliveries` para los de un reino.
+
+Las entregas de los eventos que lista la pestaña **Actividad** de una respuesta de originación también se pueden ver y re-disparar desde ahí, con permisos propios que no dan acceso a los webhooks. Revisa [Entregas de webhooks de una respuesta](/es/platform/customers/origination.html#entregas-de-webhooks-de-una-respuesta).
 
 #### Estados de una entrega
 

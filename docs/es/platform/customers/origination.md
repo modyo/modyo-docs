@@ -1139,6 +1139,8 @@ Esta estructura te brinda una visión integral y detallada de cada respuesta, pe
 
 En las respuestas multiusuario, las pestañas **Tareas**, **Campos** y **Validaciones** incluyen un selector, **Viendo tareas de** en las dos primeras y **Viendo validaciones de** en la última, que te permite alternar entre el **Usuario Principal** y cada usuario invitado para revisar el avance individual de sus tareas.
 
+En la pestaña **Actividad**, los eventos del listado que enviaron una notificación a un webhook tienen un ícono para revisar sus entregas y re-dispararlas. Revisa [Entregas de webhooks de una respuesta](/es/platform/customers/origination.html#entregas-de-webhooks-de-una-respuesta).
+
 :::tip Tip
 Desde la vista de una respuesta en el menú de acciones (identificado con …) se puede [impersonar](/es/platform/customers/users) al usuario para ayudarlo a contestar la originación. Esto depende de los roles del usuario
 :::
@@ -1270,6 +1272,44 @@ Considera lo siguiente:
 - Estas operaciones solo están disponibles mientras la respuesta está en estado **No Iniciada** o **Pendiente**.
 - Todas las operaciones quedan registradas en la actividad de la plataforma.
 - Si la tarea reabierta tenía una validación aprobada, la aprobación se conserva. El usuario puede cambiar sus respuestas, pero al completar otra vez la tarea esta vuelve a quedar validada y sin posibilidad de edición, sin una nueva revisión del agente. Para que los datos corregidos se revisen de nuevo, el usuario debe usar **Modificar datos** en la tarea, opción disponible cuando las **Reglas de validación** de la originación permiten modificar las respuestas previamente validadas.
+
+#### Entregas de webhooks de una respuesta
+
+Si tu flujo depende de un [webhook](/es/platform/core/webhooks.html) para avanzar, por ejemplo para avisarle a un sistema externo que la respuesta quedó completada, puedes revisar si la notificación llegó y volver a enviarla desde la misma respuesta, sin entrar a la configuración de webhooks.
+
+En la pestaña **Actividad** de la respuesta, tanto en la vista **Administrador** como en **Usuario**, cada evento del listado con entregas registradas muestra el ícono **Ver entregas de webhooks**. Al presionarlo se abre el modal **Entregas de webhooks**, con una entrega por cada webhook que recibió el evento, sea del reino o de la cuenta, y las columnas **Estado**, **Webhook**, **Intentos**, **Último resultado**, **Creada** y **Próximo intento**. Los [estados](/es/platform/core/webhooks.html#estados-de-una-entrega) son los mismos del registro de entregas de webhooks.
+
+En el menú de acciones de cada entrega tienes estas opciones:
+
+- **Detalle de la entrega**: Muestra los mismos datos que el [registro de entregas](/es/platform/core/webhooks.html#registro-de-entregas), incluidos el payload y la respuesta del sistema de destino.
+- **Re-disparar**: Envía de nuevo la entrega a la URL actual del webhook, después de pedirte confirmación. Aparece solo en las entregas **Entregada**, **Fallida**, **Agotada** o **Cancelada** cuyo webhook está habilitado.
+
+Después de re-disparar, la entrega muestra su nuevo estado en el modal. Si queda en espera de su envío o de un reintento, presiona **Recargar** para ver el resultado. Desde aquí las entregas se re-disparan de a una; para re-disparar varias, usa el [re-disparo masivo](/es/platform/core/webhooks.html#re-disparar-entregas) del webhook.
+
+Un evento no muestra el ícono en estos casos:
+
+- Ningún webhook habilitado lo escuchaba en el momento en que ocurrió.
+- Sus entregas ya se eliminaron: las entregas terminadas se conservan por defecto 30 días.
+- Ocurrió antes de actualizar la plataforma a la versión 10.2.2, desde la que se registran las entregas.
+
+La vista **Usuario** no lista todos los eventos de la respuesta. No incluye **Respuesta a tarea de originación iniciada**, **completada** ni **reabierta** cuando los genera el usuario final, ni los eventos de los usuarios invitados. Para ver o re-disparar esas entregas, usa el [registro de entregas](/es/platform/core/webhooks.html#registro-de-entregas) del webhook.
+
+:::warning Re-disparar puede repetir acciones
+Si el sistema de destino ya procesó la notificación, al recibirla otra vez puede repetir la acción. La entrega mantiene el mismo `webhook-id`, así que el sistema de destino puede usarlo para [descartar notificaciones repetidas](/es/platform/core/webhooks.html#procesar-cada-entrega-una-sola-vez).
+:::
+
+El acceso depende de dos permisos de Customers, separados del permiso **Administrar Webhooks**:
+
+- **Ver Entregas de Webhooks de la Respuesta**: muestra el ícono, el modal y el detalle de cada entrega. Incluye [**Ver Respuesta Completa**](/es/platform/customers/origination.html#permisos-de-visibilidad-de-las-respuestas).
+- **Re-disparar Entregas de Webhooks de la Respuesta**: agrega la opción **Re-disparar**. Incluye **Ver Entregas de Webhooks de la Respuesta**.
+
+Ninguno de los dos da acceso a la configuración de webhooks. Asigna el permiso de ver solo a quienes puedan conocer los datos que viajan en el payload.
+
+:::tip Roles existentes
+Estos permisos están disponibles desde la versión 10.2.4. El rol **Realm Admin** ya los incluye, y los roles **Realm Admin** que tenías los reciben al actualizar si conservan el acceso a la pestaña **Actividad**. Agrégalos a los demás roles que los necesiten.
+:::
+
+Las mismas operaciones están disponibles en la [API de administración](/es/platform/core/api.html), bajo `/api/admin/customers/{realm_uid}/originations/{origination_id}/submissions/{submission_id}/webhook_deliveries`.
 
 #### Invitar usuarios
 
