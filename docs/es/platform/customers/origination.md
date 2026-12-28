@@ -1237,6 +1237,27 @@ Además de la búsqueda, puedes acotar el listado de respuestas con los siguient
 - **Estado**: Filtra por el estado actual de la respuesta: **No Iniciada**, **Pendiente**, **Completada** o **Cancelada**.
 - **Asignado**: Muestra las respuestas asignadas al administrador seleccionado.
 - **Segmento**: Muestra las respuestas de los usuarios que pertenecen al [segmento](/es/platform/customers/segments.html) seleccionado.
+- **Tarea actual**: Muestra las respuestas que van en la tarea seleccionada. Revisa [Filtrar por la tarea actual](/es/platform/customers/origination.html#filtrar-por-la-tarea-actual).
+
+##### Filtrar por la tarea actual
+
+El filtro **Tarea actual** te sirve para encontrar juntas las respuestas que están detenidas en un mismo punto del flujo, por ejemplo las que esperan una validación. Sus opciones son las tareas de la versión publicada de la originación, en el orden del flujo y con el nombre del paso antes del de la tarea, como `Cierre · Revisión`. Si la originación nunca se publicó, el filtro no aparece.
+
+La tarea actual es aquella en la que va el flujo del usuario principal de la respuesta. Puede ser una tarea que resuelve un administrador, como una validación. Al filtrar, ten en cuenta lo siguiente:
+
+- Solo se muestran respuestas **No Iniciada** y **Pendiente**. Si lo combinas con el estado **Completada** o **Cancelada**, el listado queda vacío.
+- Una respuesta que ya pasó por la tarea y hoy va en otra no aparece.
+- En las respuestas multiusuario cuenta el avance del usuario principal, no el de los usuarios invitados.
+- También aparecen las respuestas que empezaron con una versión anterior de la originación, siempre que la tarea siga en el flujo.
+- Si la originación usa **Pasos no ordenados**, el usuario puede avanzar en otras tareas mientras una sigue pendiente, por ejemplo una validación. En ese caso, la respuesta aparece en la tarea en la que va y no en la que quedó pendiente.
+- Si ya se respondieron todas las tareas y la respuesta espera que la completes de forma manual, aparece en la última tarea del flujo.
+- La tarea actual se actualiza cuando se guarda una tarea, no al publicar. Si publicas una versión sin la tarea en la que iba una respuesta, esa respuesta no aparece con ninguna opción del filtro hasta que se guarde otra tarea. Búscala sin el filtro.
+
+En la [API de administración](/es/platform/core/api.html), usa el parámetro `current_task` con el UUID de la tarea, que es el mismo en todas las versiones de la originación. Lo obtienes en `steps[].tasks[].uuid` al consultar la originación con `GET /api/admin/customers/{realm_uid}/originations/{id}`, que devuelve la versión en edición y puede incluir tareas que todavía no publicas.
+
+```shell script
+curl -X GET "https://test.modyo.com/api/admin/customers/my-realm/originations/onboarding/submissions?current_task=0f8fad5b-d9cb-469f-a165-70867728950e" -H 'Authorization: Bearer 8c280d601fc1b361aabb20836841b4b82faab23e990148c91406bbf5e452ab56'
+```
 
 #### Asignar respuesta
 

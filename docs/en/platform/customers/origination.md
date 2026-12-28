@@ -1237,6 +1237,27 @@ In addition to the search, you can narrow down the submission list with the foll
 - **Status**: Filters by the current status of the submission: **Not started**, **Pending**, **Completed**, or **Canceled**.
 - **Assigned**: Shows the submissions assigned to the selected administrator.
 - **Segment**: Shows the submissions of users who belong to the selected [segment](/en/platform/customers/segments.html).
+- **Current task**: Shows the submissions that are on the selected task. See [Filter by current task](/en/platform/customers/origination.html#filter-by-current-task).
+
+##### Filter by current task
+
+The **Current task** filter helps you find the submissions that are stopped at the same point of the flow, for example the ones waiting for a validation. Its options are the tasks of the published version of the origination, in the order of the flow and with the name of the step before the name of the task, such as `Closing · Review`. If the origination was never published, the filter doesn't appear.
+
+The current task is the one the flow of the submission's main user is on. It can be a task that an administrator resolves, such as a validation. When filtering, keep the following in mind:
+
+- Only **Not started** and **Pending** submissions are shown. If you combine it with the **Completed** or **Canceled** status, the list is empty.
+- A submission that already went through the task and is now on another one doesn't appear.
+- In multi-user submissions, what counts is the progress of the main user, not the progress of the invited users.
+- Submissions that started with an earlier version of the origination also appear, as long as the task is still in the flow.
+- If the origination uses **Unordered Steps**, the user can move forward on other tasks while one is still pending, for example a validation. In that case, the submission appears on the task it is on and not on the one left pending.
+- If all the tasks were already answered and the submission is waiting for you to complete it manually, it appears on the last task of the flow.
+- The current task is updated when a task is saved, not when you publish. If you publish a version without the task a submission was on, that submission doesn't appear under any option of the filter until another task is saved. Look for it without the filter.
+
+In the [administration API](/en/platform/core/api.html), use the `current_task` parameter with the UUID of the task, which is the same in every version of the origination. You get it from `steps[].tasks[].uuid` when you request the origination with `GET /api/admin/customers/{realm_uid}/originations/{id}`, which returns the version being edited and may include tasks you haven't published yet.
+
+```shell script
+curl -X GET "https://test.modyo.com/api/admin/customers/my-realm/originations/onboarding/submissions?current_task=0f8fad5b-d9cb-469f-a165-70867728950e" -H 'Authorization: Bearer 8c280d601fc1b361aabb20836841b4b82faab23e990148c91406bbf5e452ab56'
+```
 
 #### Assign submission
 
