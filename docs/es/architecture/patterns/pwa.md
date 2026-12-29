@@ -217,7 +217,7 @@ La caché de un service worker pertenece al navegador, no a la sesión. Lo que s
 Por eso el ejemplo sigue estas reglas:
 
 - **Guarda solo respuestas `public`**: Modyo marca las páginas con `Cache-Control: public` cuando se piden sin sesión, y con `private` cuando hay un usuario con sesión o la página es privada. Una respuesta sin `public`, o que además trae `private` o `no-store`, no se guarda.
-- **Excluye las peticiones con token**: las que traen la cabecera `Delivery-Token` o `Authorization`, o el parámetro `delivery_token`, no se guardan ni se responden desde la caché, sin importar qué diga la respuesta. Pueden traer [contenido privado](/es/platform/content/public-api-reference.html#contenido-privado) o segmentado, y antes de Modyo 10.2.4 la API de contenido las marcaba como `public`.
+- **Excluye las peticiones con token**: las que traen la cabecera `Delivery-Token` o `Authorization`, o el parámetro `delivery_token`, no se guardan ni se responden desde la caché, sin importar qué diga la respuesta. Pueden traer [contenido privado](/es/platform/content/public-api-reference.html#contenido-privado) o segmentado, y la API de contenido las marca como `public`.
 - **Excluye otros dominios**: no se puede asumir que una API externa use `public` solo en respuestas iguales para todos.
 - **Borra la copia cuando la URL deja de ser pública**: si una URL guardada responde después con una respuesta privada, un error o una redirección, su copia se elimina.
 - **Precarga sin sesión**: la página de inicio y la hoja de estilos se piden sin cookies al instalar el service worker.

@@ -217,7 +217,7 @@ A service worker's cache belongs to the browser, not to the session. What it sto
 That is why the example follows these rules:
 
 - **It stores only `public` responses**: Modyo marks pages with `Cache-Control: public` when they are requested without a session, and with `private` when there is a logged-in user or the page is private. A response without `public`, or one that also includes `private` or `no-store`, is not stored.
-- **It excludes requests with a token**: requests with the `Delivery-Token` or `Authorization` header, or the `delivery_token` parameter, are neither stored nor answered from the cache, whatever the response says. They can return [private](/en/platform/content/public-api-reference.html#private-content) or segmented content, and before Modyo 10.2.4 the content API marked them as `public`.
+- **It excludes requests with a token**: requests with the `Delivery-Token` or `Authorization` header, or the `delivery_token` parameter, are neither stored nor answered from the cache, whatever the response says. They can return [private](/en/platform/content/public-api-reference.html#private-content) or segmented content, and the content API marks them as `public`.
 - **It excludes other domains**: you cannot assume that an external API uses `public` only for responses that are the same for everyone.
 - **It deletes the copy when the URL is no longer public**: if a stored URL later returns a private response, an error, or a redirect, its copy is deleted.
 - **It preloads without a session**: the home page and the stylesheet are requested without cookies when the service worker is installed.
