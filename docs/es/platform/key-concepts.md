@@ -15,6 +15,46 @@ Modyo implementa una arquitectura Multi-Sitio fácil de administrar. Desde una s
 
 Modyo ofrece diversos mecanismos de autenticación (ej. OpenID Connect, OAuth2, Google) para autenticar fácilmente a tus clientes. Los clientes pueden interactuar en diferentes sitios y contextos, manteniendo un perfil central para una administración eficiente.
 
+### Reinos y stages
+
+En Modyo Customers, los usuarios de tus sitios se organizan en [reinos](/es/platform/customers/realms.html). Un reino agrupa a sus usuarios junto con la configuración que comparten: inicio de sesión y registro, proveedores de identidad, campos personalizados, segmentos, formularios, mensajería y originaciones. Puedes conectar varios sitios y espacios a un mismo reino, y cada reino tiene su propio equipo de trabajo con roles de reino.
+
+Los [stages](/es/platform/customers/realms.html#stages) de un reino son copias de su configuración en las que pruebas cambios sin afectar a sus usuarios. Cada stage tiene sus propios usuarios y, cuando un cambio está listo, lo sincronizas con otro stage del reino eligiendo qué elementos llevar.
+
+### Usuarios y eventos
+
+Los [usuarios](/es/platform/customers/users.html) son las personas que se registran o inician sesión en tus sitios, con el registro de Modyo o con un proveedor de identidad. Cada usuario pertenece a un reino y tiene una ficha con sus datos, los segmentos a los que pertenece, sus respuestas a formularios y originaciones, y su actividad. Desde su [perfil](/es/platform/customers/profile.html), el propio usuario edita su información y gestiona sus notificaciones.
+
+Los [eventos](/es/platform/customers/events.html) registran la actividad de cada usuario, como sus inicios de sesión, los correos y notificaciones que recibe, sus respuestas a formularios y originaciones, y sus pagos. Tus sitios también pueden registrar sus propios eventos de negocio para los usuarios con sesión iniciada.
+
+### Segmentos y personalización
+
+Un [segmento](/es/platform/customers/segments.html) agrupa a los usuarios de un reino que cumplen ciertas condiciones. Las condiciones se definen con filtros sobre los datos de la ficha, los campos personalizados y la actividad del usuario, como sus respuestas a formularios, su avance en una originación o sus órdenes de pago. La plataforma recalcula en segundo plano a qué segmentos pertenece cada usuario: cuando se modifica su perfil o responde un formulario, y también en un proceso periódico. Por eso, un cambio en sus datos puede tardar en reflejarse en el contenido segmentado que ve. Consulta los detalles en [Segmentos](/es/platform/customers/segments.html#filtros).
+
+Los segmentos te permiten personalizar lo que ve cada usuario:
+
+- En Modyo Content, marcas entradas como privadas y las [asignas a segmentos](/es/platform/content/entries.html#segmentos) para que solo esos usuarios las vean.
+- En Modyo Channels, restringes [páginas](/es/platform/channels/pages.html#privacidad) e [ítems de menú](/es/platform/channels/navigation.html#items-que-se-muestran) a segmentos, y usas los segmentos del usuario en Liquid para decidir qué contenido mostrar.
+- En la mensajería, diriges las campañas a uno o más segmentos.
+
+### Mensajería
+
+La [mensajería](/es/platform/customers/messaging.html) te permite comunicarte con los usuarios de un reino mediante campañas de correo y de notificaciones. Los mensajes pueden incluir variables con los datos de cada destinatario, y cada campaña muestra los resultados de sus envíos.
+
+### Formularios
+
+Los [formularios](/es/platform/customers/forms.html) capturan datos de los usuarios en tus sitios. Puedes abrirlos a cualquier visitante o reservarlos para los usuarios con sesión iniciada, e incluso para algunos segmentos. Las respuestas sirven después como criterio para construir segmentos.
+
+### Originación
+
+La [originación](/es/platform/customers/origination.html) modela procesos de varios pasos en los que participan distintos actores, como solicitudes, aprobaciones o registros. Un flujo de originación se compone de pasos y tareas, y los usuarios lo recorren en una página de originación de un sitio conectado al reino. Cada vez que un usuario inicia el flujo se crea una respuesta, que avanza a medida que el usuario o los agentes del equipo completan sus tareas.
+
+La originación no está incluida en todos los planes de Modyo.
+
+### Pagos
+
+[Pagos](/es/platform/customers/payments.html) permite cobrar a los usuarios de un reino mediante órdenes y los medios de pago que integres. Cada orden queda asociada a un usuario, y su estado se puede usar como filtro en los segmentos. Actualmente solo admite medios de pago de Latinoamérica.
+
 ### CMS y headless CMS
 
 Modyo Content permite crear y publicar contenido, con la flexibilidad de añadir campos para estructuras personalizadas.
@@ -109,8 +149,14 @@ A continuación, algunos términos clave en Modyo y sus definiciones:
 
 - [**Campañas**:](/es/platform/customers/messaging#campanas) Definen el canal de comunicación con el usuario. Te permiten llegar a tus usuarios a través de correos y notificaciones.
 - [**Campo personalizado**:](/es/platform/customers/settings#custom-fields) Te permite añadir atributos personalizados al perfil de los usuarios.
+- [**Evento**:](/es/platform/customers/events.html) Registro de una acción de un usuario, como un inicio de sesión, la respuesta a un formulario o un pago.
 - [**Filtros**:](/es/platform/customers/segments#filtros) Unidad que te permite construir segmentos.
 - [**Formulario**:](/es/platform/customers/forms) Para capturar datos de tus usuarios en tus sitios.
 - [**Mensajería**:](/es/platform/customers/messaging) Controla los canales de comunicación directa con tus usuarios.
+- [**Originación**:](/es/platform/customers/origination.html) Flujo de pasos y tareas para gestionar procesos en los que participan distintos actores, como solicitudes o aprobaciones.
+- [**Pagos**:](/es/platform/customers/payments.html) Módulo para cobrar a los usuarios mediante órdenes y medios de pago integrados.
+- [**Perfil de usuario**:](/es/platform/customers/profile.html) Vista en la que cada usuario edita su información y gestiona sus notificaciones.
+- [**Reino**:](/es/platform/customers/realms.html) Agrupa a los usuarios y la configuración que comparten, como el inicio de sesión, los segmentos, los formularios y la mensajería.
 - [**Segmento**:](/es/platform/customers/segments) Te permite añadir y agrupar usuarios mediante grupos de filtros con distintas condiciones.
+- [**Stage**:](/es/platform/customers/realms.html#stages) Copia de la configuración de un reino para probar cambios sin afectar a sus usuarios.
 - [**Usuario**:](/es/platform/customers/users) Quien accede y se registra en los sitios de Modyo.
