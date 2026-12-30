@@ -78,7 +78,7 @@ As a backup mechanism, when publishing an element, Modyo automatically generates
 If you want to review a specific version of an element, you can access "Version Differences" to see the changes made and revert them if necessary.
 
 :::tip Versions
-By default, Modyo keeps up to 20 backups of each element, in addition to the published version. Once an element has 20 backups, each new publication deletes the oldest one: for example, the 22nd publication deletes the backup of the element's first publication.
+By default, Modyo keeps up to 20 backups of each element, in addition to the published version. Once an element has 20 backups, each new publication deletes the oldest one: for example, the 22nd publication deletes the backup of the element's first publication. Originations are the exception: they keep all of their backups.
 
 This limit is set for the entire Modyo installation and applies to all of its accounts.
 :::

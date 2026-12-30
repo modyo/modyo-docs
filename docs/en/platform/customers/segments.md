@@ -142,7 +142,7 @@ When you choose **Between**, the screen asks for two values and the second one h
 The **Submission status** and **Task status** filters allow you to segment users according to their progress in the realm's [originations](/en/platform/customers/origination.html):
 
 - **Submission status**: Select an origination and the status of the submission: **Not started**, **Pending**, **Completed**, or **Canceled**. If the origination allows multiple submissions per user, you also define a condition: **All** (all of the user's submissions must meet the status) or **Any** (one is enough).
-- **Task status**: Select an origination and then a specific task within its steps, along with the status of that task: **Not started**, **Pending**, or **Completed**.
+- **Task status**: Select an origination and then a specific task within its steps, along with the status of that task: **Not started**, **Pending**, or **Completed**. The filter shows the tasks of the published version and also counts the submissions that were closed with an earlier version of the flow.
 
 Both filters include the **since [X] days or more** field, which narrows the segment down to users who have been in the selected status for at least that many days. For example, you can create a segment with the users who have had a pending task for at least 3 days and send them a reminder campaign.
 

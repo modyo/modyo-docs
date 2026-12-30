@@ -142,7 +142,7 @@ Cuando eliges **Entre**, la pantalla pide dos valores y el segundo tiene que ser
 Los filtros **Estado de respuesta** y **Estado de tarea** te permiten segmentar usuarios según su avance en las [originaciones](/es/platform/customers/origination.html) del reino:
 
 - **Estado de respuesta**: Selecciona una originación y el estado de la respuesta: **No Iniciada**, **Pendiente**, **Completada** o **Cancelada**. Si la originación permite múltiples respuestas por usuario, defines además una condición: **Todos** (todas las respuestas del usuario deben cumplir el estado) o **Cualquiera** (basta con que una lo cumpla).
-- **Estado de tarea**: Selecciona una originación y luego una tarea específica dentro de sus pasos, junto con el estado de esa tarea: **No Iniciada**, **Pendiente** o **Completada**.
+- **Estado de tarea**: Selecciona una originación y luego una tarea específica dentro de sus pasos, junto con el estado de esa tarea: **No Iniciada**, **Pendiente** o **Completada**. El filtro muestra las tareas de la versión publicada y cuenta también las respuestas que se cerraron con una versión anterior del flujo.
 
 Ambos filtros incluyen el campo **desde [X] o más días**, que acota el segmento a los usuarios que llevan al menos esa cantidad de días en el estado seleccionado. Por ejemplo, puedes crear un segmento con los usuarios que llevan al menos 3 días con una tarea pendiente y enviarles una campaña de recordatorio.
 
