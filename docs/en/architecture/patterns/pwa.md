@@ -97,3 +97,141 @@ The use of native App Shells allows the inclusion of applications in official st
 
 If you want to receive more information about this packaging technique and how our [team of experts](https://modyo.com/services) can advise or collaborate with your development, do not hesitate to contact us.
 :::
+
+### Example service worker with caching
+
+Starting with Modyo 10.2.4, the default service worker displays push notifications but does not cache anything: without a connection, the user sees the browser error. What to store, when to use it, and when to delete it depends on each application, so the caching strategy is the responsibility of whoever customizes the template.
+
+This example stores only the site's public responses and uses them only when the connection fails. To use it, follow the steps to modify the [main service worker](/en/platform/channels/sites.html#main-service-worker) and replace the content of the `service_worker_js` snippet with this code:
+
+```js
+const CACHE_NAME = 'public-{{ site.css_path }}';
+const STATIC_ASSETS = [
+  '{{ site.root_path }}',
+  '{{ site.css_path }}'
+];
+const TOKEN_HEADERS = ['authorization', 'delivery-token'];
+const TOKEN_PARAM = 'delivery_token';
+
+const hasToken = (request, url) => (
+  TOKEN_HEADERS.some((header) => request.headers.has(header)) || url.searchParams.has(TOKEN_PARAM)
+);
+
+const canUseCache = (request) => {
+  const url = new URL(request.url);
+  return request.method === 'GET' && url.origin === self.location.origin && !hasToken(request, url);
+};
+
+const isPublic = (response) => {
+  const directives = (response.headers.get('cache-control') || '')
+    .toLowerCase()
+    .split(',')
+    .map((directive) => directive.trim());
+  return directives.includes('public') && !directives.includes('private') && !directives.includes('no-store');
+};
+
+const isCacheable = (response) => response.ok && !response.redirected && isPublic(response);
+
+const putInCache = async (request, response) => {
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(request, response);
+  } catch (err) {
+    return;
+  }
+};
+
+const removeFromCache = async (request) => {
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.delete(request, { ignoreVary: true });
+  } catch (err) {
+    return;
+  }
+};
+
+const updateCache = (request, response) => (
+  isCacheable(response) ? putInCache(request, response.clone()) : removeFromCache(request)
+);
+
+const addAnonymousAssetToCache = async (path) => {
+  try {
+    const response = await fetch(path, { credentials: 'omit', cache: 'reload' });
+    if (isCacheable(response)) await putInCache(path, response);
+  } catch (err) {
+    return;
+  }
+};
+
+const installServiceWorker = async () => {
+  await Promise.all(STATIC_ASSETS.map(addAnonymousAssetToCache));
+  await self.skipWaiting();
+};
+
+const activateServiceWorker = async () => {
+  const keys = await caches.keys();
+  await Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)));
+  await self.clients.claim();
+};
+
+const respondFromCache = async (request) => {
+  const cache = await caches.open(CACHE_NAME);
+  const cachedResponse = await cache.match(request);
+  return cachedResponse || Response.error();
+};
+
+const manageResponse = async (event) => {
+  const { request } = event;
+  try {
+    const response = await fetch(request);
+    event.waitUntil(updateCache(request, response));
+    return response;
+  } catch (err) {
+    return respondFromCache(request);
+  }
+};
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(installServiceWorker());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(activateServiceWorker());
+});
+
+self.addEventListener('fetch', (event) => {
+  if (canUseCache(event.request)) event.respondWith(manageResponse(event));
+});
+
+self.addEventListener('push', (event) => {
+  const json = event.data.json();
+  event.waitUntil(self.registration.showNotification(json.title,
+    { body: json.body, icon: '{{ site.logo.url }}' }));
+});
+```
+
+#### Why responses for logged-in users are not stored
+
+A service worker's cache belongs to the browser, not to the session. What it stores is still there after the user logs out, and the next person to use that browser offline could see it. The service worker also cannot know for certain who is logged in: login and logout can happen on the realm domain, outside its scope, and a session can expire without it finding out.
+
+That is why the example follows these rules:
+
+- **It stores only `public` responses**: Modyo marks pages with `Cache-Control: public` when they are requested without a session, and with `private` when there is a logged-in user or the page is private. A response without `public`, or one that also includes `private` or `no-store`, is not stored.
+- **It excludes requests with a token**: requests with the `Delivery-Token` or `Authorization` header, or the `delivery_token` parameter, are neither stored nor answered from the cache, whatever the response says. They can return [private](/en/platform/content/public-api-reference.html#private-content) or segmented content, and the content API marks them as `public`.
+- **It excludes other domains**: you cannot assume that an external API uses `public` only for responses that are the same for everyone.
+- **It deletes the copy when the URL is no longer public**: if a stored URL later returns a private response, an error, or a redirect, its copy is deleted.
+- **It preloads without a session**: the home page and the stylesheet are requested without cookies when the service worker is installed.
+- **It deletes all other caches**: when activated, it deletes whatever earlier versions of the service worker stored, which could include user data. It also deletes caches created by your own code and those of other sites that share the domain.
+
+#### What works offline
+
+- Users can see the home page, if it is public, and the public pages that were visited without a session after the service worker was installed. The page from which it is installed is not stored until it is visited again. Visiting a page with a session deletes its copy.
+- Pages may look incomplete: widget files, which Modyo does not mark as `public`, are not stored, and neither are images and scripts from other domains.
+- A copy is updated when its URL is visited again with a connection. If you unpublish a page or make it private, its copy remains available offline until then.
+- The entire cache is renewed when the stylesheet URL, which is part of its name, changes. This happens when you publish a template or a menu, or change the site settings, but not when you publish a page or a widget.
+
+:::warning Attention
+The example relies on the `Cache-Control` header. If your CDN, a proxy, or your own code marks a response with user data as `public`, it will be stored in the browser.
+
+Before publishing your version, test it with two users in the same browser: browse with the first one, log out, log in with the second one, disconnect, and check that no data from the first one appears.
+:::

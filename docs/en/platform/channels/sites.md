@@ -410,7 +410,7 @@ Modyo allows you to implement Progressive Web Apps (PWA) in your digital channel
 
 #### Main Service Worker
 
-Activate the Service Worker so that your digital channel can cache data, work offline, and provide an improved experience to your users, even with an unstable connection.
+Activate the service worker so that your users can receive [WebPush notifications](#webpush-notifications) and to customize how your web application responds when the connection fails.
 
 To enable the service worker, follow these steps:
 
@@ -439,7 +439,11 @@ To modify the service worker, follow these steps:
 
 
 :::warning Attention
-It is necessary to customize and save the service worker code to integrate these functions into your web app.
+Starting with Modyo 10.2.4, the default service worker does not cache any data: without a connection, the user sees the browser error. If you want your web application to work offline, customize the `service_worker_js` snippet with the caching strategy you need. See the [example service worker with caching](/en/architecture/patterns/pwa.html#example-service-worker-with-caching).
+:::
+
+:::warning Attention
+Upgrading to Modyo 10.2.4 only replaces service workers that nobody has edited. If you customized yours from an earlier version, or you restore an earlier backup, check that it does not store responses for logged-in users: another person using the same browser could see them offline.
 :::
 
 :::warning Attention

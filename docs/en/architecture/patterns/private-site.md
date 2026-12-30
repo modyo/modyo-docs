@@ -106,7 +106,7 @@ They use modern web technologies to offer functionalities such as offline work, 
 
 The value of PWAs lies in their ability to offer a more attractive and fluid user experience without the need for installation from an application store, which makes them accessible and efficient for developers and users. In addition, they facilitate updating and maintenance, allowing for greater consistency and availability on different platforms and devices.
 
-Modyo allows sites to be activated as PWAs, providing access to key settings that enable this technology. These settings allow for interaction with native device components, incorporation of shortcuts from the application menu, and access to advanced functionalities such as the camera or biometrics. A relevant example is the activation of a basic cache on the device to manage the experience in unstable connections (offline mode).
+Modyo allows sites to be activated as PWAs, providing access to key settings that enable this technology. These settings allow for interaction with native device components, incorporation of shortcuts from the application menu, and access to advanced functionalities such as the camera or biometrics. A relevant example is push notifications. The default service worker does not store data on the device: if you want to manage the experience on unstable connections, define your own caching strategy without storing responses for logged-in users, as in the [example service worker with caching](/en/architecture/patterns/pwa.html#example-service-worker-with-caching).
 
 :::tip Uses of PWA
 For more information on the capabilities of PWAs and how to activate them on the Modyo platform, see our [learning paths](https://help.modyo.com).
