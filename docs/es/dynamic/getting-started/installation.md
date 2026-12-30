@@ -64,7 +64,7 @@ mi-banco-digital/
 │   └── index.js           # Punto de entrada
 ├── public/
 │   └── index.html         # Template HTML
-├── .env                   # Configuración de Modyo CLI (URL cuenta, sitio, token)
+├── .modyo                 # Configuración de Modyo CLI (URL cuenta, sitio, token)
 ├── package.json           # Dependencias y scripts
 └── README.md             # Documentación del proyecto
 ```
@@ -371,12 +371,13 @@ En tu `package.json`, tendrás estos scripts útiles:
 
 ### 1. Configurar Entorno
 
-Crea un archivo `.env` con tus credenciales de Modyo:
+Crea un archivo `.modyo` en la raíz del proyecto con tus credenciales de Modyo:
 
 ```bash
-# .env (variables requeridas)
+# .modyo (variables requeridas)
 MODYO_ACCOUNT_URL=https://tu-cuenta.modyo.cloud
 MODYO_TOKEN=tu-api-token
+MODYO_WIDGET_NAME=nombre-de-tu-widget
 # Usa MODYO_SITE_HOST o MODYO_SITE_ID (no ambos)
 MODYO_SITE_HOST=tu-site-host
 # MODYO_SITE_ID=123  # Preferido: funciona con stages del sitio
@@ -384,10 +385,10 @@ MODYO_SITE_HOST=tu-site-host
 
 Para obtener tu token de API, ve a **Modyo Admin > Settings > API Access > Access Tokens**.
 
-Consulta la [documentación del Modyo CLI](/es/platform/tools/cli.html) para todas las variables de entorno disponibles.
+Consulta la [documentación del Modyo CLI](/es/platform/tools/cli.html#configuracion-del-entorno) para todas las variables disponibles y para migrar desde un archivo `.env`, que el CLI aún lee pero está deprecado.
 
 :::warning
-Nunca hagas commit del archivo `.env` con tokens reales. Agrégalo a `.gitignore`.
+Nunca hagas commit del archivo `.modyo` con tokens reales. Agrégalo a `.gitignore`.
 :::
 
 ### 2. Construir y Desplegar
