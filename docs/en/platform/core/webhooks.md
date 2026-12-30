@@ -586,13 +586,15 @@ Modyo doesn't guarantee the order of notifications: a retry can arrive after a n
 
 ### Delivery log
 
-Each time an event triggers an enabled webhook, a delivery is recorded. In the webhook list, click **View deliveries** in the webhook actions to open the **Deliveries** page, with the **Status**, **Event**, **Attempts**, **Last result**, **Created**, and **Next attempt** columns. You can filter by **Status** and by creation date, which shows the last week by default.
+Each time an event triggers an enabled webhook, a delivery is recorded. In the webhook list, click **View deliveries** in the webhook actions to open the **Deliveries** page, with the **Status**, **Event**, **Attempts**, **Last result**, **Created**, and **Next attempt** columns. You can filter by **Status** and by creation date; until you choose a range, deliveries from any date are shown.
 
 With **Delivery detail** you see the `webhook-id`, with a button to copy it, the event, the attempts, the last HTTP status, the last error, the duration of the attempt, the response body of your endpoint, and the payload sent.
 
 Finished deliveries are kept for 30 days from their last change by default, and the response body of your endpoint, for 7 days.
 
 To see deliveries you need permission to view webhooks, and to redeliver them, the **Admin Webhooks** grouped permission. Deliveries are also available in the [administration API](/en/platform/core/api.html), under `/api/admin/webhooks/{webhook_id}/deliveries` for account webhooks and `/api/admin/customers/{realm_uid}/webhooks/{webhook_id}/deliveries` for realm webhooks.
+
+The deliveries of the events listed in the **Activity** tab of an origination submission can also be viewed and redelivered from there, with their own permissions that don't give access to webhooks. See [Webhook deliveries of a submission](/en/platform/customers/origination.html#webhook-deliveries-of-a-submission).
 
 #### Delivery statuses
 
