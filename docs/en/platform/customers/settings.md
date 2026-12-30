@@ -34,6 +34,7 @@ Before enabling the option to disable Modyo credentials in the realm, make sure 
 - **Default Avatar Image**: Image shown on the avatar of users who do not have a custom image.
 - **Soft login**: Enables logging in with a one-time code (OTP) instead of a password, and defines its validity, the wait time to resend it, and the channels used to send it. See the details in [Soft login](#soft-login).
 - **Signup form**: Here you can enable or disable different attributes in the registration form, such as the second surname, email confirmation, user avatar, date of birth, gender, and phone number.
+- **Username label**: Defines what users identify themselves with when they sign up and log in to the realm: their email, which is the default option, or a username with the label you choose. See the details in [Username label](#username-label).
 - **Delete realm**: Deletes the realm and all its stages. The realm disappears from the list when you confirm, and the deletion of its data continues in the background. To confirm the deletion, you must enter the full name of the realm. It only shows up if you have the **Admin General** permission, and you can't use it while a web app or space has the realm or any of its stages selected. In a stage, the button is called **Delete stage** and asks for the stage's full **Name**, for example **qa Customers**. See the details in [Delete a Realm](/en/platform/customers/realms.html#delete-a-realm) and [Delete a stage](/en/platform/customers/realms.html#delete-a-stage).
 
 
@@ -58,6 +59,25 @@ The user has 5 attempts to enter the code. Once they are exceeded, the code is i
 
 :::warning Attention
 If you turn off **Enable soft login** while **Account Activation** is set to **OTP activation**, the realm goes back to **Activation email** when you save, without warning you.
+:::
+
+
+### Username label
+
+The username label defines what the realm's users identify themselves with when they sign up and log in. In the **Danger zone** section of **General**, you can see the current label next to **Username label**. To change it, click **Change username label** and choose one of these options:
+
+- **Use "Email"**: This is the default option. Users who sign up on their own, through a public form, or with an origination invitation get their email as their username, and the login and login with code views ask for the **Email**. The signup form doesn't ask for a separate username. Users you add from the admin panel get the **Username** you type when you create them, even if it isn't their email.
+- **Use other**: In the text field, type the label you want to show, for example **Tax ID** or **Customer number**, up to 255 characters. The label is required: if you leave it empty, the change isn't saved. With this option, the signup form asks for the username with that label, in addition to the email, and the login and login with code views ask for the value with that label. In their profile, users see their username with that label, but they can't edit it.
+
+To save, click **Change username label** in the window.
+
+With **Use other**, [public forms](/en/platform/customers/forms.html#create-a-form) and [origination invitations](/en/platform/customers/origination.html#invite-users) also ask for the username with that label. When you [add a user](/en/platform/customers/users.html#add-a-user) from the admin panel, the **Username** field shows the realm's current label in parentheses.
+
+:::warning Attention
+Changing the label doesn't change the username of existing users, and it can affect how they log in:
+
+- If you switch from **Use "Email"** to **Use other**, users whose username is their email have to keep entering it even though the login view asks for the value with the new label.
+- If you switch from **Use other** to **Use "Email"**, users whose username isn't an email have to keep entering it even though the view asks for the **Email**, and they can't request the [Soft login](#soft-login) code, because login with code requires a valid email.
 :::
 
 
