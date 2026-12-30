@@ -121,7 +121,7 @@ Si tienes problemas con los códigos de teclado al editar el CSS, haz click en e
 
 Modyo te permite configurar la dirección de envío y la apariencia de los correos que envías a los usuarios del reino.
 
-Para ajustar la dirección del remitente que envía tu correo, ingresa la dirección en el campo **"Correo por defecto"** y haz click en el botón **Guardar**.
+Para ajustar la dirección del remitente que envía tu correo, ingresa la dirección en el campo **Correo por defecto** y haz click en el botón **Guardar**. Los correos automáticos que se describen en esta sección, como los de activación, bienvenida o recuperación de contraseña, salen desde esa dirección, con el nombre del sitio o, si no hay un sitio asociado, el de la cuenta como nombre del remitente. Las [campañas de correo](/es/platform/customers/messaging.html#campanas-de-correo) también usan esta dirección cuando su campo **Responder a** queda vacío. Si quieres enviar desde una dirección de tu propio dominio, revisa [Usar un dominio propio en el correo por defecto](#usar-un-dominio-propio-en-el-correo-por-defecto).
 
 Aquí puedes también habilitar, deshabilitar y personalizar el envío de los correos automáticos en respuesta a acciones específicas realizadas por los usuarios. Para habilitar o deshabilitar el envío de un correo, haz click en el botón Habilitado/Deshabilitado junto a cada función y da click en el botón Guardar.
 
@@ -139,6 +139,22 @@ Aquí puedes también habilitar, deshabilitar y personalizar el envío de los co
 **Footer personalizado**: Permite personalizar el pie de página de todos los correos mencionados anteriormente.
 
 Para habilitar o deshabilitar el envío de un correo, haz click en el botón Habilitado/Deshabilitado junto a cada función y da click en el botón **Guardar**.
+
+#### Usar un dominio propio en el correo por defecto
+
+Al crear un reino, el campo **Correo por defecto** viene con la dirección de envío de la plataforma Modyo. Puedes reemplazarla por una dirección de tu propio dominio, por ejemplo `notificaciones@tuempresa.com`, para que los usuarios reciban desde tu marca los correos automáticos de esta sección y las campañas de correo.
+
+Los dominios de envío requieren una validación previa a nivel de DNS, como se indica en [Envío de Correos/SMS](/es/connect/infrastructure/email-sms.html). Esa validación la coordina el equipo de Modyo, así que sigue estos pasos:
+
+1. Crea un ticket en el [Centro de Soporte de Modyo](https://support.modyo.com) indicando el dominio que quieres usar como remitente y el reino donde lo vas a configurar.
+2. Completa con el equipo de Modyo la validación del dominio.
+3. Cuando el dominio esté validado, ingresa la dirección en el campo **Correo por defecto** y haz click en el botón **Guardar**.
+
+::: warning Atención
+Al guardar, Modyo solo comprueba que el valor tenga formato de correo electrónico. No verifica que el dominio esté validado para el envío, así que acepta la dirección y empieza a usarla de inmediato como remitente de los correos automáticos y de las campañas de correo. Valida el dominio antes de cambiar la dirección.
+:::
+
+En las cuentas de prueba el campo **Correo por defecto** no es editable.
 
 #### Personalizar correos
 
